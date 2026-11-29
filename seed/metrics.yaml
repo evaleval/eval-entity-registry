@@ -559,6 +559,86 @@
   max_score: 100.0
   metadata: '{"kind": "dataset_specific", "confidence": "high"}'
   review_status: draft
+# Per-task main scores of the MTEB harness that had no canonical. Definitions
+# are from mteb's evaluators (mteb 2.21.6); mteb stores these on a 0-1 scale.
+- id: v-measure
+  display_name: V-measure
+  aliases:
+  - V-measure
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "definition": "Harmonic mean of clustering homogeneity and completeness (Rosenberg and Hirschberg 2007); sklearn v_measure_score."}'
+  review_status: draft
+- id: max-ap
+  display_name: Max AP
+  aliases:
+  - Max AP
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "definition": "Average precision of a binary pair classifier, the best over the similarity functions tried (cosine, euclidean, manhattan, dot).", "note": "A single ranking AP maximized over similarity functions; not map, which averages AP over queries."}'
+  review_status: draft
+- id: cosine-spearman
+  display_name: Cosine Spearman
+  aliases:
+  - Cosine Spearman
+  score_type: continuous
+  lower_is_better: false
+  min_score: -1.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "definition": "Spearman rank correlation between the cosine similarity of embedding pairs and gold similarity scores.", "note": "Kept apart from the euclidean, manhattan and dot Spearman variants mteb also reports, which give different values for the same model."}'
+  review_status: draft
+- id: p-mrr
+  display_name: p-MRR
+  aliases:
+  - p-MRR
+  score_type: continuous
+  lower_is_better: false
+  min_score: -1.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "definition": "FollowIR instruction-following score: mean per-document change in reciprocal rank after the instruction is altered, each term in (-1, 1)."}'
+  review_status: draft
+- id: map-at-1000
+  display_name: mAP@1000
+  aliases:
+  - mAP@1000
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high"}'
+  review_status: draft
+- id: mrr-at-10
+  display_name: MRR@10
+  aliases:
+  - MRR@10
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high"}'
+  review_status: draft
+- id: ndcg-at-1
+  display_name: NDCG@1
+  aliases:
+  - NDCG@1
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high"}'
+  review_status: draft
+- id: max-over-subqueries-map-at-1000
+  display_name: Max-over-subqueries mAP@1000
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "mAP@1000 after merging each query''s subqueries, scoring every document by its highest score across them (mteb, MindSmallReranking)."}'
+  review_status: draft
 - id: j-and-f
   display_name: J&F
   aliases:
