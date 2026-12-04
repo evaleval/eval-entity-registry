@@ -1682,6 +1682,8 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     "deepseek/deepseek-v4-pro-lightning",  # Lightning is its own product, not DeepSeek-V4-Pro
     # Same model split across two tier3 sentinel drafts (org-less and org-present).
     "unknown/amazon.nova-premier-v1:0",
+    # Official SimPO author is princeton-nlp (promoted to kind: lab), not community reuploader haoranxu.
+    "Llama-3-Instruct-8B-SimPO",
     # Inverse leg of the 5V-Turbo split: base spellings resolve to the 5V base.
     "glm-5v",
     "zai/glm-5v",

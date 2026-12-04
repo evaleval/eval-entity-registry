@@ -36,8 +36,12 @@ import argparse
 import json
 import os
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 import duckdb
 import yaml
@@ -73,6 +77,9 @@ CORE_PATH = REPO_ROOT / "seed" / "models" / "core.yaml"
 MODELS_DEV_GENERATED = REPO_ROOT / "seed" / "models" / "sources" / "models_dev.generated.yaml"
 HF_ORACLE_GENERATED = REPO_ROOT / "seed" / "models" / "sources" / "hf_oracle.generated.yaml"
 MODELS_DEV_CATALOG_GENERATED = REPO_ROOT / "seed" / "models" / "sources" / "models_dev_catalog.generated.yaml"
+ENRICH_ALIASES_PATH = REPO_ROOT / "seed" / "models" / "enrichments" / "aliases.yaml"
+ENRICH_UPSTREAM_PATH = REPO_ROOT / "seed" / "models" / "enrichments" / "upstream_corrections.yaml"
+ENRICH_PARAMS_PATH = REPO_ROOT / "seed" / "models" / "enrichments" / "params.yaml"
 
 # Offline cache frozen by scripts/freeze_hub_stats_cache.py; the default source.
 FROZEN_CACHE_PATH = REPO_ROOT / "curation" / "hub_stats_frozen.parquet"
@@ -83,6 +90,13 @@ _MODEL_SOURCES = (
     HF_ORACLE_GENERATED,
     MODELS_DEV_CATALOG_GENERATED,
 )
+
+_ALIAS_ENRICHMENTS = (
+    ENRICH_ALIASES_PATH,
+    ENRICH_UPSTREAM_PATH,
+)
+
+HF_API_MODEL_URL = "https://huggingface.co/api/models/{repo_id}?expand[]=safetensors"
 
 
 def build_hf_to_dev() -> dict[str, str]:
@@ -162,7 +176,7 @@ def load_existing_canonical_aliases() -> dict[str, str]:
             cid = e.get("id")
             if cid:
                 out.setdefault(_normalize(cid), cid)
-    for path in _MODEL_SOURCES:
+    for path in (*_MODEL_SOURCES, *_ALIAS_ENRICHMENTS):
         for e in load_entries_from_yaml(path):
             cid = e.get("id")
             if not cid:
@@ -223,21 +237,116 @@ def query_hub_stats(
     candidate_hf_ids: set[str],
     source: str,
 ) -> list[dict]:
-    """Hub-stats rows whose `id` is in `candidate_hf_ids`, from the parquet at
-    `source` (a local path, or a URL on a connection with httpfs loaded)."""
-    if not candidate_hf_ids:
+    """Hub-stats rows whose `id` matches `candidate_hf_ids` case-insensitively,
+    from the parquet at `source` (local path, or URL with httpfs loaded)."""
+    lower_ids = sorted({i.lower() for i in candidate_hf_ids if i})
+    if not lower_ids:
         return []
-    quoted = ", ".join(f"'{i.replace(chr(39), chr(39)*2)}'" for i in candidate_hf_ids)
+    quoted = ", ".join(f"'{i.replace(chr(39), chr(39)*2)}'" for i in lower_ids)
     source = source.replace("'", "''")
     sql = f"""
         SELECT {QUERY_COLUMNS}
         FROM read_parquet('{source}')
-        WHERE id IN ({quoted})
+        WHERE LOWER(id) IN ({quoted})
     """
     cursor = con.execute(sql)
     cols = [d[0] for d in cursor.description]
     rows = cursor.fetchall()
     return [dict(zip(cols, r)) for r in rows]
+
+
+def fetch_hf_api_safetensors(
+    repo_id: str,
+    *,
+    token: Optional[str] = None,
+    timeout: float = 15.0,
+    max_retries: int = 3,
+    backoff_base: float = 1.0,
+    opener: Optional[Callable[..., object]] = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> Optional[float]:
+    """Query HF Hub API `?expand[]=safetensors` for one repo and return
+    parameter count in billions, or None on gated/missing/unavailable repos."""
+    if not repo_id or "/" not in repo_id:
+        return None
+    org, name = repo_id.split("/", 1)
+    safe_repo = f"{urllib.parse.quote(org, safe='')}/{urllib.parse.quote(name, safe='')}"
+    url = HF_API_MODEL_URL.format(repo_id=safe_repo)
+    headers = {"Accept": "application/json", "User-Agent": "eval-entity-registry/refresh-hub-stats"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    open_fn = opener or urllib.request.urlopen
+
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with open_fn(req, timeout=timeout) as resp:  # type: ignore[operator]
+                raw = resp.read()
+            payload = json.loads(raw.decode("utf-8"))
+            if not isinstance(payload, dict):
+                return None
+            return _approx_params_billions(payload.get("safetensors"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403, 404):
+                return None
+            if exc.code == 429 or 500 <= exc.code < 600:
+                if attempt >= max_retries:
+                    return None
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    delay = float(retry_after) if retry_after else backoff_base * (2 ** attempt)
+                except ValueError:
+                    delay = backoff_base * (2 ** attempt)
+                sleep_fn(delay)
+                continue
+            return None
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+            if attempt >= max_retries:
+                return None
+            sleep_fn(backoff_base * (2 ** attempt))
+    return None
+
+
+def _load_curated_params_ids() -> set[str]:
+    """Canonical ids whose `params_billions` is explicitly curated in core.yaml
+    or enrichments/params.yaml / upstream_corrections.yaml."""
+    out: set[str] = set()
+    for path in (CORE_PATH, ENRICH_PARAMS_PATH, ENRICH_UPSTREAM_PATH):
+        for e in load_entries_from_yaml(path):
+            cid = e.get("id")
+            if cid and e.get("params_billions") is not None:
+                out.add(cid)
+    return out
+
+
+def backfill_params_via_hf_api(
+    missing_candidates: dict[str, list[str]],
+    *,
+    curated_params_ids: set[str],
+    token: Optional[str] = None,
+    limit: int = 200,
+    fetch_fn: Optional[Callable[..., Optional[float]]] = None,
+) -> list[dict]:
+    """Query HF Hub API for open-weight canonicals still missing `params_billions`
+    after the hub-stats parquet join; emits `weak`-only entries and never
+    overwrites curated `params_billions`."""
+    query_fn = fetch_fn or fetch_hf_api_safetensors
+    out: list[dict] = []
+    queried = 0
+    for cid in sorted(missing_candidates):
+        if cid in curated_params_ids:
+            continue
+        if limit > 0 and queried >= limit:
+            break
+        for repo_id in missing_candidates[cid]:
+            if limit > 0 and queried >= limit:
+                break
+            queried += 1
+            params = query_fn(repo_id, token=token)
+            if params is not None:
+                out.append({"id": cid, "weak": {"params_billions": params}})
+                break
+    return out
 
 
 def build_entry(
@@ -268,6 +377,12 @@ def build_entry(
     canonical_id = aliases_to_canonical[norm_canon]
 
     if ambiguous_canonicals and canonical_id in ambiguous_canonicals:
+        # Exact org/name match still donates weak params_billions without
+        # adding aliases or review_status that could flip resolver tie-breaks.
+        if hf_id.lower() == canonical_id.lower():
+            params = _approx_params_billions(row.get("safetensors"))
+            if params is not None:
+                return {"id": canonical_id, "weak": {"params_billions": params}}
         return None
 
     cid_norms = canonical_id_norms or {}
@@ -440,13 +555,37 @@ def main() -> int:
         "reproducible offline cache. Refresh the cache itself with "
         "scripts/freeze_hub_stats_cache.py.",
     )
+    p.add_argument(
+        "--parquet-path",
+        type=str,
+        default=None,
+        help="read a local hub-stats parquet file directly (overrides offline cache)",
+    )
+    p.add_argument(
+        "--fallback-api",
+        action="store_true",
+        help="after the hub-stats parquet pass, query HF Hub API ?expand[]=safetensors "
+        "for open-weight canonicals still missing params_billions",
+    )
+    p.add_argument(
+        "--api-limit",
+        type=int,
+        default=200,
+        help="maximum HF Hub API requests during --fallback-api (default 200)",
+    )
     args = p.parse_args()
 
     # The --live source is resolved after the candidate set is known so the
     # watermark can short-circuit before any download.
     snap: Optional[HubStatsSnapshot] = None
     source: Optional[str] = None
-    if not args.live:
+    if args.parquet_path:
+        if not os.path.exists(args.parquet_path):
+            print(f"[refresh] ERROR: --parquet-path not found: {args.parquet_path}", file=sys.stderr)
+            return 1
+        source = args.parquet_path
+        print(f"[refresh] reading local parquet {source}", file=sys.stderr)
+    elif not args.live:
         local = os.environ.get(HUB_STATS_LOCAL_PARQUET_ENV)
         if local and os.path.exists(local):
             source = local
@@ -487,17 +626,29 @@ def main() -> int:
     # Candidates keep their original casing: the parquet `id` column is
     # case-sensitive.
     initial: set[str] = set()
-    for path in _MODEL_SOURCES:
+    open_weight_ids: set[str] = set()
+    candidates_by_cid: dict[str, list[str]] = {}
+    for path in (*_MODEL_SOURCES, *_ALIAS_ENRICHMENTS):
         for e in load_entries_from_yaml(path):
+            cid = e.get("id")
+            if e.get("open_weights") is True and isinstance(cid, str):
+                open_weight_ids.add(cid)
+            repo_candidates = candidates_by_cid.setdefault(cid, []) if isinstance(cid, str) else []
+            if isinstance(cid, str) and "/" in cid:
+                initial.add(cid)
+                if cid not in repo_candidates:
+                    repo_candidates.append(cid)
+                org_part, name_part = cid.split("/", 1)
+                for hf_org in sorted(dev_to_hf_orgs.get(org_part, ())):
+                    cand = f"{hf_org}/{name_part}"
+                    initial.add(cand)
+                    if cand not in repo_candidates:
+                        repo_candidates.append(cand)
             for a in (e.get("aliases") or []):
                 if isinstance(a, str) and "/" in a:
                     initial.add(a)
-            cid = e.get("id")
-            if isinstance(cid, str) and "/" in cid:
-                initial.add(cid)
-                org_part, name_part = cid.split("/", 1)
-                for hf_org in dev_to_hf_orgs.get(org_part, ()):
-                    initial.add(f"{hf_org}/{name_part}")
+                    if a not in repo_candidates:
+                        repo_candidates.append(a)
     print(f"[refresh] HF-id candidates to look up: {len(initial)}", file=sys.stderr)
 
     # Short-circuit only when the content hash is unchanged, every candidate
@@ -562,12 +713,26 @@ def main() -> int:
             by_id[eid] = e
             continue
         collisions += 1
-        prev_date = prev.get("release_date") or ""
-        new_date = e.get("release_date") or ""
-        winner = e if new_date > prev_date else prev
-        loser = prev if winner is e else e
-        merged_aliases = sorted(set(winner.get("aliases", [])) | set(loser.get("aliases", [])))
-        winner["aliases"] = merged_aliases
+        prev_is_weak = set(prev.keys()) <= {"id", "weak"}
+        new_is_weak = set(e.keys()) <= {"id", "weak"}
+        if prev_is_weak != new_is_weak:
+            winner = prev if new_is_weak else e
+            loser = e if winner is prev else prev
+        else:
+            prev_date = prev.get("release_date") or ""
+            new_date = e.get("release_date") or ""
+            winner = e if new_date > prev_date else prev
+            loser = prev if winner is e else e
+        if "aliases" in winner or "aliases" in loser:
+            merged_aliases = sorted(set(winner.get("aliases", [])) | set(loser.get("aliases", [])))
+            winner["aliases"] = merged_aliases
+        if winner.get("params_billions") is None:
+            loser_params = loser.get("params_billions") or (loser.get("weak") or {}).get("params_billions")
+            if loser_params is not None:
+                if set(winner.keys()) <= {"id", "weak"}:
+                    winner.setdefault("weak", {})["params_billions"] = loser_params
+                else:
+                    winner["params_billions"] = loser_params
         by_id[eid] = winner
     if collisions:
         print(
@@ -575,6 +740,34 @@ def main() -> int:
             f"(latest release_date wins; aliases unioned)",
             file=sys.stderr,
         )
+    if args.fallback_api:
+        curated_params_ids = _load_curated_params_ids()
+        has_params = {
+            eid for eid, e in by_id.items()
+            if e.get("params_billions") is not None
+            or (isinstance(e.get("weak"), dict) and e["weak"].get("params_billions") is not None)
+        }
+        missing_open = {
+            cid: candidates_by_cid[cid]
+            for cid in open_weight_ids
+            if cid not in has_params and cid not in curated_params_ids and candidates_by_cid.get(cid)
+        }
+        api_entries = backfill_params_via_hf_api(
+            missing_open,
+            curated_params_ids=curated_params_ids,
+            token=hf_token,
+            limit=args.api_limit,
+        )
+        for ae in api_entries:
+            eid = ae["id"]
+            if eid in by_id:
+                existing_entry = by_id[eid]
+                if existing_entry.get("params_billions") is None:
+                    existing_entry["params_billions"] = ae["weak"]["params_billions"]
+            else:
+                by_id[eid] = ae
+        if api_entries:
+            print(f"[refresh] HF API fallback backfilled {len(api_entries)} open model(s)", file=sys.stderr)
     entries = sorted(by_id.values(), key=lambda e: e["id"])
 
     committed = (

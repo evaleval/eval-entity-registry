@@ -60,7 +60,7 @@
   display_name: xAI
   website: https://x.ai
   hf_org: xai-org
-  aliases: ["X AI", "x.ai", "X.AI", "x-ai"]
+  aliases: ["X AI", "x.ai", "X.AI", "x-ai", "xai-org"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -70,7 +70,7 @@
   display_name: Cohere
   website: https://cohere.com
   hf_org: cohereforai
-  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs"]
+  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs", "CohereLabs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -92,7 +92,7 @@
   display_name: Meta
   website: https://ai.meta.com
   hf_org: meta-llama
-  aliases: ["Meta AI", "Meta Platforms", "meta-llama", "Facebook AI Research", "FAIR"]
+  aliases: ["Meta AI", "meta-ai", "Meta Platforms", "meta-llama", "meta-models", "facebook", "Facebook AI Research", "FAIR"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -122,7 +122,7 @@
   display_name: Alibaba
   website: https://qwen.ai
   hf_org: qwen
-  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP"]
+  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP", "alibaba-pai", "damo-nlp-sg", "DAMO-NLP-SG"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -180,7 +180,7 @@
 - id: ibm
   display_name: IBM
   website: https://www.ibm.com
-  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "Granite", "Granite Team"]
+  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "ibm-granite", "Granite", "Granite Team"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -210,7 +210,7 @@
   display_name: Stability AI
   website: https://stability.ai
   hf_org: stabilityai
-  aliases: ["Stability", "stability-ai"]
+  aliases: ["Stability", "stability-ai", "stability_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -250,7 +250,7 @@
   display_name: Z.AI
   website: https://z.ai
   hf_org: zai-org
-  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
+  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipu_ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -279,7 +279,7 @@
   display_name: Upstage
   website: https://www.upstage.ai
   hf_org: upstage
-  aliases: ["Upstage AI"]
+  aliases: ["Upstage AI", "upstage-ai", "upstage_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -334,7 +334,7 @@
   display_name: Allen Institute for AI
   website: https://allenai.org
   hf_org: allenai
-  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute"]
+  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute", "allen-institute-for-ai", "allenai_uw"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
@@ -355,7 +355,7 @@
   website: https://huggingface.co
   logo_url: /org-logos/huggingface.svg
   hf_org: huggingfaceh4
-  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb"]
+  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb", "HuggingFaceM4"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -542,7 +542,7 @@
   display_name: Shanghai AI Laboratory
   website: https://www.shlab.org.cn
   hf_org: internlm
-  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory"]
+  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory", "OpenGVLab"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -632,17 +632,17 @@
   display_name: Liquid AI
   website: https://www.liquid.ai
   hf_org: LiquidAI
-  aliases: ["Liquid AI", "liquid"]
+  aliases: ["Liquid AI", "liquid-ai", "liquidai", "liquid"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
   review_status: reviewed
 
 - id: lmsys
-  display_name: lmsys
+  display_name: LMSYS
   website: https://lmsys.org
   hf_org: lmsys
-  aliases: ["LMSYS"]
+  aliases: ["LMSYS", "LMArena", "lmarena", "lmarena-formerly-lmsys"]
   tags: '["academic", "evaluator"]'
   kind: lab
   metadata: '{}'
@@ -701,7 +701,7 @@
   display_name: Tencent
   website: https://hunyuan.tencent.com
   hf_org: tencent
-  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan"]
+  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan", "TencentARC"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -775,7 +775,7 @@
 - id: kuaishou
   display_name: Kuaishou
   website: https://www.kuaishou.com
-  aliases: ["Kling AI", "klingai", "KlingAI"]
+  aliases: ["Kling AI", "klingai", "KlingAI", "Kwai-Keye"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -842,25 +842,205 @@
   kind: lab
   metadata: '{}'
   review_status: reviewed
-# Curated override of the generated `swiss-ai-initiative` row: the HF-true
-# namespace is `swiss-ai`, so models published as `swiss-ai/...` fold to this
-# developer. Id kept as-is pending the rung-promotion decision.
+# Curated promotion of `swiss-ai-initiative`: the HF-true namespace is
+# `swiss-ai`, so models published as `swiss-ai/...` fold to this developer.
+# Canonical id stays `swiss-ai-initiative` for zero-rename compatibility.
 - id: swiss-ai-initiative
-  display_name: swiss-ai-initiative
+  display_name: Swiss AI Initiative
   website: https://www.swiss-ai.org
   hf_org: swiss-ai
-  aliases: ["swiss-ai", "Swiss AI Initiative"]
-  tags: '[]'
-  kind: community
+  aliases: ["swiss-ai", "Swiss AI", "Swiss AI Initiative"]
+  tags: '["lab", "academic"]'
+  kind: lab
   metadata: '{}'
   review_status: reviewed
 
-# --- aiXamine — QCRI LLM trust-evaluation platform (evaluator) ---
+# --- QCRI & aiXamine (QCRI LLM trust-evaluation platform) ---
+- id: qcri
+  display_name: QCRI
+  website: https://www.hbku.edu.qa/en/qcri
+  aliases: ["Qatar Computing Research Institute"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
 - id: aixamine
   display_name: aiXamine
+  parent_org_id: qcri
   website: https://aixamine.qcri.org
   aliases: ["QCRI aiXamine"]
   tags: '["academic", "evaluator"]'
   kind: lab
   metadata: '{"paper": "https://arxiv.org/abs/2608.20554"}'
   review_status: draft
+
+# --- Promoted open labs, consortia & research organizations ---
+# All promoted entries keep their existing canonical ids from orgs.generated.yaml
+# (zero canonical renames) so existing model org_id FKs stay valid.
+
+- id: thinkingmachines
+  display_name: Thinking Machines
+  website: https://thinkingmachines.ai
+  aliases: ["Thinking Machines Lab", "thinking-machines", "thinking-machines-lab"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: utter-project
+  display_name: EuroLLM
+  website: https://eurollm.io
+  hf_org: utter-project
+  aliases: ["EuroLLM", "eurollm", "UTTER Project"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: inclusionAI
+  display_name: Ant Group
+  website: https://www.antgroup.com
+  hf_org: inclusionAI
+  aliases: ["Ant Group", "ant-group", "antgroup", "InclusionAI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+# InceptionAI (G42 / Core42 Jais) — strictly distinct from `inception`
+# (Inception Labs, Mercury diffusion LLMs).
+- id: core42
+  display_name: InceptionAI
+  website: https://www.core42.ai
+  hf_org: core42
+  aliases: ["Core42", "InceptionAI", "inception-ai", "inception42", "G42"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: LLM360
+  display_name: LLM360
+  website: https://www.llm360.ai
+  hf_org: LLM360
+  aliases: ["llm360", "IFM", "Institute of Foundation Models"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: BAAI
+  display_name: BAAI
+  website: https://www.baai.ac.cn
+  hf_org: BAAI
+  aliases: ["Beijing Academy of Artificial Intelligence"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: Intel
+  display_name: Intel
+  website: https://www.intel.com
+  hf_org: Intel
+  aliases: ["Intel Labs"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: princeton-nlp
+  display_name: Princeton NLP
+  website: https://nlp.cs.princeton.edu
+  hf_org: princeton-nlp
+  aliases: ["Princeton NLP"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: poolside
+  display_name: Poolside
+  website: https://poolside.ai
+  aliases: ["Poolside AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: essentialai
+  display_name: Essential AI
+  website: https://www.essential.ai
+  hf_org: EssentialAI
+  aliases: ["Essential AI", "essential-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: fireworks
+  display_name: Fireworks AI
+  website: https://fireworks.ai
+  aliases: ["Fireworks AI", "fireworks-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: arcee-ai
+  display_name: Arcee AI
+  website: https://www.arcee.ai
+  hf_org: arcee-ai
+  aliases: ["Arcee AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: togethercomputer
+  display_name: Together AI
+  website: https://www.together.ai
+  hf_org: togethercomputer
+  aliases: ["Together AI", "together-ai", "together_ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: meituan
+  display_name: Meituan
+  website: https://www.meituan.com
+  aliases: ["Meituan"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: huawei-noah-ustc
+  display_name: Huawei
+  website: https://www.huawei.com
+  hf_org: huawei-noah-ustc
+  aliases: ["Huawei", "Huawei Noah's Ark Lab"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: humain
+  display_name: HUMAIN
+  website: https://www.humain.ai
+  aliases: ["humain-ai", "allam-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: zyphra
+  display_name: Zyphra
+  website: https://www.zyphra.com
+  aliases: ["Zyphra"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed

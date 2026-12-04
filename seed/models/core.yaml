@@ -1141,7 +1141,7 @@ entries:
   - zephyr-orpo-141b-a35b
 - id: HuggingFaceM4/idefics-80b-instruct
   display_name: Idefics 80B Instruct
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics-80b
   architecture: null
   params_billions: 80.0
@@ -1164,7 +1164,7 @@ entries:
   - unknown/idefics-80b-instruct
 - id: HuggingFaceM4/idefics-9b-instruct
   display_name: Idefics 9B Instruct
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics-9b
   architecture: null
   params_billions: 9.0
@@ -1186,7 +1186,7 @@ entries:
   - unknown/idefics-9b-instruct
 - id: HuggingFaceM4/idefics2-8b
   display_name: Idefics2 8B
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics2-8b
   architecture: null
   params_billions: 8.0
@@ -1211,7 +1211,7 @@ entries:
   - idefics2-8b
 - id: HuggingFaceM4/idefics3-8b
   display_name: Idefics3 8B
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics3-8b
   architecture: null
   params_billions: 8.0
@@ -1539,7 +1539,7 @@ entries:
   - unknown/internvl-4b-chat-1-5
 - id: OpenGVLab/internvl-chat-v1.1
   display_name: InternVL-Chat v1.1
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.1
   architecture: null
   params_billions: null
@@ -1560,7 +1560,7 @@ entries:
   - unknown/internvl-chat-v1-1
 - id: OpenGVLab/internvl-chat-v1.2
   display_name: InternVL-Chat v1.2
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.2
   architecture: null
   params_billions: null
@@ -1582,7 +1582,7 @@ entries:
   - unknown/internvl-chat-v1-2
 - id: OpenGVLab/internvl-chat-v1.5
   display_name: InternVL Chat v1.5
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.5
   architecture: null
   params_billions: null
@@ -1612,7 +1612,7 @@ entries:
   - unknown/internvl1-5-chat
 - id: OpenGVLab/internvl2-1b
   display_name: InternVL2 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-1b
   architecture: null
   params_billions: 1.0
@@ -1632,7 +1632,7 @@ entries:
   - internvl2-1b
 - id: OpenGVLab/internvl2-2b
   display_name: InternVL2 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-2b
   architecture: null
   params_billions: 2.0
@@ -1653,7 +1653,7 @@ entries:
   - internvl2-2b
 - id: OpenGVLab/internvl2-40b
   display_name: InternVL2 40B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-40b
   architecture: null
   params_billions: 40.0
@@ -1675,7 +1675,7 @@ entries:
   - unknown/internvl2-40b-nous-hermes-2-yi-34b
 - id: OpenGVLab/internvl2-4b
   display_name: InternVL2 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-4b
   architecture: null
   params_billions: 4.0
@@ -1698,7 +1698,7 @@ entries:
   - unknown/internvl-4b
 - id: OpenGVLab/internvl2-76b
   display_name: InternVL2 76B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-76b
   architecture: null
   params_billions: 76.0
@@ -1724,7 +1724,7 @@ entries:
   - unknown/internvl2-llama3-76b-cot
 - id: OpenGVLab/internvl2-8b
   display_name: InternVL2 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-8b
   architecture: null
   params_billions: 8.0
@@ -1749,7 +1749,7 @@ entries:
   - unknown/internvl-2-8b
 - id: OpenGVLab/internvl2.5-1b
   display_name: InternVL2.5 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-1b
   architecture: null
   params_billions: 1.0
@@ -1771,7 +1771,7 @@ entries:
   - unknown/internvl-v2-5-1b
 - id: OpenGVLab/internvl2.5-26b
   display_name: InternVL2.5 26B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-26b
   architecture: null
   params_billions: 26.0
@@ -1794,7 +1794,7 @@ entries:
   - unknown/internvl-2-5-26b
 - id: OpenGVLab/internvl2.5-2b
   display_name: InternVL2.5 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-2b
   architecture: null
   params_billions: 2.0
@@ -1816,7 +1816,7 @@ entries:
   - unknown/internvl-v2-5-2b
 - id: OpenGVLab/internvl2.5-38b
   display_name: InternVL2.5 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-38b
   architecture: null
   params_billions: 38.0
@@ -1844,7 +1844,7 @@ entries:
   - unknown/internvl2-5
 - id: OpenGVLab/internvl2.5-4b
   display_name: InternVL2.5 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-4b
   architecture: null
   params_billions: 4.0
@@ -1866,7 +1866,7 @@ entries:
   - unknown/internvl2-5-4b-mpo
 - id: OpenGVLab/internvl2.5-78b
   display_name: InternVL2.5 78B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-78b
   architecture: null
   params_billions: 78.0
@@ -1891,7 +1891,7 @@ entries:
   - unknown/internvl2-5-78b-direct
 - id: OpenGVLab/internvl3-14b
   display_name: InternVL3 14B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-14b
   architecture: null
   params_billions: 14.0
@@ -1912,7 +1912,7 @@ entries:
   - unknown/internvl-3-14b
 - id: OpenGVLab/internvl3-1b
   display_name: InternVL3 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-1b
   architecture: null
   params_billions: 1.0
@@ -1932,7 +1932,7 @@ entries:
   - internvl3-1b
 - id: OpenGVLab/internvl3-2b
   display_name: InternVL3 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-2b
   architecture: null
   params_billions: 2.0
@@ -1952,7 +1952,7 @@ entries:
   - unknown/internvl3-2b
 - id: OpenGVLab/internvl3-32b
   display_name: InternVL3 32B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-32b
   architecture: null
   params_billions: 32.0
@@ -1971,7 +1971,7 @@ entries:
   - internvl3-32b
 - id: OpenGVLab/internvl3-38b
   display_name: InternVL3 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-38b
   architecture: null
   params_billions: 38.0
@@ -1991,7 +1991,7 @@ entries:
   - internvl3-38b
 - id: OpenGVLab/internvl3-72b
   display_name: InternVL3 72B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-72b
   architecture: null
   params_billions: 72.0
@@ -2010,7 +2010,7 @@ entries:
   - internvl3-72b
 - id: OpenGVLab/internvl3-78b
   display_name: InternVL3 78B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-78b
   architecture: null
   params_billions: 78.0
@@ -2037,7 +2037,7 @@ entries:
   - internvl3-78b-w/set-of-marks
 - id: OpenGVLab/internvl3-8b
   display_name: InternVL3 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-8b
   architecture: null
   params_billions: 8.0
@@ -2056,7 +2056,7 @@ entries:
   - unknown/internvl-3-8b
 - id: OpenGVLab/internvl3-9b
   display_name: InternVL3 9B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-9b
   architecture: null
   params_billions: 9.0
@@ -2075,7 +2075,7 @@ entries:
   - unknown/internvl3-9b
 - id: OpenGVLab/internvl3.5-14b
   display_name: InternVL3.5 14B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-14b
   architecture: null
   params_billions: 14.0
@@ -2095,7 +2095,7 @@ entries:
   - unknown/internvl-3-5-14b
 - id: OpenGVLab/internvl3.5-1b
   display_name: InternVL3.5 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-1b
   architecture: null
   params_billions: 1.0
@@ -2114,7 +2114,7 @@ entries:
   - unknown/internvl-3-5-1b
 - id: OpenGVLab/internvl3.5-241b-a28b
   display_name: InternVL3.5 241B-A28B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-241b-a28b
   architecture: null
   params_billions: 241.0
@@ -2136,7 +2136,7 @@ entries:
   - unknown/internvl3-5-a28b
 - id: OpenGVLab/internvl3.5-30b-a3b
   display_name: InternVL3.5 30B-A3B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-30b-a3b
   architecture: null
   params_billions: 30.0
@@ -2159,7 +2159,7 @@ entries:
   - unknown/internvl-3-5-30b-a3b
 - id: OpenGVLab/internvl3.5-38b
   display_name: InternVL3.5 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-38b
   architecture: null
   params_billions: 38.0
@@ -2181,7 +2181,7 @@ entries:
   - unknown/internvl3-5-38b
 - id: OpenGVLab/internvl3.5-4b
   display_name: InternVL3.5 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-4b
   architecture: null
   params_billions: 4.0
@@ -2201,7 +2201,7 @@ entries:
   - internvl3.5-4b
 - id: OpenGVLab/internvl3.5-8b
   display_name: InternVL3.5 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-8b
   architecture: null
   params_billions: 8.0
@@ -2224,7 +2224,7 @@ entries:
   - internvl3.5-8b
 - id: OpenGVLab/llama-adapter-v2
   display_name: LLaMA-Adapter V2
-  org_id: OpenGVLab
+  org_id: internlm
   family: llama-adapter-v2
   architecture: null
   params_billions: 7.0
@@ -2251,7 +2251,7 @@ entries:
   - unknown/llama-adapterv2
 - id: OpenGVLab/videochat
   display_name: VideoChat
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat
   architecture: null
   params_billions: null
@@ -2273,7 +2273,7 @@ entries:
   - unknown/videochat-vicuna-7b
 - id: OpenGVLab/videochat-flash-7b
   display_name: VideoChat-Flash 7B
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat-flash
   architecture: null
   params_billions: 7.0
@@ -2299,7 +2299,7 @@ entries:
   - VideoChat-Flash-Qwen2_5-7B
 - id: OpenGVLab/videochat-flash-7b-448
   display_name: Videochat Flash 7B 448
-  org_id: OpenGVLab
+  org_id: internlm
   family: null
   architecture: null
   params_billions: 7.0
@@ -2318,7 +2318,7 @@ entries:
   - unknown/videochat-flash-7b-448
 - id: OpenGVLab/videochat-r1-7b
   display_name: VideoChat-R1 7B
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat-r1
   architecture: null
   params_billions: 7.0
@@ -2341,7 +2341,7 @@ entries:
   - unknown/videochat-r1
 - id: OpenGVLab/videochat2
   display_name: VideoChat2
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat2
   architecture: null
   params_billions: 7.0
@@ -2367,7 +2367,7 @@ entries:
   - unknown/videochat2-vicuna-7b
 - id: OpenGVLab/videochat2-it
   display_name: Videochat2 It
-  org_id: OpenGVLab
+  org_id: internlm
   family: null
   architecture: null
   params_billions: 7.0
@@ -6241,7 +6241,7 @@ entries:
   - unknown/dall-e-mini
 - id: damo-nlp-sg/videollama
   display_name: VideoLLaMA
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama
   architecture: null
   params_billions: null
@@ -6264,7 +6264,7 @@ entries:
   - unknown/videollama-vicuna-7b
 - id: damo-nlp-sg/videollama2-7b
   display_name: VideoLLaMA2 7B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama2
   architecture: null
   params_billions: 7.0
@@ -6291,7 +6291,7 @@ entries:
   - unknown/videollama2-1-7b
 - id: damo-nlp-sg/videollama3-2b
   display_name: VideoLLaMA3 2B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama3
   architecture: null
   params_billions: 2.0
@@ -6311,7 +6311,7 @@ entries:
   - unknown/videollama3-2b
 - id: damo-nlp-sg/videollama3-7b
   display_name: VideoLLaMA3 7B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama3
   architecture: null
   params_billions: 7.0

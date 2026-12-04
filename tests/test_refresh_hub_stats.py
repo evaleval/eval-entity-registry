@@ -544,3 +544,184 @@ def test_offline_default_reads_frozen_cache_and_writes_no_watermark(mod, live_en
     sql = "\n".join(s for c in live_env["cons"] for s in c.sql)
     assert str(mod.FROZEN_CACHE_PATH) in sql
     assert not mod.STATE_PATH.exists()
+
+
+# ---------------------------------------------------------------------------
+# Case-insensitive hub-stats join, ambiguous-canonical weak params,
+# multi-dtype safetensors sum, and --fallback-api offline coverage.
+# ---------------------------------------------------------------------------
+
+def test_approx_params_billions_sums_multi_dtype_parameters_when_total_absent(mod):
+    """When safetensors.total is absent/0, sum positive dtype counts."""
+    st = {"parameters": {"BF16": 2_514_970_968, "F32": 62_518_232, "F8_E4M3": 1_023_893_241_856, "I8": None}}
+    assert mod._approx_params_billions(st) == 1026.47
+    assert mod._approx_params_billions({"total": 0, "parameters": {"F16": 7_240_000_000}}) == 7.24
+    assert mod._approx_params_billions({"parameters": {"BF16": None}}) is None
+
+
+def test_query_hub_stats_matches_case_insensitively(mod, tmp_path):
+    """Lowercase models.dev ids match mixed-case HF repo ids in hub-stats parquet."""
+    pq = tmp_path / "mini_hub_stats.parquet"
+    con = duckdb.connect()
+    con.execute(
+        f"""
+        COPY (
+            SELECT
+                'PrimeIntellect/INTELLECT-3' AS id,
+                'PrimeIntellect' AS author,
+                TIMESTAMP '2025-11-26 00:00:00' AS createdAt,
+                TIMESTAMP '2025-11-26 00:00:00' AS lastModified,
+                100::BIGINT AS downloads,
+                500::BIGINT AS downloadsAllTime,
+                25::BIGINT AS likes,
+                1.0::DOUBLE AS trendingScore,
+                ['safetensors']::VARCHAR[] AS tags,
+                NULL::VARCHAR AS cardData,
+                {{'total': 106852251264::BIGINT, 'parameters': {{'BF16': 106852245504::BIGINT}}}} AS safetensors,
+                NULL::VARCHAR AS gguf,
+                NULL::STRUCT(relation VARCHAR, models STRUCT(_id VARCHAR, id VARCHAR)[]) AS baseModels,
+                'text-generation' AS pipeline_tag,
+                'transformers' AS library_name
+        ) TO '{pq}' (FORMAT PARQUET)
+        """
+    )
+    rows = mod.query_hub_stats(con, {"PrimeIntellect/intellect-3"}, str(pq))
+    assert len(rows) == 1
+    assert rows[0]["id"] == "PrimeIntellect/INTELLECT-3"
+    assert mod._approx_params_billions(rows[0]["safetensors"]) == 106.85
+
+
+def test_build_entry_ambiguous_canonical_emits_weak_params_on_exact_match(mod):
+    """Exact org/name match on an ambiguous canonical donates weak params only."""
+    aliases = {"microsoft-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
+    row = {
+        "id": "microsoft/Phi-3-mini-4k-instruct",
+        "author": "microsoft",
+        "createdAt": datetime(2024, 4, 23),
+        "tags": ["safetensors"],
+        "cardData": None,
+        "safetensors": {"total": 3_821_079_552},
+        "library_name": "transformers",
+        "pipeline_tag": "text-generation",
+        "downloadsAllTime": 1000,
+        "likes": 50,
+    }
+    entry = mod.build_entry(
+        row, ORG_ALIAS_MAP, aliases,
+        ambiguous_canonicals={"microsoft/Phi-3-mini-4k-instruct"},
+    )
+    assert entry == {
+        "id": "microsoft/Phi-3-mini-4k-instruct",
+        "weak": {"params_billions": 3.82},
+    }
+
+    # Non-exact repo match on an ambiguous canonical remains suppressed.
+    other_row = dict(row, id="unsloth/Phi-3-mini-4k-instruct")
+    aliases_other = {**aliases, "unsloth-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
+    assert mod.build_entry(
+        other_row, ORG_ALIAS_MAP, aliases_other,
+        ambiguous_canonicals={"microsoft/Phi-3-mini-4k-instruct"},
+    ) is None
+
+
+class _FakeResponse:
+    def __init__(self, payload: dict):
+        self._body = json.dumps(payload).encode("utf-8")
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_fetch_hf_api_safetensors_handles_total_dtypes_errors_and_429_retry(mod):
+    """Covers safetensors.total, multi-dtype sum, 401/403/404 skip, 429 retry, and auth header."""
+    import io
+    import urllib.error
+
+    seen_headers: list[dict] = []
+
+    def ok_total(req, timeout=15.0):
+        seen_headers.append(dict(req.header_items()))
+        return _FakeResponse({"safetensors": {"total": 14_660_000_000}})
+
+    assert mod.fetch_hf_api_safetensors("microsoft/phi-4", token="hf_secret", opener=ok_total) == 14.66
+    assert seen_headers[0].get("Authorization") == "Bearer hf_secret"
+
+    def ok_dtypes(req, timeout=15.0):
+        return _FakeResponse({"safetensors": {"parameters": {"BF16": 7_000_000_000, "F32": 240_000_000}}})
+
+    assert mod.fetch_hf_api_safetensors("org/model", opener=ok_dtypes) == 7.24
+
+    for code in (401, 403, 404):
+        attempts = {"n": 0}
+
+        def fail_once(req, timeout=15.0, c=code, a=attempts):
+            a["n"] += 1
+            raise urllib.error.HTTPError(req.full_url, c, "err", hdrs={}, fp=io.BytesIO(b""))
+
+        assert mod.fetch_hf_api_safetensors("org/gated", opener=fail_once) is None
+        assert attempts["n"] == 1, f"HTTP {code} must not retry"
+
+    # 429 retries with Retry-After and succeeds on the second attempt.
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def rate_limited_then_ok(req, timeout=15.0):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "Too Many Requests", hdrs={"Retry-After": "0.5"}, fp=io.BytesIO(b""),
+            )
+        return _FakeResponse({"safetensors": {"total": 70_000_000_000}})
+
+    assert mod.fetch_hf_api_safetensors(
+        "LLM360/K2-V2-Instruct", opener=rate_limited_then_ok, sleep_fn=sleeps.append,
+    ) == 70.0
+    assert calls["n"] == 2
+    assert sleeps == [0.5]
+
+
+def test_backfill_params_via_hf_api_respects_curated_and_is_idempotent(mod):
+    """Curated params_billions are never overwritten; repeated runs are identical."""
+    responses = {
+        "org/model-a": 7.24,
+        "org/model-b": 14.66,
+        "org/curated": 99.0,
+    }
+    candidates = {
+        "org/model-b": ["org/model-b"],
+        "org/model-a": ["org/model-a"],
+        "org/curated": ["org/curated"],
+    }
+
+    def fake_fetch(repo_id, token=None):
+        return responses.get(repo_id)
+
+    first = mod.backfill_params_via_hf_api(
+        candidates, curated_params_ids={"org/curated"}, limit=10, fetch_fn=fake_fetch,
+    )
+    second = mod.backfill_params_via_hf_api(
+        candidates, curated_params_ids={"org/curated"}, limit=10, fetch_fn=fake_fetch,
+    )
+    assert first == second
+    assert first == [
+        {"id": "org/model-a", "weak": {"params_billions": 7.24}},
+        {"id": "org/model-b", "weak": {"params_billions": 14.66}},
+    ]
+
+
+def test_parquet_path_cli_reads_custom_local_parquet(mod, live_env, monkeypatch):
+    """--parquet-path reads the specified local parquet without hitting live HF."""
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"])],
+    )
+    assert mod.main() == 0
+    assert live_env["calls"] == {"resolve": 0, "download": 0}
+    sql = "\n".join(s for c in live_env["cons"] for s in c.sql)
+    assert str(live_env["small"]) in sql

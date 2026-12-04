@@ -1310,13 +1310,6 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
-- id: OpenGVLab
-  display_name: OpenGVLab
-  hf_org: OpenGVLab
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
 - id: OpenGenerativeAI
   display_name: OpenGenerativeAI
   hf_org: OpenGenerativeAI
@@ -1705,13 +1698,6 @@
 - id: Telugu-LLM-Labs
   display_name: Telugu-LLM-Labs
   hf_org: Telugu-LLM-Labs
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: TencentARC
-  display_name: TencentARC
-  hf_org: TencentARC
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -4677,13 +4663,6 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
-- id: HuggingFaceM4
-  display_name: HuggingFaceM4
-  hf_org: HuggingFaceM4
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
 - id: IIT-Patna
   display_name: IIT-Patna
   hf_org: IIT-Patna
@@ -5191,13 +5170,6 @@
 - id: core42
   display_name: core42
   hf_org: core42
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: damo-nlp-sg
-  display_name: damo-nlp-sg
-  hf_org: damo-nlp-sg
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6353,13 +6325,6 @@
 - id: xingchen-agi
   display_name: xingchen-agi
   hf_org: xingchen-agi
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: meta-models
-  display_name: meta-models
-  hf_org: meta-models
   kind: community
   tags: '[]'
   metadata: '{}'

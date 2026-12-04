@@ -20192,7 +20192,7 @@
     open_weights: true
 - id: meta-models/Muse-Spark-Open-816B-A42B
   display_name: Muse-Spark-Open-816B-A42B
-  org_id: meta-models
+  org_id: meta
   family: null
   architecture: null
   params_billions: null
