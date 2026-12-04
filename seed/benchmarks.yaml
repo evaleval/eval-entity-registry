@@ -17730,10 +17730,10 @@
     - omnibench_music
 
 - id: omnidocbench-1-5
-  display_name: Omnidocbench 1 5
+  display_name: OmniDocBench v1.5
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["general"]'
+  tags: '["multimodal", "document-understanding"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
@@ -17741,6 +17741,9 @@
     - omnidocbench 1 5
     - omnidocbench-1-5
     - omnidocbench_1_5
+    - OmniDocBench v1 5
+    - OmniDocBench v1.5
+    - OmniDocBench 1.5
 
 - id: omnigaia
   display_name: Omnigaia
