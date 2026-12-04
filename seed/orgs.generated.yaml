@@ -6469,3 +6469,24 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
+- id: OpenUncensored
+  display_name: OpenUncensored
+  hf_org: OpenUncensored
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: coder3101
+  display_name: coder3101
+  hf_org: coder3101
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: subquadratic
+  display_name: subquadratic
+  hf_org: subquadratic
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed

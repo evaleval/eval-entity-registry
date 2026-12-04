@@ -2974,7 +2974,7 @@
 - id: saishshinde15/TethysAI_Vortex_Reasoning
   aliases:
   - TethysAI_Vortex_Reasoning
-- id: sao10k/l3-lunaris-8b
+- id: Sao10K/L3-8B-Lunaris-v1
   aliases:
   - l3-8b-lunaris
   - l3-lunaris-8b
