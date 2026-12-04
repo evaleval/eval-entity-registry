@@ -34,3 +34,29 @@
   aliases: ["openai/gpt-4-mini-high"]
   scoped_aliases:
     mmlu-pro: ["GPT-4-mini (high)"]
+
+# (4) Writer's Palmyra models are misattributed under `google/` in some upstream
+#     evaluation records (e.g. `google/palmyra-x-004`, `google/palmyra-x5`).
+#     Map the wrong vendor-prefixed forms onto the existing `writer/palmyra-*`
+#     canonicals. REMOVE once upstream records fix the developer prefix.
+- id: writer/palmyra-x-004
+  aliases: ["google/palmyra-x-004"]
+- id: writer/palmyra-x-v2
+  aliases: ["google/palmyra-x-v2"]
+- id: writer/palmyra-x-v3
+  aliases: ["google/palmyra-x-v3"]
+- id: writer/palmyra-x5
+  aliases: ["google/palmyra-x5", "google/palmyra-x5-v1-bedrock", "palmyra-x5-v1-bedrock"]
+- id: writer/palmyra-fin
+  aliases: ["google/palmyra-fin"]
+- id: writer/palmyra-med
+  aliases: ["google/palmyra-med"]
+
+# (5) DeepSeek-R1-Distill-Llama checkpoints are authored by DeepSeek (`deepseek-ai/`),
+#     not Meta. Some upstream evaluation sources prefix them with `meta/` or
+#     `meta-llama/` (mirroring the `alibaba/deepseek-r1-distill-qwen-*` aliases
+#     already in `aliases.yaml`). REMOVE once upstream records fix the prefix.
+- id: deepseek-ai/DeepSeek-R1-Distill-Llama-70B
+  aliases: ["meta/DeepSeek-R1-Distill-Llama-70B", "meta-llama/DeepSeek-R1-Distill-Llama-70B"]
+- id: deepseek-ai/DeepSeek-R1-Distill-Llama-8B
+  aliases: ["meta/DeepSeek-R1-Distill-Llama-8B", "meta-llama/DeepSeek-R1-Distill-Llama-8B"]

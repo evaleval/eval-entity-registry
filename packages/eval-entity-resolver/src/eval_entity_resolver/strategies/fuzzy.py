@@ -41,13 +41,29 @@ _EFFORT_SUFFIXES: dict[str, str] = {
 }
 
 _STRIP_SUFFIXES = [
-    # Evaluation-mode suffixes (BFCL).
+    # Evaluation-mode & scaffold/harness wrapper suffixes.
+    "-none-provider-adapter",
+    "-provider-adapter",
+    "-atria-evaluation",
+    "-w-ctx-manage",
+    "-agent-swarm",
+    "-claude-code",
+    "-with-tools",
+    "-no-tools",
+    "-w-tools",
+    "-w-python",
+    "-web-search",
+    "-with-sam",
     "-fc",
     "-prompt",
     # Genuine `-max` products (qwen3-max) are safe because exact/normalized
     # matching wins before fuzzy ever strips.
     *_EFFORT_SUFFIXES,
     "-non-reasoning",
+    "-no-reasoning",
+    "-hide-reasoning",
+    "-non-thinking",
+    "-no-thinking",
     "-xhigh",
     "-high",
     "-medium",
@@ -207,6 +223,23 @@ _HOST_PREFIXES_TO_STRIP = frozenset(_HOST_PREFIX_TOKENS)
 _HOST_SUFFIXES: tuple[str, ...] = ("-together", "-bedrock", "-openrouter")
 
 
+def _drop_bogus_hyphen_split_org(value: str) -> str | None:
+    """Recover from upstream hyphen-split org artifacts where a model stem was
+    mistakenly split into `<body-prefix>/<body-prefix>-<tail>` (e.g.
+    `nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools`).
+
+    Requires at least two hyphens in the prefix so legitimate hyphenated orgs
+    (`meta-llama/meta-llama-3-8b`) are untouched."""
+    if "/" not in value:
+        return None
+    org, rest = value.split("/", 1)
+    if org.count("-") < 2 or not rest:
+        return None
+    if rest.lower().startswith(org.lower() + "-"):
+        return rest
+    return None
+
+
 def _drop_duplicated_org_prefix(value: str) -> str | None:
     """Collapse a repeated-org-prefix typo (``openai/openai-o1`` →
     ``openai/o1``), or None when the prefix is not duplicated.
@@ -364,6 +397,10 @@ def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
     model a stem resolves to (`Resolver._reasoning_run_condition`)."""
     host = _strip_host_suffix(raw_value)
     body, host_suffix = (host[0], raw_value[len(host[0]):]) if host else (raw_value, "")
+    # Strip trailing `-provider-adapter` wrapper so `model-high-provider-adapter`
+    # still surfaces its reasoning-effort tier (`high`).
+    if body.lower().endswith("-provider-adapter") and len(body) > len("-provider-adapter"):
+        body = body[: -len("-provider-adapter")]
     effort = None
     lower = body.lower()
     for suffix, tier in _EFFORT_SUFFIXES.items():
@@ -530,12 +567,27 @@ def fuzzy_match(
         if stem_stripped:
             candidates_to_try.append(stem_stripped)
 
-    stripped = _strip_suffix(raw_value)
-    if stripped:
+    # Peel up to 3 stacked suffixes (e.g. `-bf16-w-tools`, `-with-tools-max-effort`,
+    # `-high-provider-adapter`).
+    cur = raw_value
+    for _ in range(3):
+        stripped = _strip_suffix(cur)
+        if not stripped:
+            break
         candidates_to_try.append(stripped)
-        double = _strip_suffix(stripped)
-        if double:
-            candidates_to_try.append(double)
+        cur = stripped
+
+    for val in [raw_value] + candidates_to_try[:]:
+        unsplit = _drop_bogus_hyphen_split_org(val)
+        if unsplit:
+            candidates_to_try.append(unsplit)
+            cur_u = unsplit
+            for _ in range(3):
+                stripped_u = _strip_suffix(cur_u)
+                if not stripped_u:
+                    break
+                candidates_to_try.append(stripped_u)
+                cur_u = stripped_u
 
     for val in [raw_value] + candidates_to_try[:]:
         host = _drop_host_prefix(val)

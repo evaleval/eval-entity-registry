@@ -6538,13 +6538,14 @@
     - classeval_t
 
 - id: claw-eval
-  display_name: Claw Eval
+  display_name: Claw-Eval
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["domain-specific"]'
+  tags: '["agentic"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
+    - Claw-Eval
     - Claw Eval
     - claw-eval
     - claw_eval
@@ -10093,6 +10094,8 @@
       - "Finance agent simple retrieval quantitative"
       - "Finance agent trends"
       - "Finance agent overall"
+      - "finance agent v1"
+      - "finance agent v1 overall"
 
 - id: financereasoning
   display_name: FinanceReasoning
@@ -21719,6 +21722,10 @@
     - llm_stats_swe_bench_multimodal
     - swe-bench-multimodal
     - swe_bench_multimodal
+  scoped_aliases:
+    vals-ai:
+      - "swebench-multimodal overall"
+      - "swebench multimodal overall"
 
 - id: swe-bench-pro
   preferred_metric: accuracy
@@ -28185,6 +28192,11 @@
     - HLAB
     - Harvey's Legal Agent Benchmark
     - Harvey Legal Agent Benchmark
+  scoped_aliases:
+    vals-ai:
+      - hlab-v1
+      - "hlab-v1 overall"
+      - "hlab overall"
 
 - id: legal-research-bench
   display_name: Legal Research Bench
@@ -28215,6 +28227,11 @@
     - finance_agent_v2
     - fabv2
     - llm_stats_finance_agent_v2
+  scoped_aliases:
+    vals-ai:
+      - fabv2-1
+      - "fabv2-1 overall"
+      - "fabv2 overall"
 
 - id: emb-vals
   display_name: EMB
@@ -28231,6 +28248,9 @@
     vals-ai:
       - emb
       - EMB
+      - emb-v1-1
+      - "emb-v1-1 overall"
+      - "emb overall"
 
 - id: terminal-bench-2-1
   display_name: Terminal-Bench 2.1
@@ -28541,7 +28561,9 @@
   review_status: draft
   aliases:
     - CritPt
+    - CritPT
     - critpt
+    - llm_stats_critpt
 
 - id: parsebench
   preferred_metric: parsebench-overall

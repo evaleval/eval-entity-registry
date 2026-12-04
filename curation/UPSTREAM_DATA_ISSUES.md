@@ -17,6 +17,34 @@ remove the corresponding local override and this entry.
     (`core.yaml` `skip_source_ids`).
   - **Action: flag to the EEE maintainers to fix the source records.**
 
+- **`google/palmyra-*` (Writer Palmyra misattributed to Google)** — Writer's
+  Palmyra line (`palmyra-x-004`, `palmyra-x-v2`, `palmyra-x-v3`, `palmyra-x5`,
+  `palmyra-x5-v1-bedrock`, `palmyra-fin`, `palmyra-med`) appears in upstream
+  evaluation snapshots attributed to `google/`.
+  - Local handling: map the `google/palmyra-*` raw forms onto the existing
+    `writer/palmyra-*` canonicals in `upstream_corrections.yaml`.
+  - **Action: flag to the upstream source converters to fix the developer attribution.**
+
+- **`meta/DeepSeek-R1-Distill-Llama-*` and `meta-llama/DeepSeek-R1-Distill-Llama-*`** —
+  DeepSeek's R1 Llama distillations are authored by `deepseek-ai/`, not Meta
+  (mirroring the `alibaba/deepseek-r1-distill-qwen-*` misattribution already
+  aliased in `aliases.yaml`).
+  - Local handling: map the `meta/` and `meta-llama/` raw forms onto
+    `deepseek-ai/DeepSeek-R1-Distill-Llama-{8B,70B}` in
+    `upstream_corrections.yaml`.
+  - **Action: flag to the upstream source converters to attribute DeepSeek distillations to `deepseek-ai/`.**
+
+- **`openai-community` → `openai` and `spacexai` → `xai` org folds (deferred pending model dedup)** —
+  Both namespaces are subsidiaries/mirrors of `openai` and `xai`, respectively,
+  but currently coexist with duplicate model canonicals (`openai/gpt-2` vs
+  `openai-community/gpt2`, `openai/gpt-2-xl` vs `openai-community/gpt2-xl`, and
+  12 `spacexai/grok-*` vs `xai/grok-*` pairs such as `grok-imagine-image` and
+  `grok-4-20-*-beta`). Folding the orgs directly trips
+  `test_no_real_hf_id_duplicated_by_slug`, `test_lab_leaf_ownership_is_unambiguous`,
+  `test_no_two_full_entries_share_folded_identity`, and
+  `test_openrouter_adoption_no_resolution_regression`.
+  - **Action: fold `openai-community` and `spacexai` in a dedicated model-dedup + lineage pass** that reconciles those twin model entries simultaneously.
+
 ## models.dev
 
 - **`abacusai/Dracarys-72B-Instruct`** — models.dev gives this real Qwen2-72B

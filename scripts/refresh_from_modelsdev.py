@@ -3534,8 +3534,11 @@ def reconcile_all_orgs(write_core: bool = False) -> None:
         oid = e.get("id")
         if (isinstance(oid, str) and oid and oid not in referenced
                 and oid not in distinct
-                and _norm_org_key(oid) in ref_keys
-                and ref_keys[_norm_org_key(oid)] != oid):
+                and (
+                    oid.lower() in curated_claims
+                    or (_norm_org_key(oid) in ref_keys
+                        and ref_keys[_norm_org_key(oid)] != oid)
+                )):
             pruned.append(oid)
             continue
         kept_orgs.append(e)

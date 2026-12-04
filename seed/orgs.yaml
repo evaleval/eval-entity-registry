@@ -60,7 +60,7 @@
   display_name: xAI
   website: https://x.ai
   hf_org: xai-org
-  aliases: ["X AI", "x.ai", "X.AI", "x-ai"]
+  aliases: ["X AI", "x.ai", "X.AI", "x-ai", "xai-org"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -70,7 +70,7 @@
   display_name: Cohere
   website: https://cohere.com
   hf_org: cohereforai
-  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs"]
+  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs", "CohereLabs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -92,7 +92,7 @@
   display_name: Meta
   website: https://ai.meta.com
   hf_org: meta-llama
-  aliases: ["Meta AI", "Meta Platforms", "meta-llama", "Facebook AI Research", "FAIR"]
+  aliases: ["Meta AI", "meta-ai", "Meta Platforms", "meta-llama", "facebook", "Facebook AI Research", "FAIR"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -122,7 +122,7 @@
   display_name: Alibaba
   website: https://qwen.ai
   hf_org: qwen
-  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP"]
+  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP", "alibaba-pai", "damo-nlp-sg", "DAMO-NLP-SG"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -180,7 +180,7 @@
 - id: ibm
   display_name: IBM
   website: https://www.ibm.com
-  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "Granite", "Granite Team"]
+  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "ibm-granite", "Granite", "Granite Team"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -355,7 +355,7 @@
   website: https://huggingface.co
   logo_url: /org-logos/huggingface.svg
   hf_org: huggingfaceh4
-  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb"]
+  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb", "HuggingFaceM4"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -542,7 +542,7 @@
   display_name: Shanghai AI Laboratory
   website: https://www.shlab.org.cn
   hf_org: internlm
-  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory"]
+  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory", "OpenGVLab"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -701,7 +701,7 @@
   display_name: Tencent
   website: https://hunyuan.tencent.com
   hf_org: tencent
-  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan"]
+  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan", "TencentARC"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -775,7 +775,7 @@
 - id: kuaishou
   display_name: Kuaishou
   website: https://www.kuaishou.com
-  aliases: ["Kling AI", "klingai", "KlingAI"]
+  aliases: ["Kling AI", "klingai", "KlingAI", "Kwai-Keye"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
