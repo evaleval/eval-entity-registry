@@ -45,8 +45,17 @@ _STRIP_SUFFIXES = [
     "-none-provider-adapter",
     "-provider-adapter",
     "-atria-evaluation",
+    "-w-context-management",
+    "-w-context-manage",
+    "-w-code-execution",
     "-w-ctx-manage",
+    "-w-cot",
     "-agent-swarm",
+    "-multi-agent",
+    "-longhorizon-harness",
+    "-codex-harness",
+    "-search-agent",
+    "-mini-swe-agent",
     "-claude-code",
     "-with-tools",
     "-no-tools",
@@ -54,8 +63,17 @@ _STRIP_SUFFIXES = [
     "-w-python",
     "-web-search",
     "-with-sam",
+    "-default",
+    "-search",
     "-fc",
     "-prompt",
+    # OpenRouter & Bedrock routing tags.
+    ":exacto",
+    ":extended",
+    ":nitro",
+    ":online",
+    ":free",
+    ":0",
     # Genuine `-max` products (qwen3-max) are safe because exact/normalized
     # matching wins before fuzzy ever strips.
     *_EFFORT_SUFFIXES,
@@ -101,7 +119,13 @@ _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
     # Drops the whole thinking-budget tail (`-thinking-16k` → base); the
     # `_THINKING_BUDGET_PRESERVE_RE` candidate is tried first so an aliased
     # thinking-mode canonical wins when it exists.
-    re.compile(r"-thinking-\d+k$", re.IGNORECASE),
+    re.compile(r"[-_]thinking[-_]\d+k$", re.IGNORECASE),
+    # Drops a combined mode + effort tail (`-thinking-high`, `-reasoning-low`,
+    # `-thinking-max`); `_MODE_EFFORT_PRESERVE_RE` is tried first so an aliased
+    # mode leaf wins when it exists.
+    re.compile(r"[-_](?:thinking|reasoning)[-_](?:xhigh|high|medium|low|minimal|max)$", re.IGNORECASE),
+    # Prompting & sampling evaluation wrappers.
+    re.compile(r"[-_](?:\d+[-_]shot[-_]cot|zero[-_]shot|best[-_]of[-_]\d+)$", re.IGNORECASE),
     # A trailing packed date (`-20251101`) is deliberately NOT stripped: that
     # always lands on the bare family and loses the snapshot's identity and
     # `release_date`. Snapshots are minted as their own canonicals with a
@@ -109,7 +133,12 @@ _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 # Keeps `-thinking`, drops only the `-Nk` budget.
-_THINKING_BUDGET_PRESERVE_RE = re.compile(r"(.*-thinking)-\d+k$", re.IGNORECASE)
+_THINKING_BUDGET_PRESERVE_RE = re.compile(r"(.*[-_]thinking)[-_]\d+k$", re.IGNORECASE)
+# Keeps `-thinking`/`-reasoning`, drops only the trailing effort tier.
+_MODE_EFFORT_PRESERVE_RE = re.compile(
+    r"(.*[-_](?:thinking|reasoning))[-_](?:xhigh|high|medium|low|minimal|max)$",
+    re.IGNORECASE,
+)
 
 # ---------------------------------------------------------------------------
 # Benchmark run-configuration vocabulary
@@ -161,10 +190,18 @@ def _benchmark_stem_match(
 from eval_entity_resolver.fold import _ORG_ALIASES, _norm_org_key, dev_org_of_prefix  # noqa: E402,F401
 
 
+# Subsidiary orgs that hold no model canonicals of their own; model prefixes
+# fold onto the parent developer while org resolution keeps the subsidiary id.
+_MODEL_ORG_PARENT_REWRITES: dict[str, str] = {
+    "google-deepmind": "google",
+}
+
+
 def _canon_org(prefix: str, org_map: dict) -> str:
     """Canonical developer org for an id-prefix (lowercase key, then
     separator-stripped key), else the prefix itself."""
-    return org_map.get(prefix.lower()) or org_map.get(_norm_org_key(prefix)) or prefix
+    resolved = org_map.get(prefix.lower()) or org_map.get(_norm_org_key(prefix)) or prefix
+    return _MODEL_ORG_PARENT_REWRITES.get(resolved.lower(), resolved)
 
 
 def _orgs_agree(
@@ -322,15 +359,21 @@ _STEM_CONFIDENCE = 0.90
 
 
 def _strip_suffix(value: str) -> str | None:
-    """Stem after stripping one known suffix, or None when none matched."""
-    lower = value.lower()
-    for suffix in _STRIP_SUFFIXES:
-        if lower.endswith(suffix):
-            return value[: len(value) - len(suffix)]
+    """Stem after stripping one known suffix, or None when none matched.
+
+    Checks compound regex patterns (`-thinking-high`, `-thinking-16k`) before
+    shorter literal suffixes (`-high`) so a bare effort suffix cannot pre-empt
+    a compound mode+effort tail. Matches underscore-separated forms
+    (`_no_thinking`, `_codex-harness`) against the hyphenated suffix list.
+    """
     for pattern in _STRIP_SUFFIX_PATTERNS:
         m = pattern.search(value)
-        if m:
+        if m and m.start() > 0:
             return value[: m.start()]
+    lower_dashed = value.lower().replace("_", "-")
+    for suffix in _STRIP_SUFFIXES:
+        if lower_dashed.endswith(suffix) and len(value) > len(suffix):
+            return value[: len(value) - len(suffix)]
     return None
 
 
@@ -441,6 +484,7 @@ def mode_leaf_run_condition(
 # ``qwen-2-72b`` ↔ ``qwen2-72b``. Safe because distinguishing tokens sit on the
 # other side of a separator (``gpt-4`` vs ``gpt-4-mini`` keeps ``-mini``).
 _LETTER_DIGIT_DASH = re.compile(r"([a-zA-Z])-(\d)")
+_LETTER_DIGIT_JOINED = re.compile(r"([a-zA-Z])(\d)")
 
 
 def _collapse_letter_digit_dashes(value: str) -> str | None:
@@ -451,13 +495,34 @@ def _collapse_letter_digit_dashes(value: str) -> str | None:
     return collapsed
 
 
-def _normalize_org(value: str) -> str | None:
-    """Value with a known org-alias prefix rewritten, or None."""
+def _split_letter_digit_boundary(value: str) -> str | None:
+    """Insert a dash at letter-digit boundaries in the model body (`gpt4` →
+    `gpt-4`, `llama3.2-3b` → `llama-3.2-3b`), leaving any org prefix intact."""
+    if "/" in value:
+        org, body = value.split("/", 1)
+        split_body = _LETTER_DIGIT_JOINED.sub(r"\1-\2", body)
+        if split_body == body:
+            return None
+        return f"{org}/{split_body}"
+    split = _LETTER_DIGIT_JOINED.sub(r"\1-\2", value)
+    if split == value:
+        return None
+    return split
+
+
+def _normalize_org(value: str, org_dev_map: Optional[dict] = None) -> str | None:
+    """Value with a known org-alias or subsidiary prefix rewritten, or None."""
     if "/" not in value:
         return None
     org, rest = value.split("/", 1)
-    canonical_org = _ORG_ALIASES.get(org.lower())
-    if canonical_org is None:
+    org_lower = org.lower()
+    m = org_dev_map if org_dev_map is not None else _ORG_ALIASES
+    canonical_org = m.get(org_lower) or _ORG_ALIASES.get(org_lower)
+    if canonical_org is not None:
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(canonical_org.lower(), canonical_org)
+    else:
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(org_lower)
+    if canonical_org is None or canonical_org.lower() == org_lower:
         return None
     return f"{canonical_org}/{rest}"
 
@@ -556,6 +621,9 @@ def fuzzy_match(
     preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
     if preserve_match:
         candidates_to_try.append(preserve_match.group(1))
+    mode_preserve = _MODE_EFFORT_PRESERVE_RE.match(raw_value)
+    if mode_preserve:
+        candidates_to_try.append(mode_preserve.group(1))
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
@@ -605,7 +673,7 @@ def fuzzy_match(
             candidates_to_try.append(deduped)
 
     for val in [raw_value] + candidates_to_try[:]:
-        rewritten = _normalize_org(val)
+        rewritten = _normalize_org(val, org_dev_map)
         if rewritten:
             candidates_to_try.append(rewritten)
 
@@ -614,6 +682,9 @@ def fuzzy_match(
         collapsed = _collapse_letter_digit_dashes(val)
         if collapsed:
             candidates_to_try.append(collapsed)
+        split = _split_letter_digit_boundary(val)
+        if split:
+            candidates_to_try.append(split)
 
     for val in [raw_value] + candidates_to_try[:]:
         for peeled in _strip_openai_iso_date(val):
@@ -631,6 +702,38 @@ def fuzzy_match(
         norm = normalize(candidate)
         canonical_id = norm_lookup.get(norm)
         if canonical_id is not None and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs):
+            return canonical_id, _STEM_CONFIDENCE
+
+    # Org-verified bare-body fallback: bridges same-developer namespace pairs
+    # where the canonical id uses a sibling org spelling (e.g. `minimax-ai/` vs
+    # `MiniMaxAI/`, `amazon/` vs `aws/`). Requires `/` on the matched canonical
+    # so `_orgs_agree` always verifies developer identity.
+    seen_bodies: set[tuple[str, str]] = set()
+    for candidate in [raw_value] + candidates_to_try:
+        if "/" not in candidate:
+            continue
+        org, body = candidate.split("/", 1)
+        if not body:
+            continue
+        key = (org.lower(), body.lower())
+        if key in seen_bodies:
+            continue
+        seen_bodies.add(key)
+
+        exact_id = alias_store.lookup(body, entity_type, source_config)
+        if (
+            exact_id is not None
+            and "/" in exact_id
+            and _orgs_agree(candidate, exact_id, org_dev_map, known_orgs)
+        ):
+            return exact_id, _STEM_CONFIDENCE
+
+        canonical_id = norm_lookup.get(normalize(body))
+        if (
+            canonical_id is not None
+            and "/" in canonical_id
+            and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
+        ):
             return canonical_id, _STEM_CONFIDENCE
 
     return None, 0.0

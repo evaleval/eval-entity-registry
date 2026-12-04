@@ -210,7 +210,7 @@
   display_name: Stability AI
   website: https://stability.ai
   hf_org: stabilityai
-  aliases: ["Stability", "stability-ai"]
+  aliases: ["Stability", "stability-ai", "stability_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -250,7 +250,7 @@
   display_name: Z.AI
   website: https://z.ai
   hf_org: zai-org
-  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
+  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipu_ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -279,7 +279,7 @@
   display_name: Upstage
   website: https://www.upstage.ai
   hf_org: upstage
-  aliases: ["Upstage AI"]
+  aliases: ["Upstage AI", "upstage-ai", "upstage_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -334,7 +334,7 @@
   display_name: Allen Institute for AI
   website: https://allenai.org
   hf_org: allenai
-  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute"]
+  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute", "allen-institute-for-ai", "allenai_uw"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
@@ -632,7 +632,7 @@
   display_name: Liquid AI
   website: https://www.liquid.ai
   hf_org: LiquidAI
-  aliases: ["Liquid AI", "liquid"]
+  aliases: ["Liquid AI", "liquid-ai", "liquidai", "liquid"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -882,7 +882,7 @@
 - id: thinkingmachines
   display_name: Thinking Machines
   website: https://thinkingmachines.ai
-  aliases: ["Thinking Machines Lab", "thinking-machines"]
+  aliases: ["Thinking Machines Lab", "thinking-machines", "thinking-machines-lab"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'

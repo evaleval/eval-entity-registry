@@ -64,13 +64,33 @@ from eval_entity_resolver.normalization import normalize as _normalize_alias
 from eval_entity_resolver.display import humanize_model_slug
 
 
+# OpenRouter vendor prefixes (`OpenAI: GPT-4o`), pricing tags (` (free)`), and
+# Ollama parameter tags (`Gemma3:12b`) leak from catalog feeds into raw labels.
+_OPENROUTER_VENDOR_PREFIX_RE = re.compile(r"^[A-Za-z0-9._\- ]{2,28}:\s+(\S.+)$")
+_OPENROUTER_PRICING_TAG_RE = re.compile(r"\s+\((?:free|\$+|\d+%\s*off)\)$", re.IGNORECASE)
+_OLLAMA_PARAM_TAG_RE = re.compile(r":(\d+(?:\.\d+)?[bmkt])\b", re.IGNORECASE)
+
+
+def _clean_display_label(label: str) -> str:
+    """Strip catalog-feed artifacts (vendor colon prefixes, pricing tags,
+    Ollama `:size` tags) while keeping genuine internal colons like `Mi:dm`."""
+    out = label.strip()
+    m = _OPENROUTER_VENDOR_PREFIX_RE.match(out)
+    if m:
+        out = m.group(1).strip()
+    out = _OPENROUTER_PRICING_TAG_RE.sub("", out).strip()
+    out = _OLLAMA_PARAM_TAG_RE.sub(lambda hit: f" {hit.group(1).upper()}", out)
+    return out
+
+
 def _humanized_display(entry: dict) -> str:
     """Presentation display_name for a model; shapes only the stored column,
     never alias promotion, so resolution is unchanged.
 
     A display with a space is a label and is kept as-is (humanizing would
     mangle proper-noun hyphens like `SWE-GPT`); a slug is humanized. A
-    leading `unknown/` placeholder org is dropped."""
+    leading `unknown/` placeholder org and catalog-feed prefixes/tags are
+    dropped."""
     cid = str(entry.get("id") or "")
     dn = str(entry.get("display_name") or "").strip()
     name = cid.split("/", 1)[1] if "/" in cid else cid  # org-stripped id
@@ -78,9 +98,10 @@ def _humanized_display(entry: dict) -> str:
         # An org-stripped name that already reads as a label is used verbatim.
         out = name if " " in name else humanize_model_slug(cid)
     elif " " not in dn:
-        out = humanize_model_slug(dn)
+        cleaned = _clean_display_label(dn)
+        out = cleaned if " " in cleaned else humanize_model_slug(dn)
     else:
-        out = dn
+        out = _clean_display_label(dn)
     # The slug branches strip it via the org split; this catches curated labels.
     if out.startswith("unknown/"):
         out = out[len("unknown/"):]

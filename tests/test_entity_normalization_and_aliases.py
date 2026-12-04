@@ -220,3 +220,80 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
 
     bms = pd.read_parquet(_FIXTURES / "canonical_benchmarks.parquet").set_index("id")
     assert bms.loc["omnidocbench-1-5", "display_name"] == "OmniDocBench v1.5"
+
+
+@pytest.mark.parametrize(
+    "raw_model,expected",
+    [
+        # Underscore-separated mode & effort suffixes
+        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "Qwen/Qwen3.6-35B-A3B"),
+        ("meta/muse_spark_1_3_max", "meta/muse-spark-1.3"),
+        # Context-management & search scaffolds (incl. bogus hyphen-split org)
+        ("deepseek-v3.2-w/deepseek-v3.2-w-context-management", "deepseek-ai/DeepSeek-V3.2"),
+        ("glm-5.1-w/glm-5.1-w-context-manage", "zai-org/GLM-5.1"),
+        ("anthropic/claude-sonnet-4-5-search", "anthropic/claude-sonnet-4.5"),
+        ("openai/gpt-5_1-search", "openai/gpt-5.1"),
+        ("openai/api-gpt-4o-search", "openai/gpt-4o-search"),
+        # Compound mode + effort tails (preserve aliased leaf; fall back to base)
+        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview"),
+        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview"),
+        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash"),
+        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7"),
+        ("amazon/nova-2-0-lite-reasoning", "aws/nova-2-0-lite-reasoning"),
+        ("amazon/nova-2-0-lite-reasoning-low", "aws/nova-2-0-lite-reasoning-low"),
+        ("amazon/nova-2-0-lite-reasoning-medium", "aws/nova-2-0-lite-reasoning-medium"),
+        # Google DeepMind subsidiary prefix -> Google canonicals
+        ("google-deepmind/gemini-3.1-pro-preview", "google/gemini-3.1-pro-preview"),
+        ("google-deepmind/gemma-4-31b-it", "google/gemma-4-31B-it"),
+        # Letter-digit boundary splitting & org-verified bare-body fallback
+        ("openai/gpt2", "openai/gpt-2"),
+        ("upstage/solar-pro4", "upstage/solar-pro-4"),
+        ("allen-institute-for-ai/olmo-3-1-32b-instruct", "allenai/Olmo-3.1-32B-Instruct"),
+        ("thinking-machines/inkling-small", "thinkingmachines/Inkling-Small"),
+        ("liquid-ai/lfm2-5-vl-1-6b", "liquidai/lfm2-5-vl-1-6b"),
+        ("trillion-labs/tri-21b-think-v0-5", "trillionlabs/tri-21b-think-v0-5"),
+        # Misattributed developer corrections
+        ("google/palmyra-x", "writer/palmyra-x"),
+        ("Qwen/DeepSeek-R1-Distill-Qwen-7B", "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"),
+        ("Qwen/deepseek-r1-distill-qwen-32b", "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"),
+        ("meta-llama/llama-3.3-nemotron-super-49b-v1.5", "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5"),
+        ("google/gemma-2-9b-it-SimPO", "princeton-nlp/gemma-2-9b-it-SimPO"),
+        ("tatsu-lab/alpaca-7b", "stanford/Alpaca-7B"),
+        ("ifm/k2-v2", "mbzuai/k2-v2"),
+        ("meta-models/Muse-Glimmer-30B", "meta/muse-glimmer-30b"),
+        ("decision/gpt-6-luna", "openai/gpt-6-luna"),
+    ],
+)
+def test_corpus_audit_model_normalizations_and_corrections(resolver, raw_model, expected):
+    assert resolver.resolve(raw_model, "model").canonical_id == expected
+
+
+def test_negative_guards_never_overstrip_or_cross_developers(resolver):
+    # Genuine product names containing tier/mode words stay distinct
+    assert resolver.resolve("openai/gpt-4o-search", "model").canonical_id == "openai/gpt-4o-search"
+    assert resolver.resolve("openai/gpt-4o", "model").canonical_id == "openai/gpt-4o"
+    assert resolver.resolve("qwen/qwen3-max", "model").canonical_id != resolver.resolve("qwen/qwen3", "model").canonical_id
+    # Cross-developer bare-body matches are rejected
+    assert resolver.resolve("other-lab/gpt-4o", "model").canonical_id != "openai/gpt-4o"
+    assert resolver.resolve("other-lab/claude-sonnet-4.5", "model").canonical_id != "anthropic/claude-sonnet-4.5"
+    # Google DeepMind stays its own org entity even though model prefixes fold to google
+    assert resolver.resolve("Google DeepMind", "org").canonical_id == "google-deepmind"
+
+
+def test_cleaned_display_names_and_voxtral_org_attribution():
+    import pandas as pd
+
+    models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
+    # Voxtral Mini 3B models carry mistralai org_id
+    assert models.loc["voxtral-mini-3b", "org_id"] == "mistralai"
+    assert models.loc["voxtral-mini-3b-2507", "org_id"] == "mistralai"
+    # OpenRouter vendor prefixes & pricing tags stripped from stored display_name
+    assert models.loc["inclusionAI/Ling-3.2-air", "display_name"] == "Ling 3.2 Air"
+    assert models.loc["baidu/ERNIE-5.5-Flash-Preview", "display_name"] == "ERNIE-5.5-Flash-Preview"
+    assert models.loc["liquid/lfm-3-1.7b", "display_name"] == "LFM3-1.7B"
+    assert models.loc["kt/midm-k-3.0-pro", "display_name"] == "Mi:dm K 3.0 Pro"
+    # Spaced versions fixed without mangling <version> <size> models
+    assert models.loc["meta/muse-wonder-1-0", "display_name"] == "Muse Wonder 1.0"
+    assert models.loc["mistralai/mistral-large-4-0", "display_name"] == "Mistral Large 4.0"
+    assert models.loc["meta-llama/Meta-Llama-3-8B", "display_name"] == "Meta Llama 3 8B"
+    assert models.loc["google/gemma-2-9b-it", "display_name"] == "Gemma 2 9B It"

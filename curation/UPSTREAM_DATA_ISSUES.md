@@ -34,16 +34,32 @@ remove the corresponding local override and this entry.
     `upstream_corrections.yaml`.
   - **Action: flag to the upstream source converters to attribute DeepSeek distillations to `deepseek-ai/`.**
 
-- **`openai-community` → `openai` and `spacexai` → `xai` org folds (deferred pending model dedup)** —
-  Both namespaces are subsidiaries/mirrors of `openai` and `xai`, respectively,
-  but currently coexist with duplicate model canonicals (`openai/gpt-2` vs
-  `openai-community/gpt2`, `openai/gpt-2-xl` vs `openai-community/gpt2-xl`, and
-  12 `spacexai/grok-*` vs `xai/grok-*` pairs such as `grok-imagine-image` and
-  `grok-4-20-*-beta`). Folding the orgs directly trips
+- **`openai-community` → `openai`, `spacexai` → `xai`, `lg` / `lg-ai` → `LGAI-EXAONE`, `inceptionlabs` → `inception`, `longcat` / `meituan-longcat` → `meituan`, `meta-models` → `meta`, and `grok` → `xai` org folds (deferred pending model dedup / FK rewrite)** —
+  Each namespace is a subsidiary/mirror/alias of the target lab, but currently
+  coexists with duplicate model canonicals (`openai/gpt-2` vs
+  `openai-community/gpt2`, `openai/gpt-2-xl` vs `openai-community/gpt2-xl`, 12
+  `spacexai/grok-*` vs `xai/grok-*` pairs, `lg-ai/exaone-3.5-{2.4b,7.8b,32b}-instruct`
+  vs `LGAI-EXAONE/EXAONE-3.5-*-Instruct`, `inceptionlabs/mercury-2` vs
+  `inception/mercury-2`, `longcat/longcat-flash-lite` vs
+  `meituan/longcat-flash-lite`, and `grok/grok-2-1212` vs `xai/grok-2-1212`) or
+  still serves as the `org_id` FK on seeded model rows (`lg/exaone-*`,
+  `meituan-longcat/LongCat-2.0`, `meta-models/Muse-Spark-Open-816B-A42B`).
+  Same pattern for twin model canonicals `aws/nova-{lite,micro,pro,premier}` vs
+  `amazon/nova-*` and `unknown/o4-mini-2025-04-16` vs
+  `openai/o4-mini-2025-04-16`. Folding directly trips
   `test_no_real_hf_id_duplicated_by_slug`, `test_lab_leaf_ownership_is_unambiguous`,
-  `test_no_two_full_entries_share_folded_identity`, and
+  `test_no_two_full_entries_share_folded_identity`, `test_no_dangling_org_fk`, and
   `test_openrouter_adoption_no_resolution_regression`.
-  - **Action: fold `openai-community` and `spacexai` in a dedicated model-dedup + lineage pass** that reconciles those twin model entries simultaneously.
+  - **Action: fold these orgs and twin canonicals in a dedicated model-dedup + lineage pass** that reconciles the twin model entries, rewrites `org_id` FKs, and moves parent edges simultaneously.
+
+- **`aiXamine` evaluation-date suffixes on model IDs** —
+  17 frontier models from `aiXamine` (~4,400 evaluation rows) append the
+  evaluation run date as `-YYYY-MM-DD` (e.g. `openai/gpt-4o-2025-04-28`,
+  `anthropic/claude-3.5-haiku-2025-11-11`, `deepseek/deepseek-r1-0528-2025-04-28`,
+  `google/gemini-2.5-flash-2025-10-25`, `x-ai/grok-3-mini-2025-04-28`). Stripping
+  arbitrary ISO dates globally in the resolver would conflate real model
+  snapshots with family pointers (violating snapshot-identity policy).
+  - **Action: strip the evaluation-date suffix in the `aiXamine` EEE source adapter** (moving it to `evaluation_timestamp`), rather than stripping dates globally in fuzzy resolution.
 
 ## models.dev
 
