@@ -252,9 +252,9 @@ skip_source_ids:
 - hemmingway/hemmingway-1-5                       # HF repo is HemmingwayAI/Hemmingway-1.5
 - recursive/flint-v1-1                            # HF repo is RecursiveSI/flint-v1.1
 - nvidia/nemotron3-nano-30b                       # same model as nvidia/nemotron-3-nano-30b-a3b (OVHcloud serving name)
-- nvidia/nemotron3-omni-30b                       # same model as nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (OVHcloud serving name); target unconfirmed
-- nvidia/ising-calibration-1-5-31b                # HF repo may be nvidia/Ising-Calibration-1.5-31B-BF16; unconfirmed
-- nvidia/nemotron-3-5-bolt-e4b                    # HF repo may be nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16; unconfirmed
+- nvidia/nemotron3-omni-30b                       # OVHcloud serves a community quant (drawais/Nemotron-3-Nano-Omni-30B-A3B-W4A16) of nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+- nvidia/ising-calibration-1-5-31b                # HF repo is nvidia/Ising-Calibration-1.5-31B-BF16; the served precision is unconfirmed
+- nvidia/nemotron-3-5-bolt-e4b                    # HF repo is nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16; the served precision is unconfirmed
 - upstage/solar-pro-4-contributor                 # same model as upstage/solar-pro-4 (Upstage contributor price tier)
 - mindlab/macaron-v1-tall                         # same model as mindai/macaron-v1-tall (Alibaba listing; org spelling split)
 - mindlab/macaron-v1-1-venti                      # which artifact this Alibaba key serves is not established

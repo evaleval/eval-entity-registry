@@ -15681,3 +15681,11 @@
   - id: openai/gpt-5
     relationship: variant
     axis: version
+- id: OpenUncensored/Inkling-2-Mini-Uncensored
+  parents:
+  - id: thinkingmachines/Inkling-2-Mini
+    relationship: finetune
+- id: coder3101/gemma-4-31B-it-heretic
+  parents:
+  - id: google/gemma-4-31B-it
+    relationship: finetune
