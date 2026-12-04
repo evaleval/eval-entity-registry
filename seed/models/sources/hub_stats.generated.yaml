@@ -752,6 +752,19 @@
   - id: lkoenig/BBAI_230_Xiaqwen
     relationship: merge
   lineage_origin_model_org_id: lkoenig
+- id: Amazon-FMR/Ergo
+  release_date: '2026-11-23'
+  tags:
+  - en
+  - eval-results
+  - license:other
+  - moe
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 10312, "hf_id": "Amazon-FMR/Ergo", "library_name": "transformers", "license": "other", "likes": 1825, "pipeline_tag": "text-generation", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 1105.55
+  open_weights: true
 - id: Amu/t1-1.5B
   release_date: '2025-02-12'
   tags:
@@ -1934,6 +1947,66 @@
     "hub_stats"}'
   review_status: reviewed
   params_billions: 30.48
+  open_weights: true
+- id: CohereLabs/North-Small-Translate-1.0
+  release_date: '2026-08-14'
+  tags:
+  - ar
+  - bg
+  - bn
+  - ca
+  - cs
+  - da
+  - de
+  - el
+  - en
+  - es
+  - et
+  - fa
+  - fi
+  - fil
+  - fr
+  - ga
+  - he
+  - hi
+  - hr
+  - hu
+  - id
+  - is
+  - it
+  - ja
+  - ko
+  - license:cc-by-nc-4.0
+  - lt
+  - lv
+  - ms
+  - mt
+  - nl
+  - 'no'
+  - pa
+  - pl
+  - pt
+  - ro
+  - ru
+  - safetensors
+  - sk
+  - sl
+  - sq
+  - sr
+  - sv
+  - ta
+  - te
+  - th
+  - tr
+  - uk
+  - ur
+  - vi
+  - zh
+  aliases: []
+  metadata: '{"downloads_all_time": 349, "hf_id": "CohereLabs/North-Small-Translate-1.0", "library_name": "transformers", "license": "cc-by-nc-4.0", "likes": 68, "pipeline_tag": "translation", "source":
+    "hub_stats"}'
+  review_status: reviewed
+  params_billions: 218.25
   open_weights: true
 - id: CohereLabs/aya-23-35B
   release_date: '2024-05-19'
@@ -16162,6 +16235,23 @@
   - id: meta-llama/Llama-3.1-8B
     relationship: finetune
   lineage_origin_model_org_id: meta
+- id: OpenUncensored/Inkling-2-Mini-Uncensored
+  release_date: '2026-11-20'
+  tags:
+  - en
+  - license:apache-2.0
+  - moe
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 7559, "hf_id": "OpenUncensored/Inkling-2-Mini-Uncensored", "library_name": "transformers", "license": "apache-2.0", "likes": 209, "pipeline_tag": "image-text-to-text",
+    "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 26.39
+  open_weights: true
+  parents:
+  - id: thinkingmachines/Inkling-2-Mini
+    relationship: finetune
+  lineage_origin_model_org_id: thinkingmachines
 - id: Orenguteng/Llama-3.1-8B-Lexi-Uncensored
   release_date: '2024-07-26'
   tags:
@@ -24029,6 +24119,19 @@
   review_status: reviewed
   params_billions: 310.76
   open_weights: true
+- id: XiaomiMiMo/MiMo-V2.6-Flash-MOPD
+  release_date: '2026-09-27'
+  tags:
+  - en
+  - eval-results
+  - license:mit
+  - safetensors
+  - zh
+  aliases: []
+  metadata: '{"downloads_all_time": 60140, "hf_id": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD", "library_name": "transformers", "license": "mit", "likes": 85, "pipeline_tag": "text-generation", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 310.76
+  open_weights: true
 - id: XiaomiMiMo/MiMo-V2.6-Flash-RL
   release_date: '2026-09-21'
   tags:
@@ -27771,6 +27874,20 @@
   review_status: reviewed
   params_billions: 300.47
   open_weights: true
+- id: baidu/ERNIE-5.5-Flash-Preview
+  release_date: '2026-11-23'
+  tags:
+  - MoE
+  - en
+  - eval-results
+  - license:apache-2.0
+  - safetensors
+  - zh
+  aliases: []
+  metadata: '{"downloads_all_time": 10418, "hf_id": "baidu/ERNIE-5.5-Flash-Preview", "library_name": "transformers", "license": "apache-2.0", "likes": 389, "pipeline_tag": "text-generation", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 299.56
+  open_weights: true
 - id: baidu/paddleocr-vl
   release_date: '2025-10-16'
   tags:
@@ -30838,6 +30955,22 @@
   - id: meta-llama/Llama-3.1-8B
     relationship: finetune
   lineage_origin_model_org_id: meta
+- id: coder3101/gemma-4-31B-it-heretic
+  release_date: '2026-04-02'
+  tags:
+  - ara
+  - license:apache-2.0
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 63120, "hf_id": "coder3101/gemma-4-31B-it-heretic", "library_name": "transformers", "license": "apache-2.0", "likes": 139, "pipeline_tag": "image-text-to-text", "source":
+    "hub_stats"}'
+  review_status: reviewed
+  params_billions: 31.27
+  open_weights: true
+  parents:
+  - id: google/gemma-4-31B-it
+    relationship: finetune
+  lineage_origin_model_org_id: google
 - id: cpayne1303/cp2024
   release_date: '2024-11-26'
   tags:
@@ -37674,6 +37807,17 @@
   - id: inclusionAI/Ling-3.1-flash
     relationship: variant
     axis: version
+- id: inclusionAI/Ling-3.2-air
+  release_date: '2026-11-23'
+  tags:
+  - eval-results
+  - license:mit
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 4721, "hf_id": "inclusionAI/Ling-3.2-air", "license": "mit", "likes": 282, "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 127.92
+  open_weights: true
 - id: inclusionAI/Ling-flash-2.0
   release_date: '2025-09-17'
   tags:
@@ -37683,6 +37827,16 @@
   metadata: '{"downloads_all_time": 27792, "hf_id": "inclusionAI/Ling-flash-2.0", "library_name": "transformers", "license": "mit", "likes": 222, "pipeline_tag": "text-generation", "source": "hub_stats"}'
   review_status: reviewed
   params_billions: 102.89
+  open_weights: true
+- id: inclusionAI/LingSante-3.1-air-VL
+  release_date: '2026-11-19'
+  tags:
+  - license:mit
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 6736, "hf_id": "inclusionAI/LingSante-3.1-air-VL", "license": "mit", "likes": 122, "pipeline_tag": "image-text-to-text", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 124.85
   open_weights: true
 - id: inclusionAI/Ring-1T
   release_date: '2025-10-10'
@@ -47157,7 +47311,8 @@
   - license:other
   - safetensors
   aliases: []
-  metadata: '{"downloads_all_time": 6571888, "hf_id": "moonshotai/Kimi-K3", "library_name": "transformers", "license": "other", "likes": 11896, "pipeline_tag": "image-text-to-text", "source": "hub_stats"}'
+  metadata: '{"downloads_all_time": 6571888, "hf_id": "moonshotai/Kimi-K3", "library_name": "transformers", "license": "other", "likes": 11896, "pipeline_tag": "image-text-to-text", "source": "hub_stats",
+    "upstream_status": "removed"}'
   review_status: reviewed
   params_billions: 2779.93
   open_weights: true
@@ -49865,6 +50020,15 @@
   - safetensors
   aliases: []
   metadata: '{"downloads_all_time": 45127, "hf_id": "nvidia/Riva-Translate-4B-Instruct-v1.1", "library_name": "transformers", "likes": 32, "pipeline_tag": "text-generation", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 4.18
+  open_weights: true
+- id: nvidia/Riva-Translate-4B-Instruct-v2
+  release_date: '2026-04-15'
+  tags:
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 8819, "hf_id": "nvidia/Riva-Translate-4B-Instruct-v2", "library_name": "transformers", "likes": 25, "pipeline_tag": "text-generation", "source": "hub_stats"}'
   review_status: reviewed
   params_billions: 4.18
   open_weights: true
