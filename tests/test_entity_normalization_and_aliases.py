@@ -297,3 +297,19 @@ def test_cleaned_display_names_and_voxtral_org_attribution():
     assert models.loc["mistralai/mistral-large-4-0", "display_name"] == "Mistral Large 4.0"
     assert models.loc["meta-llama/Meta-Llama-3-8B", "display_name"] == "Meta Llama 3 8B"
     assert models.loc["google/gemma-2-9b-it", "display_name"] == "Gemma 2 9B It"
+
+
+def test_meta_models_org_and_open_model_params_backfill(resolver):
+    import pandas as pd
+
+    assert resolver.resolve("meta-models", "org").canonical_id == "meta"
+    models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
+    assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "org_id"] == "meta"
+    assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "params_billions"] == 816.0
+    assert models.loc["meta/muse-spark-open", "params_billions"] == 816.0
+    assert models.loc["meta/muse-glimmer-30b", "params_billions"] == 30.0
+    assert models.loc["microsoft/phi-4", "params_billions"] == 14.66
+    assert models.loc["PrimeIntellect/intellect-3", "params_billions"] == 106.85
+    assert models.loc["moonshotai/kimi-k2", "params_billions"] == 1026.41
+    assert models.loc["cohere/command-a", "params_billions"] == 111.06
+    assert models.loc["mistralai/mixtral-8x22b", "params_billions"] == 140.62

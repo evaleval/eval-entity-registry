@@ -113,18 +113,31 @@ def has_downloadable_weights(row: dict) -> bool:
 
 
 def approx_params_billions(safetensors) -> Optional[float]:
-    """Parameter count in billions. hub-stats' `safetensors.total` is the
-    parameter count, not bytes (`Llama-3.1-8B` -> 8_030_261_248), so
-    billions = total / 1e9."""
+    """Parameter count in billions from HF `safetensors.total`, falling back to
+    summing `safetensors.parameters` across dtypes when `total` is absent."""
     if safetensors is None:
         return None
     if isinstance(safetensors, dict):
         total = safetensors.get("total")
+        params_map = safetensors.get("parameters")
     else:
         total = getattr(safetensors, "total", None)
-    if not total:
+        params_map = getattr(safetensors, "parameters", None)
+    if not total or total <= 0:
+        if isinstance(params_map, dict):
+            total = sum(
+                v for v in params_map.values()
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+            )
+        elif params_map is not None and hasattr(params_map, "__dict__"):
+            total = sum(
+                v for v in vars(params_map).values()
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+            )
+    if not total or total <= 0:
         return None
-    return round(total / 1e9, 2) if total > 0 else None
+    billions = round(total / 1e9, 2)
+    return billions if billions > 0 else round(total / 1e9, 4)
 
 
 def extract_license(card_data) -> Optional[str]:

@@ -92,7 +92,7 @@
   display_name: Meta
   website: https://ai.meta.com
   hf_org: meta-llama
-  aliases: ["Meta AI", "meta-ai", "Meta Platforms", "meta-llama", "facebook", "Facebook AI Research", "FAIR"]
+  aliases: ["Meta AI", "meta-ai", "Meta Platforms", "meta-llama", "meta-models", "facebook", "Facebook AI Research", "FAIR"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'

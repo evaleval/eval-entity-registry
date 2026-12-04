@@ -20,6 +20,7 @@ SEED = Path(__file__).resolve().parent.parent / "seed"
 # Files whose top level is a list of {id: ...} entries.
 LIST_SEEDS = ("metrics.yaml", "benchmarks.yaml", "harnesses.yaml", "orgs.yaml",
               "inference_platforms.yaml", "models/enrichments/aliases.yaml",
+              "models/enrichments/params.yaml",
               "models/enrichments/parents.yaml",
               "models/enrichments/upstream_corrections.yaml",
               *sorted(p.relative_to(SEED).as_posix()
