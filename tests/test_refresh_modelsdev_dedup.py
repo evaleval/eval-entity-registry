@@ -1456,6 +1456,56 @@ def test_noncatalog_pipeline_idempotent_over_own_output(mod, api):
     assert text1 == text2, "non-catalog regen not idempotent over its own output"
 
 
+def test_reconcile_orgs_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch):
+    """A source record core.yaml skips is dropped at seed time, so its org_id
+    must not mint an org row no model would reference."""
+    core = tmp_path / "core.yaml"
+    core.write_text(yaml.safe_dump(
+        {"skip_ids": [], "skip_source_ids": ["zzz-held-org/zzz-model"], "entries": []},
+        sort_keys=False,
+    ))
+    src = tmp_path / "src.yaml"
+    src.write_text(yaml.safe_dump([
+        {"id": "zzz-held-org/zzz-model", "org_id": "zzz-held-org"},
+        {"id": "zzz-kept-org/zzz-model", "org_id": "zzz-kept-org"},
+    ], sort_keys=False))
+    orgs = tmp_path / "orgs.yaml"
+    orgs.write_text((REPO_ROOT / "seed" / "orgs.generated.yaml").read_text())
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_ALL_MODEL_SOURCES", (core, src))
+    monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs)
+
+    mod.reconcile_all_orgs()
+    ids = {e["id"] for e in yaml.safe_load(orgs.read_text())}
+    assert "zzz-kept-org" in ids
+    assert "zzz-held-org" not in ids
+
+
+def test_catalog_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch):
+    """Same rule on the --catalog path: a fresh mint core.yaml skips mints no
+    org row."""
+    core = tmp_path / "core.yaml"
+    core.write_text(yaml.safe_dump(
+        {"skip_source_ids": ["zzz-held-org/zzz-model-1b"], "entries": []}
+    ))
+    cat_out = tmp_path / "cat.yaml"
+    orgs_out = tmp_path / "orgs.yaml"
+    orgs_out.write_text((REPO_ROOT / "seed" / "orgs.generated.yaml").read_text())
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_CATALOG_EXISTING_SOURCES", (core,))
+    monkeypatch.setattr(mod, "CATALOG_OUT_PATH", cat_out)
+    monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs_out)
+    full = [
+        {"id": f"{org}/zzz-model-1b", "display_name": f"Zzz Model 1B {org}",
+         "org_id": org, "aliases": [], "metadata": "{}", "review_status": "draft"}
+        for org in ("zzz-held-org", "zzz-kept-org")
+    ]
+    mod.regenerate_catalog([dict(e) for e in full])
+    ids = {e["id"] for e in yaml.safe_load(orgs_out.read_text())}
+    assert "zzz-kept-org" in ids
+    assert "zzz-held-org" not in ids
+
+
 # ---------------------------------------------------------------------------
 # --reconcile-orgs never writes core.yaml (a re-dump hoists its inline
 # comments); a needed core fix is warned loudly instead.
@@ -2217,6 +2267,21 @@ def test_hf_deferred_entry_aliases_only_the_matching_canonical_key(mod):
     assert json.loads(e["metadata"])["hf_deferred"] is True
     assert {"deepseek/deepseek", "deepseek/deepseek-v3"} <= set(e["aliases"])
     assert "deepseek/deepseek-reasoner" not in e["aliases"]
+
+
+def test_finalize_drops_closed_flag_on_hf_deferred_entry(mod):
+    def _entry(eid, deferred, open_weights):
+        meta = {"hf_deferred": True} if deferred else {}
+        return {"id": eid, "aliases": [], "open_weights": open_weights, "metadata": json.dumps(meta)}
+    out = {
+        e["id"]: e["open_weights"]
+        for e in mod._finalize_entries([
+            _entry("org/Repo-Closed-Flag", True, False),
+            _entry("org/Repo-Open-Flag", True, True),
+            _entry("org/minted", False, False),
+        ])
+    }
+    assert out == {"org/Repo-Closed-Flag": None, "org/Repo-Open-Flag": True, "org/minted": False}
 
 
 def test_attach_provider_aliases_hf_deferred_target_takes_models_dev_forms(mod):

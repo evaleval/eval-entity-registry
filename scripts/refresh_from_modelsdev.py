@@ -2081,9 +2081,14 @@ _HEADER = """# Generated from models.dev (https://models.dev) — DO NOT EDIT BY
 def _finalize_entries(entries: list[dict]) -> list[dict]:
     """Flatten the working `alias_platforms` map into the persisted shape: keys
     unioned into `aliases`, non-null platforms kept as
-    metadata['alias_platforms'] so the loader can wire the platform FK."""
+    metadata['alias_platforms'] so the loader can wire the platform FK. An
+    HF-deferred entry never persists `open_weights: false`: no listing provider
+    flagging a real HF repo as open is no evidence it is closed, and the HF
+    sources carry that field."""
     finalized: list[dict] = []
     for e in entries:
+        if e.get("open_weights") is False and _entry_meta(e).get("hf_deferred") is True:
+            e["open_weights"] = None
         ap = e.pop("alias_platforms", None) or {}
         aliases = set(e.get("aliases", []))
         aliases.update(ap.keys())
@@ -3362,7 +3367,10 @@ def regenerate_catalog(full: list[dict], adopt_migration: bool = False) -> None:
     curated_org_ids = {e["id"] for e in _catalog_load_list(ORGS_SEED_PATH) if "id" in e}
     gen_orgs = _catalog_load_list(ORGS_GENERATED_PATH)
     gen_org_ids = {e["id"] for e in gen_orgs if "id" in e}
-    referenced = {e.get("org_id") for e in fresh if e.get("org_id")}
+    referenced = {
+        e.get("org_id") for e in fresh
+        if e.get("org_id") and e.get("id") not in core_skip
+    }
     missing = sorted(referenced - curated_org_ids - gen_org_ids)
     if missing:
         for oid in missing:
@@ -3509,11 +3517,10 @@ def reconcile_all_orgs(write_core: bool = False) -> None:
     gen_org_ids = {e["id"] for e in gen_orgs if isinstance(e.get("id"), str)}
 
     referenced: set[str] = set()
-    for path in _ALL_MODEL_SOURCES:
-        for e in _catalog_load_list(path):
-            oid = e.get("org_id")
-            if isinstance(oid, str) and oid:
-                referenced.add(oid)
+    for _path, e in _iter_unskipped_source_entries(_ALL_MODEL_SOURCES):
+        oid = e.get("org_id")
+        if isinstance(oid, str) and oid:
+            referenced.add(oid)
 
     # Prune generated org rows no model references whose case/separator key
     # matches a different, referenced org: leftovers of a prior casing (a

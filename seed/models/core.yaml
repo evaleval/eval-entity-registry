@@ -202,6 +202,71 @@ skip_source_ids:
 - nw-flash-flex
 - nw-large
 - nw-large-flex
+# HELD OUT PENDING REVIEW (2026-12-03): new models.dev mints that are not correct
+# as minted; the reason is on each line. An id listed here is absent from the
+# seeded tables, so nothing resolves to it. To admit one: fix what its line
+# says, then delete the line, or alias its raw form onto the existing canonical
+# in enrichments/aliases.yaml and keep the line.
+- fw-deepseek-v4-1-flash                          # same model as deepseek-ai/DeepSeek-V4.1-Flash (Azure serving name)
+- fw-glm-5-3                                      # same model as zai-org/GLM-5.3 (Azure serving name)
+- fw-glm-5-3-flash                                # same model as zai-org/GLM-5.3-Flash (Azure serving name)
+- fw-kimi-k3                                      # same model as moonshotai/Kimi-K3 (Azure serving name)
+- fw-kimi-k3-1-pro                                # same model as moonshotai/Kimi-K3.1-Pro (Azure serving name)
+- fw-nemotron-3-ultra-nvfp4                       # same model as nvidia/nemotron-3-ultra-nvfp4 (Azure serving name); target unconfirmed
+- fw-nemotron-lightning-3-5-30b-a3b               # same model as nvidia/nemotron-3-5-lightning-30b-a3b (Azure serving name)
+- morph-ergo                                      # same model as Amazon-FMR/Ergo (Morph serving name)
+- olala-v1-0-translate                            # HF repo is OVHaiLLM/Olala-v1.0-translate
+- phonellm-mini-alpha-2                           # HF repo is pipecat-ai/phonellm-mini-alpha-2
+- ultramarine-1-flash-us                          # same model as paperinstruments/Ultramarine-1-Flash (Fireworks serving name); target unconfirmed
+- anthropic/ca.anthropic.claude-haiku-5-5         # same model as anthropic/claude-haiku-5.5 (Bedrock Canada profile)
+- anthropic/ca.anthropic.claude-sonnet-5-5        # same model as anthropic/claude-sonnet-5.5 (Bedrock Canada profile)
+- anthropic/system.ai.claude-fable-5-2            # same model as anthropic/claude-fable-5.2 (Databricks serving name)
+- google/system.ai.gemini-4-carbon                # same model as google/gemini-4-carbon (Databricks serving name)
+- google/system.ai.gemini-4-hydrogen              # same model as google/gemini-4-hydrogen (Databricks serving name)
+- google/system.ai.gemini-4-neon                  # same model as google/gemini-4-neon (Databricks serving name)
+- openai/system.ai.gpt-6-2-astra                  # same model as openai/gpt-6.2-astra (Databricks serving name)
+- openai/system.ai.gpt-6-2-sol                    # same model as openai/gpt-6.2-sol (Databricks serving name)
+- google/gemini-carbon-latest                     # moving pointer to the newest model in a family, not a model
+- google/gemini-hydrogen-latest                   # moving pointer to the newest model in a family, not a model
+- google/gemini-neon-latest                       # moving pointer to the newest model in a family, not a model
+- deepseek/deepseek-v4p1-flash-1017-flex          # same model as deepseek-ai/DeepSeek-V4.1-Flash-1017 (Fireworks flex tier)
+- deepseek/deepseek-v4p1-flash-1017-us            # same model as deepseek-ai/DeepSeek-V4.1-Flash-1017 (Fireworks US-only serving)
+- deepseek/deepseek-v4p1-flash-us                 # same model as deepseek-ai/DeepSeek-V4.1-Flash (Fireworks US-only serving)
+- moonshotai/in.moonshotai.kimi-k3                # same model as moonshotai/Kimi-K3 (Bedrock India profile)
+- moonshotai/in.moonshotai.kimi-k3-1              # same model as moonshotai/Kimi-K3.1-Pro (Bedrock India profile); target unconfirmed
+- moonshotai/kimi-k3-us                           # same model as moonshotai/Kimi-K3 (Fireworks US-only serving)
+- moonshotai/kimi-k3p1-pro-ultrafast              # same model as moonshotai/Kimi-K3.1-Pro (Fireworks ultra-fast tier)
+- moonshotai/kimi-k3p1-pro-us                     # same model as moonshotai/Kimi-K3.1-Pro (Fireworks US-only serving)
+- moonshotai/kimi-pro-latest                      # moving pointer to the newest model in a family, not a model
+- zai/glm-5p3-flash-flex                          # same model as zai-org/GLM-5.3-Flash (Fireworks flex tier)
+- zai/glm-5p3-flex                                # same model as zai-org/GLM-5.3 (Fireworks flex tier)
+- zai/glm-5p3-us                                  # same model as zai-org/GLM-5.3 (Fireworks US-only serving)
+- mistralai/mistral-large-4-1t-a52b               # same model as mistralai/mistral-large-4; HF repo is mistralai/Mistral-Large-4-1T-A52B
+- Amazon-FMR/Ergo                                 # correct HF id, but minted with org Amazon-FMR; the developer is Amazon
+- amazon/ergo-1.0                                 # same model as Amazon-FMR/Ergo (OpenRouter id for the same HF repo)
+- CohereLabs/North-Small-Translate-1.0            # correct HF id, but the existing cohere/north-small-translate was not folded into it
+- elorian-labs/glimpse-1-0                        # same model as elorian/glimpse (Together serving name); target unconfirmed
+- google/gemma4-31b-heretic                       # same model as coder3101/gemma-4-31B-it-heretic (nano-gpt listing; google is only the base-model lab); target unconfirmed
+- reflection/beam-contributor                     # same model as reflection/Beam-1.0-501B-A23B (contributor price tier); target unconfirmed
+- hemmingway/hemmingway-1                         # HF repo is HemmingwayAI/Hemmingway-1
+- hemmingway/hemmingway-1-5                       # HF repo is HemmingwayAI/Hemmingway-1.5
+- recursive/flint-v1-1                            # HF repo is RecursiveSI/flint-v1.1
+- nvidia/nemotron3-nano-30b                       # same model as nvidia/nemotron-3-nano-30b-a3b (OVHcloud serving name)
+- nvidia/nemotron3-omni-30b                       # OVHcloud serves a community quant (drawais/Nemotron-3-Nano-Omni-30B-A3B-W4A16) of nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+- nvidia/ising-calibration-1-5-31b                # HF repo is nvidia/Ising-Calibration-1.5-31B-BF16; the served precision is unconfirmed
+- nvidia/nemotron-3-5-bolt-e4b                    # HF repo is nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16; the served precision is unconfirmed
+- upstage/solar-pro-4-contributor                 # same model as upstage/solar-pro-4 (Upstage contributor price tier)
+- mindlab/macaron-v1-tall                         # same model as mindai/macaron-v1-tall (Alibaba listing; org spelling split)
+- mindlab/macaron-v1-1-venti                      # which artifact this Alibaba key serves is not established
+- mindlab/macaron-v1-1-venti-pro                  # which artifact this Alibaba key serves is not established
+- mindlab/macaron-v1-1-coding-venti               # which artifact this Alibaba key serves is not established
+- stepfun/stepaudio-2.5                           # family root synthesized from the -chat name; StepFun lists no such model
+- stepfun/stepaudio-2.5-chat                      # real model; held because its only parent edge is the row above
+- openai/gpt-6-astra-healthcare                   # distinct model vs configuration of the base model is not settled
+- openai/gpt-6.1-sol-healthcare                   # distinct model vs configuration of the base model is not settled
+- openai/gpt-6.2-astra-healthcare                 # distinct model vs configuration of the base model is not settled
+- openai/gpt-6.2-sol-healthcare                   # distinct model vs configuration of the base model is not settled
+- scaledown/toolcall                              # developer not confirmed from its own site
 entries:
 # HF-true canonical; the lowercase models.dev spelling folds in via
 # collision_overrides.yaml `prefer:`.
