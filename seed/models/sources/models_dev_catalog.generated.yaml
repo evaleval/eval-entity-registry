@@ -2214,15 +2214,6 @@
   weak:
     release_date: '2026-08-27'
     open_weights: true
-- id: Qwen/Qwen3Guard-Gen-8B
-  aliases:
-  - Qwen3Guard-Gen-8B
-  - alibaba/qwen3guard-gen-8b
-  - qwen3guard-gen-8b
-  metadata: '{"alias_platforms": {"alibaba/qwen3guard-gen-8b": "ovhcloud", "qwen3guard-gen-8b": "ovhcloud"}}'
-  weak:
-    release_date: '2026-01-22'
-    open_weights: true
 - id: RadixArk/DaisyRose-27B
   aliases:
   - DaisyRose 27B
@@ -3227,6 +3218,15 @@
   - qwen3guard-gen-0-6b
   - qwen3guard-gen-0.6b
   metadata: '{"alias_platforms": {"qwen3guard-gen-0-6b": "ovhcloud", "qwen3guard-gen-0.6b": "ovhcloud"}}'
+  weak:
+    release_date: '2026-01-22'
+    open_weights: true
+- id: Qwen/Qwen3Guard-Gen-8B
+  aliases:
+  - Qwen3Guard-Gen-8B
+  - alibaba/qwen3guard-gen-8b
+  - qwen3guard-gen-8b
+  metadata: '{"alias_platforms": {"alibaba/qwen3guard-gen-8b": "ovhcloud", "qwen3guard-gen-8b": "ovhcloud"}}'
   weak:
     release_date: '2026-01-22'
     open_weights: true
@@ -9174,7 +9174,7 @@
   metadata: '{"alias_platforms": {"moondream3-preview": "nano-gpt"}}'
   weak:
     release_date: '2026-10-16'
-    open_weights: false
+    open_weights: true
 - id: moondream/moondream3.1-9B-A2B
   aliases:
   - Moondream 3.1
@@ -9593,7 +9593,7 @@
   metadata: '{"alias_platforms": {"nex-agi/nex-n2-6": "nano-gpt", "nex-agi/nex-n2.6": "openrouter", "nex-n2-6": "nano-gpt"}}'
   weak:
     release_date: '2026-11-10'
-    open_weights: false
+    open_weights: true
 - id: nothingiisreal/l3-1-70b-celeste-v0-1
   weak:
     release_date: '2024-01-01'

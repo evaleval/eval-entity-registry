@@ -2081,9 +2081,14 @@ _HEADER = """# Generated from models.dev (https://models.dev) — DO NOT EDIT BY
 def _finalize_entries(entries: list[dict]) -> list[dict]:
     """Flatten the working `alias_platforms` map into the persisted shape: keys
     unioned into `aliases`, non-null platforms kept as
-    metadata['alias_platforms'] so the loader can wire the platform FK."""
+    metadata['alias_platforms'] so the loader can wire the platform FK. An
+    HF-deferred entry never persists `open_weights: false`: no listing provider
+    flagging a real HF repo as open is no evidence it is closed, and the HF
+    sources carry that field."""
     finalized: list[dict] = []
     for e in entries:
+        if e.get("open_weights") is False and _entry_meta(e).get("hf_deferred") is True:
+            e["open_weights"] = None
         ap = e.pop("alias_platforms", None) or {}
         aliases = set(e.get("aliases", []))
         aliases.update(ap.keys())

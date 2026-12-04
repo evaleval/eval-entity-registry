@@ -1204,7 +1204,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2025-08-07'
   input_modalities: null
   output_modalities: null
@@ -1224,7 +1224,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2025-08-19'
   input_modalities: null
   output_modalities: null
@@ -1360,7 +1360,6 @@
   - qwen2.5-coder-7b-fast
   weak:
     release_date: '2024-09-15'
-    open_weights: false
 - id: Qwen/Qwen2.5-Coder-7B-Instruct
   aliases:
   - Qwen2.5-Coder 7B Instruct
@@ -2093,7 +2092,7 @@
 - id: Qwen/Qwen3Guard-Gen-8B
   display_name: Qwen3Guard-Gen-8B
   org_id: alibaba
-  family: null
+  family: qwen3guard-gen-8b
   architecture: null
   params_billions: null
   parents: []
@@ -2107,7 +2106,7 @@
   - Qwen3Guard-Gen-8B
   - alibaba/qwen3guard-gen-8b
   - qwen3guard-gen-8b
-  metadata: '{"alias_platforms": {"alibaba/qwen3guard-gen-8b": "ovhcloud", "qwen3guard-gen-8b": "ovhcloud"}, "hf_deferred": true, "providers": ["cortecs", "ovhcloud"], "underlying_key": "qwen3guard-gen-8b"}'
+  metadata: '{"alias_platforms": {"alibaba/qwen3guard-gen-8b": "ovhcloud", "qwen3guard-gen-8b": "ovhcloud"}, "providers": ["cortecs", "ovhcloud"], "underlying_key": "qwen3guard-gen-8b"}'
   review_status: reviewed
   resolution_source: models_dev
 - id: RadixArk/DaisyRose-27B
@@ -8646,7 +8645,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-01-15'
   input_modalities: null
   output_modalities: null
@@ -8733,7 +8732,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-10-15'
   input_modalities: null
   output_modalities: null
@@ -10985,7 +10984,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2025-12-04'
   input_modalities: null
   output_modalities: null
@@ -18333,7 +18332,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-09-04'
   input_modalities: null
   output_modalities: null
@@ -22589,7 +22588,6 @@
   - mistralai/mistral-7b-instruct-v0-2
   weak:
     release_date: '2025-05-26'
-    open_weights: false
 - id: mistralai/Mistral-7B-Instruct-v0.3
   aliases:
   - Mistral 7B Instruct
@@ -24513,7 +24511,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-10-16'
   input_modalities: null
   output_modalities: null
@@ -25904,7 +25902,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-11-10'
   input_modalities: null
   output_modalities: null
@@ -31643,7 +31641,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-11-12'
   input_modalities: null
   output_modalities: null
@@ -31754,7 +31752,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2026-02-26'
   input_modalities: null
   output_modalities: null
@@ -33964,7 +33962,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2025-12-23'
   input_modalities: null
   output_modalities: null
@@ -37443,7 +37441,7 @@
   architecture: null
   params_billions: null
   parents: []
-  open_weights: false
+  open_weights: null
   release_date: '2025-12-23'
   input_modalities: null
   output_modalities: null

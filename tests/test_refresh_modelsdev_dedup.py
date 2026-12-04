@@ -2269,6 +2269,21 @@ def test_hf_deferred_entry_aliases_only_the_matching_canonical_key(mod):
     assert "deepseek/deepseek-reasoner" not in e["aliases"]
 
 
+def test_finalize_drops_closed_flag_on_hf_deferred_entry(mod):
+    def _entry(eid, deferred, open_weights):
+        meta = {"hf_deferred": True} if deferred else {}
+        return {"id": eid, "aliases": [], "open_weights": open_weights, "metadata": json.dumps(meta)}
+    out = {
+        e["id"]: e["open_weights"]
+        for e in mod._finalize_entries([
+            _entry("org/Repo-Closed-Flag", True, False),
+            _entry("org/Repo-Open-Flag", True, True),
+            _entry("org/minted", False, False),
+        ])
+    }
+    assert out == {"org/Repo-Closed-Flag": None, "org/Repo-Open-Flag": True, "org/minted": False}
+
+
 def test_attach_provider_aliases_hf_deferred_target_takes_models_dev_forms(mod):
     """An HF-deferred target attaches raws matching one of its id-shaped
     aliases, never a variant raw, and never one matching only through the
