@@ -153,3 +153,28 @@
 # values land on `rank`, lower-is-better. They are Arena Elo ratings, the same
 # quantity the `arena` source publishes as `elo` on this benchmark.
 - {benchmark: lmarena-text, from_metric: rank, to_metric: elo, source_config: llm-stats}
+
+# Artificial Analysis composite indices publish on a 0-100 scale under `score`.
+# Folding onto `artificial-analysis-index` (min_score: 0, max_score: 100)
+# replaces catch-all `no_bounds` / default [0,1] with the official 0-100 scale.
+- {benchmark: artificial-analysis-intelligence-index, from_metric: score, to_metric: artificial-analysis-index}
+- {benchmark: artificial-analysis-coding-index, from_metric: score, to_metric: artificial-analysis-index}
+- {benchmark: artificial-analysis-math-index, from_metric: score, to_metric: artificial-analysis-index}
+
+# MT-Bench official GPT-4 judge scores sit on [1, 10] (Zheng et al., arXiv:2306.05685).
+# Scoped on parent `mt-bench` to source `mt-bench` (llm-stats carries an anomalous 0.0899 row).
+- {benchmark: mt-bench, from_metric: score, to_metric: judge-score-1-10, source_config: mt-bench}
+- {benchmark: mt-bench-turn-1, from_metric: score, to_metric: judge-score-1-10}
+- {benchmark: mt-bench-turn-2, from_metric: score, to_metric: judge-score-1-10}
+
+# CapArena Auto reports pairwise battle net wins on [-100, 100].
+- {benchmark: caparena-auto, from_metric: score, to_metric: caparena-net-wins}
+
+# Unbounded Elo / TrueSkill rating leaderboards that landed on catch-all `score`.
+# Agent Poker Bench uses normalized TrueSkill x 40 anchored at 1000 (vals.ai).
+- {benchmark: agent-poker-bench, from_metric: score, to_metric: elo, source_config: vals-ai,
+   note: "Vals AI Agent Poker Bench reports normalized TrueSkill x 40 anchored at 1000 (Elo-style unbounded rating)."}
+- {benchmark: codeforces, from_metric: score, to_metric: elo, source_config: llm-stats,
+   note: "Codeforces competitive programming rating (Elo-style unbounded scale)."}
+- {benchmark: cfeval, from_metric: score, to_metric: elo, source_config: llm-stats,
+   note: "CFEval Codeforces Elo rating (unbounded scale)."}

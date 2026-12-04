@@ -2955,9 +2955,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-intelligence-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Intelligence Index
   aliases: ["Artificial Analysis Intelligence Index", "artificial_analysis.artificial_analysis_intelligence_index", "artificial_analysis_intelligence_index"]
-  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability. Methodology proprietary to AA.
+  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability (0-100 scale). Methodology proprietary to AA.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "frontier", "proprietary"]'
@@ -2965,9 +2966,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-coding-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Coding Index
   aliases: ["Artificial Analysis Coding Index", "artificial_analysis.artificial_analysis_coding_index", "artificial_analysis_coding_index"]
-  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks. Proprietary methodology.
+  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "coding", "proprietary"]'
@@ -2975,9 +2977,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-math-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Math Index
   aliases: ["Artificial Analysis Math Index", "artificial_analysis.artificial_analysis_math_index", "artificial_analysis_math_index"]
-  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25. Proprietary methodology.
+  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25 (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "math"]'

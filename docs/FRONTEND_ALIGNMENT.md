@@ -76,7 +76,34 @@ snapshots emit clean display names and `kind = 'lab'` directly.
   unify the 10 `aixamine-*` suites under family `aixamine`, and
   `seed/display_overrides.yaml` preserves canonical `aiXamine` casing.
 
-## 4. Verification Workflow
+## 4. Metric Scale Bounds & Folds
+
+Authoritative scale bounds live in `seed/metrics.yaml` and per-benchmark naming
+folds in `seed/metric_folds.yaml`, mirrored by `lib/metric-scales.ts` in
+`eval_cards`:
+
+- **Artificial Analysis composite indices (`artificial-analysis-index`, `[0, 100]`)**:
+  `artificial-analysis-intelligence-index`, `artificial-analysis-coding-index`,
+  and `artificial-analysis-math-index` fold catch-all `score` onto
+  `artificial-analysis-index` (`min_score: 0.0`, `max_score: 100.0`) and declare
+  `preferred_metric: artificial-analysis-index`.
+- **AA-Omniscience Index (`aa-omniscience-index`, `[-100, 100]`)**:
+  Canonical metric capturing Artificial Analysis' hallucination-penalizing
+  knowledge reliability scale.
+- **MT-Bench (`judge-score-1-10`, `[1, 10]`)**:
+  `mt-bench` (source `mt-bench`), `mt-bench-turn-1`, and `mt-bench-turn-2` fold
+  `score` onto `judge-score-1-10`.
+- **MoralBench (`moralbench-human-weighted-score`, `[0, 5]`)**:
+  Upper bound updated from `null` to `5.0` per the 0–5 human Likert scale in
+  Ji et al. (arXiv:2410.18484).
+- **CapArena (`caparena-net-wins`, `[-100, 100]`)**:
+  `caparena-auto` folds `score` onto `caparena-net-wins`.
+- **Explicitly unbounded ratings (`elo`, `[-inf, +inf]`)**:
+  `agent-poker-bench` (Vals.ai normalized TrueSkill × 40), `codeforces`, and
+  `cfeval` fold `score` onto `elo` so downstream consumers keep them explicitly
+  unbounded rather than inventing arbitrary upper caps.
+
+## 5. Verification Workflow
 
 After any seed or resolver change:
 
