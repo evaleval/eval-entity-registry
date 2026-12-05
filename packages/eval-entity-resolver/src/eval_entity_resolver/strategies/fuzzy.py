@@ -580,7 +580,8 @@ def fuzzy_match(
     match. ``accept(candidate, canonical_id)`` can veto a hit (the resolver
     vetoes one that drops a run condition it cannot report).
     ``in_larger_group(canonical_id)`` is True for a version or mode leaf that
-    publishes under a larger model group."""
+    publishes under a larger model group with nothing in the result to keep
+    the run apart."""
     if entity_type == "benchmark":
         return _benchmark_stem_match(raw_value, alias_store, source_config)
 
@@ -599,8 +600,8 @@ def fuzzy_match(
     # literal id reaches its base.
     lossy: dict[str, int] = {raw_value: 0}
     # Candidates reached only through the org-parent rewrite or the
-    # letter-digit split. Their hits, and hits whose orgs agree only through
-    # the parent rewrite, stop at ungrouped leaves: scores publish per model
+    # letter-digit split. Their hits, hits whose orgs agree only through the
+    # parent rewrite and bare-body hits stop at ungrouped leaves: scores publish per model
     # group, so a hit on a version leaf would pool the run with its sibling
     # versions from the same source (epoch `gemini-1.5-flash-001` and `-002`,
     # alpaca_eval `gpt4_0314` and `gpt4_0613`).
@@ -701,14 +702,15 @@ def fuzzy_match(
 
     norm_lookup = alias_store.get_normalized_lookup(entity_type, source_config)
 
-    def ok(candidate: str, canonical_id: Optional[str]) -> bool:
+    def ok(candidate: str, canonical_id: Optional[str], ungrouped: bool = False) -> bool:
         return (
             canonical_id is not None
             and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
             and not (
                 in_larger_group is not None
                 and (
-                    ungrouped_only.get(candidate, False)
+                    ungrouped
+                    or ungrouped_only.get(candidate, False)
                     or not _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs, parents=False)
                 )
                 and in_larger_group(canonical_id)
@@ -740,10 +742,10 @@ def fuzzy_match(
             return None
         seen_bodies.add(key)
         exact_id = alias_store.lookup(body, entity_type, source_config)
-        if exact_id is not None and "/" in exact_id and ok(candidate, exact_id):
+        if exact_id is not None and "/" in exact_id and ok(candidate, exact_id, True):
             return exact_id
         canonical_id = norm_lookup.get(normalize(body))
-        if canonical_id is not None and "/" in canonical_id and ok(candidate, canonical_id):
+        if canonical_id is not None and "/" in canonical_id and ok(candidate, canonical_id, True):
             return canonical_id
         return None
 

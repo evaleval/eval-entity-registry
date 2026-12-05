@@ -137,8 +137,6 @@
   aliases: ["openai/api-gpt-4o-search"]
 - id: meta/muse-glimmer-30b
   aliases: ["meta-models/Muse-Glimmer-30B"]
-- id: aws/nova-2-0-lite-reasoning
-  aliases: ["amazon/nova-2-0-lite-reasoning"]
 - id: aws/nova-2-0-lite-reasoning-low
   aliases: ["amazon/nova-2-0-lite-reasoning-low"]
 - id: aws/nova-2-0-lite-reasoning-medium
