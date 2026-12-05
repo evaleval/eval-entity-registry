@@ -122,6 +122,15 @@ def test_registered_mode_leaf_reached_through_org_alias_beats_suffix_strip(resol
     assert res.reasoning_effort == "high"
 
 
+def test_placeholder_org_does_not_outrank_known_developer(resolver):
+    # Dropping `unknown/` reaches the real developer's model; keeping the
+    # placeholder must not win the tie (it would land on an inferred twin).
+    res = resolver.resolve("unknown/seed-2.0-lite", "model")
+    assert res.canonical_id == "bytedance-seed/seed-2.0-lite"
+    # A real developer prefix still wins its tie.
+    assert resolver.resolve("ai2/molmo-2-8b", "model").canonical_id == "ai2/molmo2-8b"
+
+
 @pytest.mark.parametrize(
     "raw_model,expected,effort,tokens",
     [

@@ -648,7 +648,8 @@ def fuzzy_match(
 
     def order(candidate: str) -> tuple[int, bool]:
         org = candidate.split("/", 1)[0].lower() if "/" in candidate else None
-        return lossy[candidate], org != raw_org
+        # A placeholder or host prefix (`unknown/`) is not a developer to keep.
+        return lossy[candidate], raw_org not in _HOST_PREFIXES_TO_STRIP and org != raw_org
 
     candidates_to_try = sorted(dict.fromkeys(candidates_to_try), key=order)
 
