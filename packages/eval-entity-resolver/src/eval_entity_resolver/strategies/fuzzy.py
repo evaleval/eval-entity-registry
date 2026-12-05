@@ -428,6 +428,13 @@ def mode_leaf_run_condition(
     return reasoning_run_condition_of(canonical_id) if is_mode_leaf else None
 
 
+def _strip_loss(value: str, stripped: str) -> int:
+    """0 when the strip removed the run condition `value` states (the result
+    reports it), else 1."""
+    stated = reasoning_run_condition_of(value)
+    return 0 if stated is not None and stripped in stated.stems else 1
+
+
 # ``qwen-2-72b`` ↔ ``qwen2-72b``. Safe because distinguishing tokens sit on the
 # other side of a separator (``gpt-4`` vs ``gpt-4-mini`` keeps ``-mini``).
 _LETTER_DIGIT_DASH = re.compile(r"([a-zA-Z])-(\d)")
@@ -562,7 +569,9 @@ def fuzzy_match(
         return None, 0.0
 
     candidates_to_try: list[str] = []
-    # Lossy steps (suffix strips, date peels) taken to reach each candidate.
+    # Lossy steps (suffix strips, date peels) taken to reach each candidate. A
+    # strip of the effort tier or thinking budget the raw states is not lossy:
+    # the result reports that condition.
     # Candidates are tried fewest lossy steps first, so a lossless rewrite of
     # the full id (org alias, separators, host token) reaches a registered
     # leaf (`alibaba/qwen3-235b-a22b-non-thinking`) before a strip of the
@@ -578,7 +587,7 @@ def fuzzy_match(
     # (`model-thinking`) wins over the drop-thinking stem (`model`).
     preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
     if preserve_match:
-        add(preserve_match.group(1), raw_value, 1)
+        add(preserve_match.group(1), raw_value, _strip_loss(raw_value, preserve_match.group(1)))
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
@@ -588,7 +597,7 @@ def fuzzy_match(
         add(stem, raw_value, 0)
         stem_stripped = _strip_suffix(stem)
         if stem_stripped:
-            add(stem_stripped, stem, 1)
+            add(stem_stripped, stem, _strip_loss(stem, stem_stripped))
 
     # Peel up to 2 stacked suffixes (`-high-fp8`).
     cur = raw_value
@@ -596,7 +605,7 @@ def fuzzy_match(
         stripped = _strip_suffix(cur)
         if not stripped:
             break
-        add(stripped, cur, 1)
+        add(stripped, cur, _strip_loss(cur, stripped))
         cur = stripped
 
     for val in [raw_value] + candidates_to_try[:]:
@@ -608,7 +617,7 @@ def fuzzy_match(
                 stripped_u = _strip_suffix(cur_u)
                 if not stripped_u:
                     break
-                add(stripped_u, cur_u, 1)
+                add(stripped_u, cur_u, _strip_loss(cur_u, stripped_u))
                 cur_u = stripped_u
 
     for val in [raw_value] + candidates_to_try[:]:
@@ -618,7 +627,7 @@ def fuzzy_match(
             add(bare, val, 0)
             stripped_bare = _strip_suffix(bare)
             if stripped_bare:
-                add(stripped_bare, bare, 1)
+                add(stripped_bare, bare, _strip_loss(bare, stripped_bare))
 
     # Before org normalization so the collapsed string can still be rewritten.
     for val in [raw_value] + candidates_to_try[:]:

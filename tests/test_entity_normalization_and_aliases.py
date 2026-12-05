@@ -122,6 +122,18 @@ def test_registered_mode_leaf_reached_through_org_alias_beats_suffix_strip(resol
     assert res.reasoning_effort == "high"
 
 
+def test_effort_tier_stays_a_condition_on_the_base_model(resolver):
+    # DeepSeek V4 is registered as base + effort; the `deepseek/...-max` ids are
+    # tier-3 drafts minted from another source's spelling. Rewriting the org
+    # must not move a stated effort into the model id.
+    for raw, base in [
+        ("deepseek-ai/deepseek-v4-pro-max", "deepseek-ai/DeepSeek-V4-Pro"),
+        ("deepseek-ai/deepseek-v4-flash-max", "deepseek-ai/DeepSeek-V4-Flash"),
+    ]:
+        res = resolver.resolve(raw, "model", "paperswithcode")
+        assert (res.canonical_id, res.reasoning_effort) == (base, "max")
+
+
 def test_placeholder_org_does_not_outrank_known_developer(resolver):
     # Dropping `unknown/` reaches the real developer's model; keeping the
     # placeholder must not win the tie (it would land on an inferred twin).
