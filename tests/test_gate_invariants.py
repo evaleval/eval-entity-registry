@@ -2133,9 +2133,11 @@ def test_alias_tier_gate_flags_a_size_name_aliased_onto_its_base(tmp_path):
 @pytest.mark.parametrize(
     "raw, canonical_id, effort",
     [
-        # Stable Diffusion 3 Medium is a model size, on every route.
+        # Stable Diffusion 3 Medium is a model size: the curated alias reports
+        # no tier. A fuzzy strip of the word onto a model that produces no
+        # text is refused (the result cannot say size or quality setting).
         ("unknown/sd-3-medium", "stabilityai/stable-diffusion-3", None),
-        ("sd-3-medium", "stabilityai/stable-diffusion-3", None),
+        ("sd-3-medium", None, None),
         # Every spelling of a mode leaf reports the leaf's tier.
         ("google/gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),
         ("gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),
