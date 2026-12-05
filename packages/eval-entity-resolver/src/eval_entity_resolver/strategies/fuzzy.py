@@ -48,6 +48,10 @@ _STRIP_SUFFIXES = [
     # matching wins before fuzzy ever strips.
     *_EFFORT_SUFFIXES,
     "-non-reasoning",
+    # Thinking-off spellings fold onto the base, as `-non-reasoning` and
+    # `-nothinking` do; a registered mode leaf is reached first.
+    "-non-thinking",
+    "-no-thinking",
     "-xhigh",
     "-high",
     "-medium",
@@ -78,6 +82,8 @@ _STRIP_SUFFIXES = [
     "-gptq",
     "-gguf",
     "-quant",
+    # Bedrock's model-version tag (`nova-2-lite-v1:0`).
+    ":0",
 ]
 
 # Tail patterns applied after the literal suffixes; each must anchor on `$`.
@@ -380,6 +386,7 @@ class RunCondition(NamedTuple):
 
 
 _THINKING_BUDGET_RE = re.compile(r"^(.*)([-_]thinking)[-_](\d+)k$", re.IGNORECASE)
+_MODE_TAIL_RE = re.compile(r"^(.*)[-_](?:thinking|reasoning)$", re.IGNORECASE)
 
 
 def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
@@ -401,6 +408,11 @@ def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
     if budget is None:
         if effort is None:
             return None
+        # `-thinking-high`: the mode leaf first, then the model (the tier says
+        # it reasoned).
+        mode = _MODE_TAIL_RE.match(body)
+        if mode:
+            return RunCondition(effort, None, (body + host_suffix, mode.group(1) + host_suffix))
         return RunCondition(effort, None, (body + host_suffix,))
     base, thinking, thousands = budget.groups()
     # A thinking-mode model (`…-thinking`) is the closer match when the
@@ -429,10 +441,12 @@ def mode_leaf_run_condition(
 
 
 def _strip_loss(value: str, stripped: str) -> int:
-    """0 when the strip removed the run condition `value` states (the result
-    reports it, or the resolver vetoes the match), else 1."""
+    """0 when the strip removed exactly the run condition `value` states (the
+    result reports it, or the resolver vetoes the match), else 1. Dropping a
+    mode token as well (`-thinking-16k` to the base) is lossy, so a registered
+    mode leaf is tried first."""
     stated = reasoning_run_condition_of(value)
-    return 0 if stated is not None and stripped in stated.stems else 1
+    return 0 if stated is not None and stripped == stated.stems[0] else 1
 
 
 # ``qwen-2-72b`` ↔ ``qwen2-72b``. Safe because distinguishing tokens sit on the
@@ -590,6 +604,13 @@ def fuzzy_match(
     preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
     if preserve_match:
         add(preserve_match.group(1), raw_value, _strip_loss(raw_value, preserve_match.group(1)))
+    # `model-thinking-high`: the peel below reaches `model-thinking`; the
+    # model itself is the other name `reasoning_run_condition_of` reads the
+    # tier off, so the match reports it.
+    stated = reasoning_run_condition_of(raw_value)
+    if stated is not None and stated.reasoning_tokens is None:
+        for stem in stated.stems[1:]:
+            add(stem, raw_value, _strip_loss(raw_value, stem))
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
@@ -673,48 +694,51 @@ def fuzzy_match(
             and (accept is None or accept(candidate, canonical_id))
         )
 
-    for candidate in candidates_to_try:
+    def direct(candidate: str) -> Optional[str]:
         # Org-agree against the candidate, not raw_value: a hosted raw
         # (`together/meta-llama/Llama-3-8B`) carries the host as its prefix.
         exact_id = alias_store.lookup(candidate, entity_type, source_config)
         if ok(candidate, exact_id):
-            return exact_id, _STEM_CONFIDENCE
-
-        norm = normalize(candidate)
-        canonical_id = norm_lookup.get(norm)
-        if ok(candidate, canonical_id):
-            return canonical_id, _STEM_CONFIDENCE
+            return exact_id
+        canonical_id = norm_lookup.get(normalize(candidate))
+        return canonical_id if ok(candidate, canonical_id) else None
 
     # Org-verified bare-body fallback: bridges same-developer namespace pairs
     # where the canonical id uses a sibling org spelling (e.g. `minimax-ai/` vs
     # `MiniMaxAI/`, `amazon/` vs `aws/`). Requires `/` on the matched canonical
     # so `_orgs_agree` always verifies developer identity.
     seen_bodies: set[tuple[str, str]] = set()
-    for candidate in [raw_value] + candidates_to_try:
+
+    def bare_body(candidate: str) -> Optional[str]:
         if "/" not in candidate:
-            continue
+            return None
         org, body = candidate.split("/", 1)
-        if not body:
-            continue
         key = (org.lower(), body.lower())
-        if key in seen_bodies:
-            continue
+        if not body or key in seen_bodies:
+            return None
         seen_bodies.add(key)
-
         exact_id = alias_store.lookup(body, entity_type, source_config)
-        if (
-            exact_id is not None
-            and "/" in exact_id
-            and ok(candidate, exact_id)
-        ):
-            return exact_id, _STEM_CONFIDENCE
-
+        if exact_id is not None and "/" in exact_id and ok(candidate, exact_id):
+            return exact_id
         canonical_id = norm_lookup.get(normalize(body))
-        if (
-            canonical_id is not None
-            and "/" in canonical_id
-            and ok(candidate, canonical_id)
-        ):
-            return canonical_id, _STEM_CONFIDENCE
+        if canonical_id is not None and "/" in canonical_id and ok(candidate, canonical_id):
+            return canonical_id
+        return None
+
+    # The bare-body fallback is a lossless rewrite too: at each number of
+    # lossy steps it runs after the direct lookups and before the next step,
+    # so `amazon/nova-2-0-pro-reasoning-low` reaches the `aws/` mode leaf
+    # before the base `amazon/nova-2-0-pro` its mode-dropped stem names.
+    tiers = sorted({lossy[c] for c in candidates_to_try} | {0})
+    for tier in tiers:
+        level = [c for c in candidates_to_try if lossy[c] == tier]
+        for candidate in level:
+            hit = direct(candidate)
+            if hit is not None:
+                return hit, _STEM_CONFIDENCE
+        for candidate in ([raw_value] if tier == 0 else []) + level:
+            hit = bare_body(candidate)
+            if hit is not None:
+                return hit, _STEM_CONFIDENCE
 
     return None, 0.0

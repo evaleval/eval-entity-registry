@@ -1746,6 +1746,9 @@
   - unknown/gemini-2-5-flash-thinking
   - unknown/gemini-2-5-flash-thinking-05-20
   - unknown/google-gemini-2-5-flash-preview-thinking
+- id: google/veo-3-0-fast-generate-001
+  aliases:
+  - google/veo-3-fast
 - id: google/gemini-2.5-pro
   aliases:
   - gemini-2-5-pro-preview-03-25

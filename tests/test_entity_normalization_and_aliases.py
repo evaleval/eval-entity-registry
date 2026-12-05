@@ -77,17 +77,11 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
         ("anthropic/claude-sonnet-4-5-no-tools", "anthropic/claude-sonnet-4-5"),
         ("anthropic/claude-opus-4-5-claude-code", "anthropic/claude-opus-4-5"),
         ("anthropic/claude-sonnet-4-5-atria-evaluation", "anthropic/claude-sonnet-4-5"),
-        ("Qwen/Qwen3-32B-no-thinking", "Qwen/Qwen3-32B"),
-        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "Qwen/Qwen3.6-35B-A3B"),
         ("deepseek-v3.2-w/deepseek-v3.2-w-context-management", "deepseek-ai/DeepSeek-V3.2"),
         ("glm-5.1-w/glm-5.1-w-context-manage", "zai-org/GLM-5.1"),
         ("anthropic/claude-sonnet-4-5-search", "anthropic/claude-sonnet-4.5"),
         ("openai/gpt-5_1-search", "openai/gpt-5.1"),
         ("openai/gpt-5-search", "openai/gpt-5"),
-        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview"),
-        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview"),
-        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash"),
-        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7"),
         ("anthropic/claude-opus-4-7-default", "anthropic/claude-opus-4.7"),
         ("deepseek-ai/DeepSeek-R1-0528-hide-reasoning", "deepseek-ai/DeepSeek-R1-0528"),
         ("openai/gpt-4o:online", "openai/gpt-4o"),
@@ -95,13 +89,42 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
     ],
 )
 def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, base_raw):
-    # Tools, scaffolds and thinking-off are run conditions the result has no
-    # field for, so a string strip would pool them with the base model's runs.
+    # Tools, scaffolds, search, prompting and sampling are run conditions the
+    # result has no field for, so a string strip would pool them with the base
+    # model's runs.
     base_res = resolver.resolve(base_raw, "model")
     assert base_res.canonical_id is not None, f"base {base_raw} did not resolve"
     var_res = resolver.resolve(variant_raw, "model")
     assert var_res.canonical_id != base_res.canonical_id, (
         f"{variant_raw} folded into {base_res.canonical_id}"
+    )
+
+
+@pytest.mark.parametrize(
+    "raw,canonical_id,effort",
+    [
+        # A mode+effort tail resolves only with the tier reported.
+        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview", "high"),
+        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview", "minimal"),
+        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash", "minimal"),
+        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7", "max"),
+        # The registered mode leaf wins over the base.
+        ("amazon/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning", "low"),
+        # Thinking-off folds onto the base as `-nothinking` does on main ...
+        ("Qwen/Qwen3-32B-no-thinking", "Qwen/Qwen3-32B", None),
+        # ... unless the registry holds the mode leaf.
+        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "alibaba/qwen3.6-35b-a3b-non-thinking", None),
+        ("alibaba/qwen3-235b-a22b-no-thinking", "alibaba/qwen3-235b-a22b-non-thinking", None),
+    ],
+)
+def test_reasoning_conditions_resolve_only_where_reported(resolver, raw, canonical_id, effort):
+    res = resolver.resolve(raw, "model")
+    assert (res.canonical_id, res.reasoning_effort) == (canonical_id, effort)
+
+
+def test_fast_product_is_not_its_base(resolver):
+    assert resolver.resolve("google/veo-3-fast", "model", "arena").canonical_id == (
+        "google/veo-3-0-fast-generate-001"
     )
 
 
