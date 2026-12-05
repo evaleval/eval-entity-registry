@@ -48,10 +48,6 @@ _STRIP_SUFFIXES = [
     # matching wins before fuzzy ever strips.
     *_EFFORT_SUFFIXES,
     "-non-reasoning",
-    # Thinking-off spellings fold onto the base, as `-non-reasoning` and
-    # `-nothinking` do; a registered mode leaf is reached first.
-    "-non-thinking",
-    "-no-thinking",
     "-xhigh",
     "-high",
     "-medium",

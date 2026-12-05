@@ -3942,26 +3942,6 @@ entries:
   review_status: reviewed
   aliases:
   - unknown/qwen3-235b-a22b-non-thinking
-  - alibaba/qwen3-235b-a22b-no-thinking
-- id: alibaba/qwen3.6-35b-a3b-non-thinking
-  display_name: Qwen3.6 35B A3B Non Thinking
-  org_id: alibaba
-  family: null
-  architecture: null
-  params_billions: 35.0
-  parents:
-  - id: Qwen/Qwen3.6-35B-A3B
-    relationship: variant
-    axis: mode
-  open_weights: true
-  release_date: null
-  input_modalities: null
-  output_modalities: null
-  tags: null
-  metadata: null
-  review_status: reviewed
-  aliases:
-  - Qwen/Qwen3.6-35B-A3B_no_thinking
 - id: alibaba/qwen3-235b-a22b-reasoning
   display_name: Qwen3 235B A22B Reasoning
   org_id: alibaba

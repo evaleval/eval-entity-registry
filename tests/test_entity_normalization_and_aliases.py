@@ -110,16 +110,27 @@ def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, bas
         ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7", "max"),
         # The registered mode leaf wins over the base.
         ("amazon/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning", "low"),
-        # Thinking-off folds onto the base as `-nothinking` does on main ...
-        ("Qwen/Qwen3-32B-no-thinking", "Qwen/Qwen3-32B", None),
-        # ... unless the registry holds the mode leaf.
-        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "alibaba/qwen3.6-35b-a3b-non-thinking", None),
-        ("alibaba/qwen3-235b-a22b-no-thinking", "alibaba/qwen3-235b-a22b-non-thinking", None),
     ],
 )
 def test_reasoning_conditions_resolve_only_where_reported(resolver, raw, canonical_id, effort):
     res = resolver.resolve(raw, "model")
     assert (res.canonical_id, res.reasoning_effort) == (canonical_id, effort)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "Qwen/Qwen3.6-35B-A3B_no_thinking",
+        "alibaba/qwen3-235b-a22b-no-thinking",
+        "google/gemini-2_5-flash-lite-preview-09-2025-no-thinking",
+        "xiaomi/mimo-v2-flash_non-thinking",
+    ],
+)
+def test_thinking_off_raws_stay_unresolved(resolver, raw):
+    # The result has no field for thinking off, and a mode leaf sits in its
+    # base's model group, which is the grain scores are published at. A match
+    # would publish the off run and the base run as one median.
+    assert resolver.resolve(raw, "model").canonical_id is None
 
 
 def test_fast_product_is_not_its_base(resolver):
