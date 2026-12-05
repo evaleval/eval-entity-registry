@@ -741,3 +741,16 @@ def test_parquet_path_cli_reads_custom_local_parquet(mod, live_env, monkeypatch)
     assert live_env["calls"] == {"resolve": 0, "download": 0}
     sql = "\n".join(s for c in live_env["cons"] for s in c.sql)
     assert str(live_env["small"]) in sql
+
+
+def test_no_hf_api_request_without_fallback_flag(mod, live_env, monkeypatch):
+    """The scheduled refresh runs without --fallback-api and makes no HF API request."""
+    def boom(*a, **k):
+        raise AssertionError("HF API must not be queried without --fallback-api")
+
+    monkeypatch.setattr(mod, "fetch_hf_api_safetensors", boom)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"])],
+    )
+    assert mod.main() == 0

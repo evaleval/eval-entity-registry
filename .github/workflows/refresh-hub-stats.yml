@@ -57,7 +57,7 @@ jobs:
       - name: Refresh hub-stats generated source
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: uv run python scripts/refresh_from_hub_stats.py --live --fallback-api --api-limit 200
+        run: uv run python scripts/refresh_from_hub_stats.py --live
 
       # Infra tier: a failure here is pipeline breakage, not a data regression.
       - name: Smoke checks (pipeline integrity)
