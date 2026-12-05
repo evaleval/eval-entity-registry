@@ -7,8 +7,6 @@
   params_billions: 65.0
 - id: LLM360/K2-V2-Instruct
   params_billions: 70.0
-- id: PrimeIntellect/intellect-3
-  params_billions: 106.85
 - id: TinyLlama/TinyLlama_v1.1
   params_billions: 1.1
 - id: XiaomiMiMo/MiMo-V2.5-Pro
@@ -17,12 +15,8 @@
   params_billions: 80.0
 - id: alpindale/WizardLM-2-8x22B
   params_billions: 140.62
-- id: arcee-ai/trinity-large-preview
-  params_billions: 398.64
 - id: baai/bge-m3
   params_billions: 0.56
-- id: cognitivecomputations/dolphin-mistral-24b-venice-edition
-  params_billions: 24.01
 - id: cohere/cohere-command-r-plus-08-2024
   params_billions: 103.81
 - id: cohere/command-a
@@ -65,14 +59,10 @@
   params_billions: 1.0
 - id: google/umt5-base
   params_billions: 0.58
-- id: internlm/intern-s1
-  params_billions: 241.0
 - id: internlm/internlm2-1_8b
   params_billions: 1.8
 - id: meituan/longcat-2-5
   params_billions: 1600.0
-- id: meta/muse-glimmer-30b
-  params_billions: 30.0
 - id: microsoft/DialoGPT-medium
   params_billions: 0.355
 - id: microsoft/Phi-3-mini-4k-instruct
@@ -130,8 +120,6 @@
 - id: moonshotai/kimi-k2-thinking-turbo
   params_billions: 1026.41
 - id: moonshotai/kimi-vl-a3b
-  params_billions: 16.0
-- id: moonshotai/kimi-vl-a3b-instruct
   params_billions: 16.0
 - id: nvidia/nemotron-3-super
   params_billions: 123.61

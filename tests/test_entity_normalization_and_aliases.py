@@ -330,9 +330,7 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
     assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "org_id"] == "meta"
     assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "params_billions"] == 816.0
     assert models.loc["meta/muse-spark-open", "params_billions"] == 816.0
-    assert models.loc["meta/muse-glimmer-30b", "params_billions"] == 30.0
     assert models.loc["microsoft/phi-4", "params_billions"] == 14.66
-    assert models.loc["PrimeIntellect/intellect-3", "params_billions"] == 106.85
     assert models.loc["moonshotai/kimi-k2", "params_billions"] == 1026.41
     assert models.loc["cohere/command-a", "params_billions"] == 111.06
     assert models.loc["mistralai/mixtral-8x22b", "params_billions"] == 140.62
