@@ -309,12 +309,14 @@ def fetch_hf_api_safetensors(
 
 def _load_curated_params_ids() -> set[str]:
     """Canonical ids whose `params_billions` is explicitly curated in core.yaml
-    or enrichments/params.yaml / upstream_corrections.yaml."""
+    or enrichments/params.yaml / upstream_corrections.yaml. An explicit null
+    counts: the seed loader treats a core key, even null, as a curated claim
+    that blocks weak fill (cli.py)."""
     out: set[str] = set()
     for path in (CORE_PATH, ENRICH_PARAMS_PATH, ENRICH_UPSTREAM_PATH):
         for e in load_entries_from_yaml(path):
             cid = e.get("id")
-            if cid and e.get("params_billions") is not None:
+            if cid and "params_billions" in e:
                 out.add(cid)
     return out
 
@@ -771,9 +773,7 @@ def main() -> int:
         for ae in api_entries:
             eid = ae["id"]
             if eid in by_id:
-                existing_entry = by_id[eid]
-                if existing_entry.get("params_billions") is None:
-                    existing_entry["params_billions"] = ae["weak"]["params_billions"]
+                by_id[eid].setdefault("weak", {}).update(ae["weak"])
             else:
                 by_id[eid] = ae
         if api_entries:
