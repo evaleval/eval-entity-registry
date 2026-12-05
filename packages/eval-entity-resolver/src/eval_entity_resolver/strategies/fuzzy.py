@@ -41,47 +41,13 @@ _EFFORT_SUFFIXES: dict[str, str] = {
 }
 
 _STRIP_SUFFIXES = [
-    # Evaluation-mode & scaffold/harness wrapper suffixes.
-    "-none-provider-adapter",
-    "-provider-adapter",
-    "-atria-evaluation",
-    "-w-context-management",
-    "-w-context-manage",
-    "-w-code-execution",
-    "-w-ctx-manage",
-    "-w-cot",
-    "-agent-swarm",
-    "-multi-agent",
-    "-longhorizon-harness",
-    "-codex-harness",
-    "-search-agent",
-    "-mini-swe-agent",
-    "-claude-code",
-    "-with-tools",
-    "-no-tools",
-    "-w-tools",
-    "-w-python",
-    "-web-search",
-    "-with-sam",
-    "-default",
-    "-search",
+    # Evaluation-mode suffixes (BFCL).
     "-fc",
     "-prompt",
-    # OpenRouter & Bedrock routing tags.
-    ":exacto",
-    ":extended",
-    ":nitro",
-    ":online",
-    ":free",
-    ":0",
     # Genuine `-max` products (qwen3-max) are safe because exact/normalized
     # matching wins before fuzzy ever strips.
     *_EFFORT_SUFFIXES,
     "-non-reasoning",
-    "-no-reasoning",
-    "-hide-reasoning",
-    "-non-thinking",
-    "-no-thinking",
     "-xhigh",
     "-high",
     "-medium",
@@ -120,12 +86,6 @@ _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
     # `_THINKING_BUDGET_PRESERVE_RE` candidate is tried first so an aliased
     # thinking-mode canonical wins when it exists.
     re.compile(r"[-_]thinking[-_]\d+k$", re.IGNORECASE),
-    # Drops a combined mode + effort tail (`-thinking-high`, `-reasoning-low`,
-    # `-thinking-max`); `_MODE_EFFORT_PRESERVE_RE` is tried first so an aliased
-    # mode leaf wins when it exists.
-    re.compile(r"[-_](?:thinking|reasoning)[-_](?:xhigh|high|medium|low|minimal|max)$", re.IGNORECASE),
-    # Prompting & sampling evaluation wrappers.
-    re.compile(r"[-_](?:\d+[-_]shot[-_]cot|zero[-_]shot|best[-_]of[-_]\d+)$", re.IGNORECASE),
     # A trailing packed date (`-20251101`) is deliberately NOT stripped: that
     # always lands on the bare family and loses the snapshot's identity and
     # `release_date`. Snapshots are minted as their own canonicals with a
@@ -134,11 +94,6 @@ _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
 
 # Keeps `-thinking`, drops only the `-Nk` budget.
 _THINKING_BUDGET_PRESERVE_RE = re.compile(r"(.*[-_]thinking)[-_]\d+k$", re.IGNORECASE)
-# Keeps `-thinking`/`-reasoning`, drops only the trailing effort tier.
-_MODE_EFFORT_PRESERVE_RE = re.compile(
-    r"(.*[-_](?:thinking|reasoning))[-_](?:xhigh|high|medium|low|minimal|max)$",
-    re.IGNORECASE,
-)
 
 # ---------------------------------------------------------------------------
 # Benchmark run-configuration vocabulary
@@ -360,20 +315,16 @@ _STEM_CONFIDENCE = 0.90
 
 def _strip_suffix(value: str) -> str | None:
     """Stem after stripping one known suffix, or None when none matched.
-
-    Checks compound regex patterns (`-thinking-high`, `-thinking-16k`) before
-    shorter literal suffixes (`-high`) so a bare effort suffix cannot pre-empt
-    a compound mode+effort tail. Matches underscore-separated forms
-    (`_no_thinking`, `_codex-harness`) against the hyphenated suffix list.
-    """
-    for pattern in _STRIP_SUFFIX_PATTERNS:
-        m = pattern.search(value)
-        if m and m.start() > 0:
-            return value[: m.start()]
+    Underscore-separated forms (`_max`, `_fp8`) match the hyphenated list;
+    `reasoning_run_condition_of` reads the same separators."""
     lower_dashed = value.lower().replace("_", "-")
     for suffix in _STRIP_SUFFIXES:
         if lower_dashed.endswith(suffix) and len(value) > len(suffix):
             return value[: len(value) - len(suffix)]
+    for pattern in _STRIP_SUFFIX_PATTERNS:
+        m = pattern.search(value)
+        if m and m.start() > 0:
+            return value[: m.start()]
     return None
 
 
@@ -428,7 +379,7 @@ class RunCondition(NamedTuple):
     stems: tuple[str, ...]
 
 
-_THINKING_BUDGET_RE = re.compile(r"^(.*)(-thinking)-(\d+)k$", re.IGNORECASE)
+_THINKING_BUDGET_RE = re.compile(r"^(.*)([-_]thinking)[-_](\d+)k$", re.IGNORECASE)
 
 
 def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
@@ -440,12 +391,8 @@ def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
     model a stem resolves to (`Resolver._reasoning_run_condition`)."""
     host = _strip_host_suffix(raw_value)
     body, host_suffix = (host[0], raw_value[len(host[0]):]) if host else (raw_value, "")
-    # Strip trailing `-provider-adapter` wrapper so `model-high-provider-adapter`
-    # still surfaces its reasoning-effort tier (`high`).
-    if body.lower().endswith("-provider-adapter") and len(body) > len("-provider-adapter"):
-        body = body[: -len("-provider-adapter")]
     effort = None
-    lower = body.lower()
+    lower = body.lower().replace("_", "-")
     for suffix, tier in _EFFORT_SUFFIXES.items():
         if lower.endswith(suffix) and len(body) > len(suffix):
             effort, body = tier, body[: len(body) - len(suffix)]
@@ -621,9 +568,6 @@ def fuzzy_match(
     preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
     if preserve_match:
         candidates_to_try.append(preserve_match.group(1))
-    mode_preserve = _MODE_EFFORT_PRESERVE_RE.match(raw_value)
-    if mode_preserve:
-        candidates_to_try.append(mode_preserve.group(1))
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
@@ -635,10 +579,9 @@ def fuzzy_match(
         if stem_stripped:
             candidates_to_try.append(stem_stripped)
 
-    # Peel up to 3 stacked suffixes (e.g. `-bf16-w-tools`, `-with-tools-max-effort`,
-    # `-high-provider-adapter`).
+    # Peel up to 2 stacked suffixes (`-high-fp8`).
     cur = raw_value
-    for _ in range(3):
+    for _ in range(2):
         stripped = _strip_suffix(cur)
         if not stripped:
             break
@@ -650,7 +593,7 @@ def fuzzy_match(
         if unsplit:
             candidates_to_try.append(unsplit)
             cur_u = unsplit
-            for _ in range(3):
+            for _ in range(2):
                 stripped_u = _strip_suffix(cur_u)
                 if not stripped_u:
                     break

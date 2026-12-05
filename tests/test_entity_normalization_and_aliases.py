@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 from eval_entity_resolver import Resolver
-from eval_entity_resolver.strategies.fuzzy import reasoning_run_condition_of
 
 _FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
@@ -80,29 +79,53 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
         ("anthropic/claude-opus-4-5-claude-code", "anthropic/claude-opus-4-5"),
         ("anthropic/claude-sonnet-4-5-atria-evaluation", "anthropic/claude-sonnet-4-5"),
         ("Qwen/Qwen3-32B-no-thinking", "Qwen/Qwen3-32B"),
+        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "Qwen/Qwen3.6-35B-A3B"),
+        ("deepseek-v3.2-w/deepseek-v3.2-w-context-management", "deepseek-ai/DeepSeek-V3.2"),
+        ("glm-5.1-w/glm-5.1-w-context-manage", "zai-org/GLM-5.1"),
+        ("anthropic/claude-sonnet-4-5-search", "anthropic/claude-sonnet-4.5"),
+        ("openai/gpt-5_1-search", "openai/gpt-5.1"),
+        ("openai/gpt-5-search", "openai/gpt-5"),
+        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview"),
+        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview"),
+        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash"),
+        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7"),
+        ("anthropic/claude-opus-4-7-default", "anthropic/claude-opus-4.7"),
+        ("deepseek-ai/DeepSeek-R1-0528-hide-reasoning", "deepseek-ai/DeepSeek-R1-0528"),
+        ("openai/gpt-4o:online", "openai/gpt-4o"),
+        ("Storm-7B-best-of-64", "Storm-7B"),
     ],
 )
-def test_model_scaffold_and_mode_variants_resolve_to_base(resolver, variant_raw, base_raw):
+def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, base_raw):
+    # Tools, scaffolds and thinking-off are run conditions the result has no
+    # field for, so a string strip would pool them with the base model's runs.
     base_res = resolver.resolve(base_raw, "model")
     assert base_res.canonical_id is not None, f"base {base_raw} did not resolve"
     var_res = resolver.resolve(variant_raw, "model")
-    assert var_res.canonical_id == base_res.canonical_id, (
-        f"{variant_raw} -> {var_res.canonical_id} (expected {base_res.canonical_id})"
+    assert var_res.canonical_id != base_res.canonical_id, (
+        f"{variant_raw} folded into {base_res.canonical_id}"
     )
 
 
-def test_provider_adapter_preserves_effort_run_condition():
-    cond = reasoning_run_condition_of("openai/gpt-5-high-provider-adapter")
-    assert cond is not None
-    assert cond.effort == "high"
-    assert "openai/gpt-5" in cond.stems
-
-
-def test_bogus_hyphen_split_org_recovers_base_model(resolver):
+def test_bogus_hyphen_split_org_keeps_tools_condition(resolver):
     base = resolver.resolve("nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16", "model")
-    if base.canonical_id is not None:
-        bogus = "nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools"
-        assert resolver.resolve(bogus, "model").canonical_id == base.canonical_id
+    assert base.canonical_id is not None
+    bogus = "nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools"
+    assert resolver.resolve(bogus, "model").canonical_id != base.canonical_id
+
+
+@pytest.mark.parametrize(
+    "raw_model,expected,effort,tokens",
+    [
+        ("meta/muse_spark_1_3_max", "meta/muse-spark-1.3", "max", None),
+        ("openai/gpt-5_thinking_16k", "openai/gpt-5", None, 16000),
+    ],
+)
+def test_underscore_condition_is_reported(resolver, raw_model, expected, effort, tokens):
+    # `_strip_suffix` accepts `_` separators, so the condition reader must too.
+    res = resolver.resolve(raw_model, "model")
+    assert res.canonical_id == expected
+    assert res.reasoning_effort == effort
+    assert res.reasoning_tokens == tokens
 
 
 def test_distinct_product_tiers_are_never_collapsed(resolver):
@@ -115,6 +138,13 @@ def test_distinct_product_tiers_are_never_collapsed(resolver):
 
     mistral_med = resolver.resolve("mistralai/mistral-medium", "model").canonical_id
     assert mistral_med is not None and "medium" in mistral_med.lower()
+
+    # Through the fuzzy path: an effort strip keeps the `-mini` tier, and a
+    # scaffold tail that ends in a tier word does not land on the larger model.
+    res = resolver.resolve("openai/gpt-5-mini-high", "model")
+    assert res.strategy == "fuzzy"
+    assert res.canonical_id == gpt5_mini and res.reasoning_effort == "high"
+    assert resolver.resolve("openai/gpt-5-mini-swe-agent", "model").canonical_id != gpt5
 
 
 @pytest.mark.parametrize(
@@ -225,20 +255,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
 @pytest.mark.parametrize(
     "raw_model,expected",
     [
-        # Underscore-separated mode & effort suffixes
-        ("Qwen/Qwen3.6-35B-A3B_no_thinking", "Qwen/Qwen3.6-35B-A3B"),
-        ("meta/muse_spark_1_3_max", "meta/muse-spark-1.3"),
-        # Context-management & search scaffolds (incl. bogus hyphen-split org)
-        ("deepseek-v3.2-w/deepseek-v3.2-w-context-management", "deepseek-ai/DeepSeek-V3.2"),
-        ("glm-5.1-w/glm-5.1-w-context-manage", "zai-org/GLM-5.1"),
-        ("anthropic/claude-sonnet-4-5-search", "anthropic/claude-sonnet-4.5"),
-        ("openai/gpt-5_1-search", "openai/gpt-5.1"),
         ("openai/api-gpt-4o-search", "openai/gpt-4o-search"),
-        # Compound mode + effort tails (preserve aliased leaf; fall back to base)
-        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview"),
-        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview"),
-        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash"),
-        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7"),
         ("amazon/nova-2-0-lite-reasoning", "aws/nova-2-0-lite-reasoning"),
         ("amazon/nova-2-0-lite-reasoning-low", "aws/nova-2-0-lite-reasoning-low"),
         ("amazon/nova-2-0-lite-reasoning-medium", "aws/nova-2-0-lite-reasoning-medium"),
