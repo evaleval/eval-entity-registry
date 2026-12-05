@@ -37,11 +37,6 @@ def test_curated_bounded_metric_scales():
     assert aa_omni["max_score"] == 100.0
     assert aa_omni["lower_is_better"] is False
 
-    cap = metrics["caparena-net-wins"]
-    assert cap["min_score"] == -100.0
-    assert cap["max_score"] == 100.0
-    assert cap["lower_is_better"] is False
-
     moral = metrics["moralbench-human-weighted-score"]
     assert moral["min_score"] == 0.0
     assert moral["max_score"] == 5.0
@@ -79,9 +74,8 @@ def test_curated_metric_folds_and_preferred_metrics():
     assert find_fold("mt-bench", "score", "mt-bench")["to_metric"] == "judge-score-1-10"
     assert find_fold("mt-bench-turn-1", "score")["to_metric"] == "judge-score-1-10"
     assert find_fold("mt-bench-turn-2", "score")["to_metric"] == "judge-score-1-10"
-    assert find_fold("caparena-auto", "score")["to_metric"] == "caparena-net-wins"
     assert find_fold("agent-poker-bench", "score", "vals-ai")["to_metric"] == "elo"
-    assert find_fold("codeforces", "score", "llm-stats")["to_metric"] == "elo"
+    assert find_fold("codeforces", "score", "llm-stats") is None
     assert find_fold("cfeval", "score", "llm-stats")["to_metric"] == "elo"
 
     # Every fold target must exist in metrics.yaml and benchmark in benchmarks.yaml

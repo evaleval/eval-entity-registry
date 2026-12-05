@@ -167,14 +167,9 @@
 - {benchmark: mt-bench-turn-1, from_metric: score, to_metric: judge-score-1-10}
 - {benchmark: mt-bench-turn-2, from_metric: score, to_metric: judge-score-1-10}
 
-# CapArena Auto reports pairwise battle net wins on [-100, 100].
-- {benchmark: caparena-auto, from_metric: score, to_metric: caparena-net-wins}
-
 # Unbounded Elo / TrueSkill rating leaderboards that landed on catch-all `score`.
 # Agent Poker Bench uses normalized TrueSkill x 40 anchored at 1000 (vals.ai).
 - {benchmark: agent-poker-bench, from_metric: score, to_metric: elo, source_config: vals-ai,
    note: "Vals AI Agent Poker Bench reports normalized TrueSkill x 40 anchored at 1000 (Elo-style unbounded rating)."}
-- {benchmark: codeforces, from_metric: score, to_metric: elo, source_config: llm-stats,
-   note: "Codeforces competitive programming rating (Elo-style unbounded scale)."}
 - {benchmark: cfeval, from_metric: score, to_metric: elo, source_config: llm-stats,
    note: "CFEval Codeforces Elo rating (unbounded scale)."}
