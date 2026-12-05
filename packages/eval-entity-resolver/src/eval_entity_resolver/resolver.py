@@ -255,6 +255,7 @@ class Resolver:
             accept=lambda candidate, cid: self._keeps_stated_condition(
                 raw_value, source_config, candidate, cid
             ),
+            in_larger_group=self._in_larger_group,
         )
         if canonical_id is not None:
             return self._enrich(
@@ -916,6 +917,15 @@ class Resolver:
             if isinstance(result.resolution_detail, dict):
                 result.resolution_detail["hf_repo_id"] = hit.hf_id
         return result
+
+    def _in_larger_group(self, canonical_id: str) -> bool:
+        """True when `canonical_id` is a version or mode leaf whose scores
+        publish under a different model group id."""
+        cs = self.canonical_store
+        if cs is None:
+            return False
+        fields = cs.model_metadata_fields(canonical_id, cs.lookup("model", canonical_id))
+        return fields["model_group_id"] not in (None, fields["canonical_id"])
 
     def _org_fold_map(self) -> dict:
         """Org-fold map for the fuzzy org-agreement guard: `org_dev_map` plus the

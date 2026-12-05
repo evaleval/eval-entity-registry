@@ -39,14 +39,8 @@
 #     evaluation records (e.g. `google/palmyra-x-004`, `google/palmyra-x5`).
 #     Map the wrong vendor-prefixed forms onto the existing `writer/palmyra-*`
 #     canonicals. REMOVE once upstream records fix the developer prefix.
-- id: writer/palmyra-x-004
-  aliases: ["google/palmyra-x-004"]
-- id: writer/palmyra-x-v2
-  aliases: ["google/palmyra-x-v2"]
-- id: writer/palmyra-x-v3
-  aliases: ["google/palmyra-x-v3"]
 - id: writer/palmyra-x5
-  aliases: ["google/palmyra-x5", "google/palmyra-x5-v1-bedrock", "palmyra-x5-v1-bedrock"]
+  aliases: ["google/palmyra-x5"]
 - id: writer/palmyra-fin
   aliases: ["google/palmyra-fin"]
 - id: writer/palmyra-med

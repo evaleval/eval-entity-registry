@@ -44,12 +44,7 @@ def test_official_org_aliases_resolve(resolver, raw_org, expected):
 @pytest.mark.parametrize(
     "raw_model,expected",
     [
-        ("google/palmyra-x-004", "writer/palmyra-x-004"),
-        ("google/palmyra-x-v2", "writer/palmyra-x-v2"),
-        ("google/palmyra-x-v3", "writer/palmyra-x-v3"),
         ("google/palmyra-x5", "writer/palmyra-x5"),
-        ("google/palmyra-x5-v1-bedrock", "writer/palmyra-x5"),
-        ("palmyra-x5-v1-bedrock", "writer/palmyra-x5"),
         ("google/palmyra-fin", "writer/palmyra-fin"),
         ("google/palmyra-med", "writer/palmyra-med"),
         ("meta-llama/DeepSeek-R1-Distill-Llama-70B", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B"),
@@ -59,6 +54,27 @@ def test_official_org_aliases_resolve(resolver, raw_org, expected):
 )
 def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, expected):
     assert resolver.resolve(raw_model, "model").canonical_id == expected
+
+
+@pytest.mark.parametrize(
+    "raw_model",
+    [
+        "google/palmyra-x-004",
+        "google/palmyra-x-v2",
+        "google/palmyra-x-v3",
+        "google/palmyra-x5-v1-bedrock",
+        "palmyra-x5-v1-bedrock",
+        "google-deepmind/gemini-1.5-flash-001",
+        "google-deepmind/gemini-1.5-pro-002",
+        "openai/gpt4_0314",
+        "openai/gpt4_0613",
+    ],
+)
+def test_runs_that_would_pool_with_sibling_versions_stay_unresolved(resolver, raw_model):
+    # Each would land on a version or platform run of a model group that the
+    # same source also reports under another version, and scores publish per
+    # group: the two runs would become one median.
+    assert resolver.resolve(raw_model, "model").canonical_id is None
 
 
 @pytest.mark.parametrize(
