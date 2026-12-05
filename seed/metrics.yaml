@@ -6325,3 +6325,12 @@
   max_score: 100.0
   metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Artificial Analysis AA-Omniscience knowledge reliability index on [-100, 100], rewarding correct answers, penalizing hallucinations, and giving 0 for abstention.", "source": "https://artificialanalysis.ai/evaluations/omniscience"}'
   review_status: reviewed
+
+- id: caparena-net-wins
+  display_name: CapArena Net Wins
+  score_type: continuous
+  lower_is_better: false
+  min_score: -100.0
+  max_score: 100.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "CapArena pairwise battle net win percentage (wins minus losses) on [-100, 100].", "unit": "pairwise_battle_net_wins"}'
+  review_status: reviewed

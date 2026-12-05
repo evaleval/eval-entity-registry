@@ -25952,7 +25952,7 @@
   dataset_repo: null
   parent_benchmark_id: caparena-auto
   tags: '["multimodal"]'
-  metadata: '{}'
+  metadata: '{"role": "diagnostic", "note": "average caption length of the run, not a net-wins slice of CapArena"}'
   review_status: reviewed
   aliases:
     - Average caption length
