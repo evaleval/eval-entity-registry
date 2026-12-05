@@ -10097,8 +10097,6 @@
       - "Finance agent simple retrieval quantitative"
       - "Finance agent trends"
       - "Finance agent overall"
-      - "finance agent v1"
-      - "finance agent v1 overall"
 
 - id: financereasoning
   display_name: FinanceReasoning
@@ -28200,8 +28198,6 @@
     - Harvey Legal Agent Benchmark
   scoped_aliases:
     vals-ai:
-      - hlab-v1
-      - "hlab-v1 overall"
       - "hlab overall"
 
 - id: legal-research-bench
@@ -28235,8 +28231,6 @@
     - llm_stats_finance_agent_v2
   scoped_aliases:
     vals-ai:
-      - fabv2-1
-      - "fabv2-1 overall"
       - "fabv2 overall"
 
 - id: emb-vals
@@ -28254,8 +28248,6 @@
     vals-ai:
       - emb
       - EMB
-      - emb-v1-1
-      - "emb-v1-1 overall"
       - "emb overall"
 
 - id: terminal-bench-2-1

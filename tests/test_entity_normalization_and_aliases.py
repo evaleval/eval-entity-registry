@@ -164,13 +164,6 @@ def test_distinct_product_tiers_are_never_collapsed(resolver):
         ("CritPT", None, "critpt"),
         ("llm_stats_critpt", None, "critpt"),
         ("Claw-Eval", None, "claw-eval"),
-        ("fabv2-1", "vals-ai", "finance-agent-v2"),
-        ("fabv2-1 overall", "vals-ai", "finance-agent-v2"),
-        ("hlab-v1", "vals-ai", "hlab"),
-        ("hlab-v1 overall", "vals-ai", "hlab"),
-        ("emb-v1-1", "vals-ai", "emb-vals"),
-        ("emb-v1-1 overall", "vals-ai", "emb-vals"),
-        ("finance agent v1", "vals-ai", "finance-agent"),
         ("swebench-multimodal overall", "vals-ai", "swe-bench-multimodal"),
         ("OmniDocBench v1 5", None, "omnidocbench-1-5"),
         ("OmniDocBench 1 5", None, "omnidocbench-1-5"),
@@ -182,10 +175,13 @@ def test_benchmark_and_vals_ai_suite_aliases(resolver, raw_bench, source_config,
     assert resolver.resolve(raw_bench, "benchmark", source_config).canonical_id == expected
 
 
-def test_vals_ai_scoped_aliases_stay_isolated(resolver):
-    assert resolver.resolve("fabv2-1", "benchmark", None).canonical_id != "finance-agent-v2"
-    assert resolver.resolve("hlab-v1", "benchmark", None).canonical_id != "hlab"
-    assert resolver.resolve("emb-v1-1", "benchmark", None).canonical_id != "emb-vals"
+@pytest.mark.parametrize("source_config", [None, "vals-ai"])
+def test_vals_ai_versions_do_not_fold_onto_prior_version(resolver, source_config):
+    # Vals states these versions are not comparable with the prior version.
+    assert resolver.resolve("fabv2-1", "benchmark", source_config).canonical_id != "finance-agent-v2"
+    assert resolver.resolve("hlab-v1", "benchmark", source_config).canonical_id != "hlab"
+    assert resolver.resolve("emb-v1-1", "benchmark", source_config).canonical_id != "emb-vals"
+    assert resolver.resolve("finance agent v1", "benchmark", source_config).canonical_id != "finance-agent"
 
 
 @pytest.mark.parametrize(
