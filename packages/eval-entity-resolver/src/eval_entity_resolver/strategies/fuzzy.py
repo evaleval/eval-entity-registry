@@ -13,7 +13,7 @@ reported quantization; consumers needing that precision must read the original
 from __future__ import annotations
 
 import re
-from typing import Mapping, NamedTuple, Optional, Sequence
+from typing import Callable, Mapping, NamedTuple, Optional, Sequence
 
 from eval_entity_resolver.normalization import normalize
 
@@ -430,7 +430,7 @@ def mode_leaf_run_condition(
 
 def _strip_loss(value: str, stripped: str) -> int:
     """0 when the strip removed the run condition `value` states (the result
-    reports it), else 1."""
+    reports it, or the resolver vetoes the match), else 1."""
     stated = reasoning_run_condition_of(value)
     return 0 if stated is not None and stripped in stated.stems else 1
 
@@ -557,9 +557,11 @@ def fuzzy_match(
     source_config: Optional[str] = None,
     org_dev_map: Optional[dict] = None,
     known_orgs: Optional[frozenset] = None,
+    accept: Optional[Callable[[str, str], bool]] = None,
 ) -> tuple[Optional[str], float]:
     """Returns ``(canonical_id, confidence)``; canonical_id is None on no
-    match."""
+    match. ``accept(candidate, canonical_id)`` can veto a hit (the resolver
+    vetoes one that drops a run condition it cannot report)."""
     if entity_type == "benchmark":
         return _benchmark_stem_match(raw_value, alias_store, source_config)
 
@@ -664,16 +666,23 @@ def fuzzy_match(
 
     norm_lookup = alias_store.get_normalized_lookup(entity_type, source_config)
 
+    def ok(candidate: str, canonical_id: Optional[str]) -> bool:
+        return (
+            canonical_id is not None
+            and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
+            and (accept is None or accept(candidate, canonical_id))
+        )
+
     for candidate in candidates_to_try:
         # Org-agree against the candidate, not raw_value: a hosted raw
         # (`together/meta-llama/Llama-3-8B`) carries the host as its prefix.
         exact_id = alias_store.lookup(candidate, entity_type, source_config)
-        if exact_id is not None and _orgs_agree(candidate, exact_id, org_dev_map, known_orgs):
+        if ok(candidate, exact_id):
             return exact_id, _STEM_CONFIDENCE
 
         norm = normalize(candidate)
         canonical_id = norm_lookup.get(norm)
-        if canonical_id is not None and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs):
+        if ok(candidate, canonical_id):
             return canonical_id, _STEM_CONFIDENCE
 
     # Org-verified bare-body fallback: bridges same-developer namespace pairs
@@ -696,7 +705,7 @@ def fuzzy_match(
         if (
             exact_id is not None
             and "/" in exact_id
-            and _orgs_agree(candidate, exact_id, org_dev_map, known_orgs)
+            and ok(candidate, exact_id)
         ):
             return exact_id, _STEM_CONFIDENCE
 
@@ -704,7 +713,7 @@ def fuzzy_match(
         if (
             canonical_id is not None
             and "/" in canonical_id
-            and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
+            and ok(candidate, canonical_id)
         ):
             return canonical_id, _STEM_CONFIDENCE
 

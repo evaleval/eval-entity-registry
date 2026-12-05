@@ -122,6 +122,14 @@ def test_registered_mode_leaf_reached_through_org_alias_beats_suffix_strip(resol
     assert res.reasoning_effort == "high"
 
 
+@pytest.mark.parametrize("raw_model", ["openai/gpt-image-2_medium", "openai/gpt-image-2-medium"])
+def test_tier_strip_on_non_text_model_does_not_match(resolver, raw_model):
+    # The resolver reads no effort on a model that produces no text, so the
+    # stripped `medium` tier could not be reported: the match would pool it.
+    assert resolver.resolve("openai/gpt-image-2", "model").canonical_id is not None
+    assert resolver.resolve(raw_model, "model", "arena").canonical_id is None
+
+
 def test_effort_tier_stays_a_condition_on_the_base_model(resolver):
     # DeepSeek V4 is registered as base + effort; the `deepseek/...-max` ids are
     # tier-3 drafts minted from another source's spelling. Rewriting the org
