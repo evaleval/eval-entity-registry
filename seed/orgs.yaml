@@ -226,6 +226,16 @@
   metadata: '{}'
   review_status: reviewed
 
+- id: thinkingmachines
+  display_name: Thinking Machines Lab
+  website: https://thinkingmachines.ai
+  hf_org: thinkingmachines
+  aliases: ["thinking-machines", "thinking-machines-lab", "Thinking Machines"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: draft
+
 - id: stepfun
   display_name: StepFun
   website: https://www.stepfun.com
@@ -642,7 +652,7 @@
   display_name: LMSYS
   website: https://lmsys.org
   hf_org: lmsys
-  aliases: ["LMSYS", "LMArena", "lmarena", "lmarena-formerly-lmsys"]
+  aliases: ["LMSYS"]
   tags: '["academic", "evaluator"]'
   kind: lab
   metadata: '{}'
@@ -879,15 +889,6 @@
 # All promoted entries keep their existing canonical ids from orgs.generated.yaml
 # (zero canonical renames) so existing model org_id FKs stay valid.
 
-- id: thinkingmachines
-  display_name: Thinking Machines
-  website: https://thinkingmachines.ai
-  aliases: ["Thinking Machines Lab", "thinking-machines", "thinking-machines-lab"]
-  tags: '["lab"]'
-  kind: lab
-  metadata: '{}'
-  review_status: reviewed
-
 - id: utter-project
   display_name: EuroLLM
   website: https://eurollm.io
@@ -914,7 +915,7 @@
   display_name: InceptionAI
   website: https://www.core42.ai
   hf_org: core42
-  aliases: ["Core42", "InceptionAI", "inception-ai", "inception42", "G42"]
+  aliases: ["Core42", "InceptionAI", "inception42", "G42"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -924,7 +925,7 @@
   display_name: LLM360
   website: https://www.llm360.ai
   hf_org: LLM360
-  aliases: ["llm360", "IFM", "Institute of Foundation Models"]
+  aliases: ["llm360", "Institute of Foundation Models"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
@@ -983,8 +984,8 @@
   display_name: Fireworks AI
   website: https://fireworks.ai
   aliases: ["Fireworks AI", "fireworks-ai"]
-  tags: '["lab"]'
-  kind: lab
+  tags: '[]'
+  kind: community
   metadata: '{}'
   review_status: reviewed
 
@@ -1003,8 +1004,8 @@
   website: https://www.together.ai
   hf_org: togethercomputer
   aliases: ["Together AI", "together-ai", "together_ai"]
-  tags: '["lab"]'
-  kind: lab
+  tags: '[]'
+  kind: community
   metadata: '{}'
   review_status: reviewed
 
