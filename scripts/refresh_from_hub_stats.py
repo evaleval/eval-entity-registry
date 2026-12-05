@@ -377,12 +377,6 @@ def build_entry(
     canonical_id = aliases_to_canonical[norm_canon]
 
     if ambiguous_canonicals and canonical_id in ambiguous_canonicals:
-        # Exact org/name match still donates weak params_billions without
-        # adding aliases or review_status that could flip resolver tie-breaks.
-        if hf_id.lower() == canonical_id.lower():
-            params = _approx_params_billions(row.get("safetensors"))
-            if params is not None:
-                return {"id": canonical_id, "weak": {"params_billions": params}}
         return None
 
     cid_norms = canonical_id_norms or {}
@@ -475,18 +469,34 @@ def _carry_forward_committed(fresh: list[dict], committed: list[dict]) -> list[d
         `upstream_status: removed` tag);
       * id absent: the committed entry is retained, tagged
         `metadata.upstream_status: removed`, minus `org_id` (the seed-time
-        org-from-prefix rule recovers it).
+        org-from-prefix rule recovers it);
+      * fresh entry is weak-only (`{id, weak}`) and the committed one is not:
+        retained as for an absent id, with the fresh `weak` map merged in, so
+        a weak donation never erases the committed enrichment.
 
     Malformed committed metadata degrades to {} with a warning. Output is
     id-sorted."""
-    fresh_ids = {e["id"] for e in fresh if e.get("id")}
-    out = list(fresh)
+    def _weak_only(e: dict) -> bool:
+        return set(e) <= {"id", "weak"}
+
+    fresh_by_id = {e["id"]: e for e in fresh if e.get("id")}
+    committed_full_ids = {c.get("id") for c in committed if c.get("id") and not _weak_only(c)}
+    out = [
+        e for e in fresh
+        if not (_weak_only(e) and e.get("id") in committed_full_ids)
+    ]
     retained = 0
     for c in committed:
         cid = c.get("id")
-        if not cid or cid in fresh_ids:
+        if not cid:
+            continue
+        donor = fresh_by_id.get(cid)
+        if donor is not None and not (_weak_only(donor) and cid in committed_full_ids):
             continue
         rc = {k: v for k, v in c.items() if k != "org_id"}
+        weak = {**(rc.get("weak") or {}), **((donor or {}).get("weak") or {})}
+        if weak:
+            rc["weak"] = weak
         try:
             meta = json.loads(rc.get("metadata") or "{}")
             if not isinstance(meta, dict):

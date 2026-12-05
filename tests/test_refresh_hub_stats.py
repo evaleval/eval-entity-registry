@@ -368,6 +368,25 @@ def test_carry_forward_deterministic_and_stable_over_own_output(mod):
     assert second == first
 
 
+def test_carry_forward_weak_only_fresh_keeps_committed_full_entry(mod):
+    """A weak-only fresh entry does not replace a committed full entry: the
+    committed fields survive and the weak map is merged in."""
+    committed = [_committed_entry("openai-community/gpt2-cftest", params_billions=None)]
+    fresh = [{"id": "openai-community/gpt2-cftest", "weak": {"params_billions": 0.14}}]
+    (e,) = mod._carry_forward_committed(fresh, committed)
+    assert e["release_date"] == "2024-01-01"
+    assert e["open_weights"] is True
+    assert e["tags"] == ["en"]
+    assert e["review_status"] == "reviewed"
+    assert e["params_billions"] is None
+    assert e["weak"] == {"params_billions": 0.14}
+    meta = json.loads(e["metadata"])
+    assert meta["hf_id"] == "openai-community/gpt2-cftest"
+    assert meta["upstream_status"] == "removed"
+    again = mod._carry_forward_committed([dict(x) for x in fresh], [e])
+    assert again == [e]
+
+
 def test_carry_forward_malformed_committed_metadata_does_not_crash(mod):
     """Malformed committed metadata degrades to {} plus the tag, never an exception."""
     committed = [_committed_entry("bad-org/model-x-cftest", metadata="{broken")]
@@ -591,8 +610,10 @@ def test_query_hub_stats_matches_case_insensitively(mod, tmp_path):
     assert mod._approx_params_billions(rows[0]["safetensors"]) == 106.85
 
 
-def test_build_entry_ambiguous_canonical_emits_weak_params_on_exact_match(mod):
-    """Exact org/name match on an ambiguous canonical donates weak params only."""
+def test_build_entry_ambiguous_canonical_emits_nothing(mod):
+    """An ambiguous canonical gets no entry, not even weak params on its own
+    repo: any hub-stats entry for it is read by the models.dev refresh as a
+    claim on the near-duplicate pair's shared form."""
     aliases = {"microsoft-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
     row = {
         "id": "microsoft/Phi-3-mini-4k-instruct",
@@ -606,16 +627,11 @@ def test_build_entry_ambiguous_canonical_emits_weak_params_on_exact_match(mod):
         "downloadsAllTime": 1000,
         "likes": 50,
     }
-    entry = mod.build_entry(
+    assert mod.build_entry(
         row, ORG_ALIAS_MAP, aliases,
         ambiguous_canonicals={"microsoft/Phi-3-mini-4k-instruct"},
-    )
-    assert entry == {
-        "id": "microsoft/Phi-3-mini-4k-instruct",
-        "weak": {"params_billions": 3.82},
-    }
+    ) is None
 
-    # Non-exact repo match on an ambiguous canonical remains suppressed.
     other_row = dict(row, id="unsloth/Phi-3-mini-4k-instruct")
     aliases_other = {**aliases, "unsloth-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
     assert mod.build_entry(
