@@ -113,6 +113,16 @@ def test_bogus_hyphen_split_org_keeps_tools_condition(resolver):
     assert resolver.resolve(bogus, "model").canonical_id != base.canonical_id
 
 
+def test_registered_mode_leaf_reached_through_org_alias_beats_suffix_strip(resolver):
+    # `qwen/` reaches the registered `alibaba/` non-thinking leaf through the
+    # org alias; stripping `-non-thinking` from the literal id must not win.
+    res = resolver.resolve("qwen/qwen3-235b-a22b-non-thinking", "model", "paperswithcode")
+    assert res.canonical_id == "alibaba/qwen3-235b-a22b-non-thinking"
+    res = resolver.resolve("Qwen/Qwen3-32B-thinking-high", "model")
+    assert res.canonical_id == "alibaba/qwen3-32b-thinking"
+    assert res.reasoning_effort == "high"
+
+
 @pytest.mark.parametrize(
     "raw_model,expected,effort,tokens",
     [

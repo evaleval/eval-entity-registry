@@ -562,22 +562,33 @@ def fuzzy_match(
         return None, 0.0
 
     candidates_to_try: list[str] = []
+    # Lossy steps (suffix strips, date peels) taken to reach each candidate.
+    # Candidates are tried fewest lossy steps first, so a lossless rewrite of
+    # the full id (org alias, separators, host token) reaches a registered
+    # leaf (`alibaba/qwen3-235b-a22b-non-thinking`) before a strip of the
+    # literal id reaches its base.
+    lossy: dict[str, int] = {raw_value: 0}
+
+    def add(candidate: str, parent: str, lossy_step: int) -> None:
+        candidates_to_try.append(candidate)
+        steps = lossy[parent] + lossy_step
+        lossy[candidate] = min(lossy.get(candidate, steps), steps)
 
     # Tried before the generic strip so an aliased thinking-mode canonical
     # (`model-thinking`) wins over the drop-thinking stem (`model`).
     preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
     if preserve_match:
-        candidates_to_try.append(preserve_match.group(1))
+        add(preserve_match.group(1), raw_value, 1)
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
     suffix_capture = _strip_host_suffix(raw_value)
     if suffix_capture:
         stem, _ = suffix_capture
-        candidates_to_try.append(stem)
+        add(stem, raw_value, 0)
         stem_stripped = _strip_suffix(stem)
         if stem_stripped:
-            candidates_to_try.append(stem_stripped)
+            add(stem_stripped, stem, 1)
 
     # Peel up to 2 stacked suffixes (`-high-fp8`).
     cur = raw_value
@@ -585,53 +596,61 @@ def fuzzy_match(
         stripped = _strip_suffix(cur)
         if not stripped:
             break
-        candidates_to_try.append(stripped)
+        add(stripped, cur, 1)
         cur = stripped
 
     for val in [raw_value] + candidates_to_try[:]:
         unsplit = _drop_bogus_hyphen_split_org(val)
         if unsplit:
-            candidates_to_try.append(unsplit)
+            add(unsplit, val, 0)
             cur_u = unsplit
             for _ in range(2):
                 stripped_u = _strip_suffix(cur_u)
                 if not stripped_u:
                     break
-                candidates_to_try.append(stripped_u)
+                add(stripped_u, cur_u, 1)
                 cur_u = stripped_u
 
     for val in [raw_value] + candidates_to_try[:]:
         host = _drop_host_prefix(val)
         if host:
             bare, _ = host
-            candidates_to_try.append(bare)
+            add(bare, val, 0)
             stripped_bare = _strip_suffix(bare)
             if stripped_bare:
-                candidates_to_try.append(stripped_bare)
+                add(stripped_bare, bare, 1)
 
     # Before org normalization so the collapsed string can still be rewritten.
     for val in [raw_value] + candidates_to_try[:]:
         deduped = _drop_duplicated_org_prefix(val)
         if deduped:
-            candidates_to_try.append(deduped)
+            add(deduped, val, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
         rewritten = _normalize_org(val, org_dev_map)
         if rewritten:
-            candidates_to_try.append(rewritten)
+            add(rewritten, val, 0)
 
     # Last, so it composes with every earlier rewrite.
     for val in [raw_value] + candidates_to_try[:]:
         collapsed = _collapse_letter_digit_dashes(val)
         if collapsed:
-            candidates_to_try.append(collapsed)
+            add(collapsed, val, 0)
         split = _split_letter_digit_boundary(val)
         if split:
-            candidates_to_try.append(split)
+            add(split, val, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
         for peeled in _strip_openai_iso_date(val):
-            candidates_to_try.append(peeled)
+            add(peeled, val, 1)
+
+    raw_org = raw_value.split("/", 1)[0].lower() if "/" in raw_value else None
+
+    def order(candidate: str) -> tuple[int, bool]:
+        org = candidate.split("/", 1)[0].lower() if "/" in candidate else None
+        return lossy[candidate], org != raw_org
+
+    candidates_to_try = sorted(dict.fromkeys(candidates_to_try), key=order)
 
     norm_lookup = alias_store.get_normalized_lookup(entity_type, source_config)
 
