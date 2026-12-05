@@ -52,7 +52,6 @@ def test_official_org_aliases_resolve(resolver, raw_org, expected):
         ("palmyra-x5-v1-bedrock", "writer/palmyra-x5"),
         ("google/palmyra-fin", "writer/palmyra-fin"),
         ("google/palmyra-med", "writer/palmyra-med"),
-        ("meta/DeepSeek-R1-Distill-Llama-70B", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B"),
         ("meta-llama/DeepSeek-R1-Distill-Llama-70B", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B"),
         ("meta/DeepSeek-R1-Distill-Llama-8B", "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"),
         ("meta-llama/DeepSeek-R1-Distill-Llama-8B", "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"),
@@ -284,7 +283,6 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("tatsu-lab/alpaca-7b", "stanford/Alpaca-7B"),
         ("ifm/k2-v2", "mbzuai/k2-v2"),
         ("meta-models/Muse-Glimmer-30B", "meta/muse-glimmer-30b"),
-        ("decision/gpt-6-luna", "openai/gpt-6-luna"),
     ],
 )
 def test_corpus_audit_model_normalizations_and_corrections(resolver, raw_model, expected):

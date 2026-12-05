@@ -58,7 +58,7 @@
 #     not Meta or Qwen. Map the base-model vendor prefixes onto the real
 #     `deepseek-ai/` canonicals. REMOVE once upstream records fix the prefix.
 - id: deepseek-ai/DeepSeek-R1-Distill-Llama-70B
-  aliases: ["meta/DeepSeek-R1-Distill-Llama-70B", "meta-llama/DeepSeek-R1-Distill-Llama-70B"]
+  aliases: ["meta-llama/DeepSeek-R1-Distill-Llama-70B"]
 - id: deepseek-ai/DeepSeek-R1-Distill-Llama-8B
   aliases: ["meta/DeepSeek-R1-Distill-Llama-8B", "meta-llama/DeepSeek-R1-Distill-Llama-8B"]
 - id: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
@@ -131,7 +131,6 @@
 - id: mbzuai/k2-think-v2
   aliases: ["ifm/k2-think-v2"]
 - id: meta/muse-spark-open
-  aliases: ["meta-ai/meta-muse-spark-open"]
   params_billions: 816.0
 - id: meta-models/Muse-Spark-Open-816B-A42B
   org_id: meta
@@ -140,10 +139,6 @@
   aliases: ["muse/muse-spark-1.3"]
 - id: meta/muse-wonder-1-0
   aliases: ["muse/muse-wonder-1.0"]
-- id: openai/gpt-6-luna
-  aliases: ["decision/gpt-6-luna"]
-- id: LiquidAI/d1
-  aliases: ["decision/d1"]
 - id: openai/gpt-4o-search
   aliases: ["openai/api-gpt-4o-search"]
 - id: meta/muse-glimmer-30b
