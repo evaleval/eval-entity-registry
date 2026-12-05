@@ -85,7 +85,13 @@ def _merge_decimal_tokens(tokens: list[str]) -> list[str]:
                     i += 2
                     continue
             # Prefixed version token (`v1`, `5` -> `v1.5`; `qwen3`, `5` -> `qwen3.5`).
-            if re.fullmatch(r"[A-Za-z]+\d", cur) and re.fullmatch(r"\d", nxt):
+            # Not before a one-digit size, which can be the decimal size
+            # instead: `lfm2-1-2b` is LFM2 1.2B, `nanbeige4-1-3b` is
+            # Nanbeige4.1 3B.
+            followed_by_size = i + 2 < len(tokens) and re.fullmatch(
+                r"\d[bmkt]", tokens[i + 2], re.IGNORECASE
+            )
+            if re.fullmatch(r"[A-Za-z]+\d", cur) and re.fullmatch(r"\d", nxt) and not followed_by_size:
                 merged.append(f"{cur}.{nxt}")
                 i += 2
                 continue

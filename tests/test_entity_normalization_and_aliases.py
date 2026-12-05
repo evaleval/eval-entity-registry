@@ -319,6 +319,11 @@ def test_cleaned_display_names_and_voxtral_org_attribution():
     assert models.loc["baidu/ERNIE-5.5-Flash-Preview", "display_name"] == "ERNIE-5.5-Flash-Preview"
     assert models.loc["liquid/lfm-3-1.7b", "display_name"] == "LFM3-1.7B"
     assert models.loc["kt/midm-k-3.0-pro", "display_name"] == "Mi:dm K 3.0 Pro"
+    # Ollama `name:12b` slug labels are humanized as on main, not left as slugs
+    assert models.loc["mistralai/mistral-large-3-675b", "display_name"] == "Mistral Large 3:675b"
+    # A discount tag names its own SKU; stripping it would duplicate the base name
+    assert models.loc["openai/gpt-5-6-sol-discounted", "display_name"] == "GPT-5.6 Sol (50% off)"
+    assert models.loc["openai/gpt-5.6-sol", "display_name"] == "GPT-5.6 Sol"
     # Spaced versions fixed without mangling <version> <size> models
     assert models.loc["meta/muse-wonder-1-0", "display_name"] == "Muse Wonder 1.0"
     assert models.loc["mistralai/mistral-large-4-0", "display_name"] == "Mistral Large 4.0"

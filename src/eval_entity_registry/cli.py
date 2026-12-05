@@ -67,7 +67,9 @@ from eval_entity_resolver.display import humanize_model_slug
 # OpenRouter vendor prefixes (`OpenAI: GPT-4o`), pricing tags (` (free)`), and
 # Ollama parameter tags (`Gemma3:12b`) leak from catalog feeds into raw labels.
 _OPENROUTER_VENDOR_PREFIX_RE = re.compile(r"^[A-Za-z0-9._\- ]{2,28}:\s+(\S.+)$")
-_OPENROUTER_PRICING_TAG_RE = re.compile(r"\s+\((?:free|\$+|\d+%\s*off)\)$", re.IGNORECASE)
+# A `(N% off)` tag is kept: it names a discounted SKU whose id differs from
+# the undiscounted model's only by that tag.
+_OPENROUTER_PRICING_TAG_RE = re.compile(r"\s+\((?:free|\$+)\)$", re.IGNORECASE)
 _OLLAMA_PARAM_TAG_RE = re.compile(r":(\d+(?:\.\d+)?[bmkt])\b", re.IGNORECASE)
 
 
@@ -98,8 +100,7 @@ def _humanized_display(entry: dict) -> str:
         # An org-stripped name that already reads as a label is used verbatim.
         out = name if " " in name else humanize_model_slug(cid)
     elif " " not in dn:
-        cleaned = _clean_display_label(dn)
-        out = cleaned if " " in cleaned else humanize_model_slug(dn)
+        out = humanize_model_slug(dn)
     else:
         out = _clean_display_label(dn)
     # The slug branches strip it via the org split; this catches curated labels.

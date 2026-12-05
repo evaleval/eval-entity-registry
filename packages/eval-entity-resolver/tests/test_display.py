@@ -66,6 +66,11 @@ from eval_entity_resolver.display import humanize_model_slug
         ("google/gemma-2-9b-it", "Gemma 2 9B It"),
         ("google/gemma-3-4b-it", "Gemma 3 4B It"),
         ("google/gemma-2-2b-it", "Gemma 2 2B It"),
+        # A one-digit size after `<family><digit>-<digit>` may be the decimal
+        # size (LFM2-1.2B), so no version is invented
+        ("liquidai/lfm2-1-2b", "Lfm2 1 2B"),
+        ("liquidai/lfm2-2-6b", "Lfm2 2 6B"),
+        ("alibaba/qwen3-5-27b-non-reasoning", "Qwen3.5 27B Non Reasoning"),
     ],
 )
 def test_humanize_model_slug(slug: str, expected: str) -> None:
