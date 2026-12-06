@@ -286,6 +286,25 @@ def _drop_duplicated_org_prefix(value: str) -> str | None:
     return None
 
 
+def _drop_org_named_lead(value: str, org_dev_map: Optional[dict] = None) -> str | None:
+    """``tencent/hunyuan-hy3-preview`` -> ``tencent/hy3-preview``: the name's
+    leading token is another registered spelling of the prefix's developer,
+    the same repetition `_drop_duplicated_org_prefix` drops when the spelling
+    is identical. None otherwise."""
+    if "/" not in value:
+        return None
+    org, rest = value.split("/", 1)
+    m = re.match(r"([A-Za-z0-9]+)[-_](.+)$", rest)
+    if not m or m.group(1).lower() == org.lower():
+        return None
+    fold = org_dev_map if org_dev_map is not None else _ORG_ALIASES
+    if m.group(1).lower() not in fold:
+        return None
+    if _canon_org(m.group(1), fold) != _canon_org(org, fold):
+        return None
+    return f"{org}/{m.group(2)}"
+
+
 def _drop_host_prefix(value: str) -> tuple[str, Optional[str]] | None:
     """``(rest, host_token)`` when the developer prefix (``host/`` or
     ``host.``) is a known hosting platform, else None. ``host_token`` is
@@ -327,10 +346,13 @@ def _strip_suffix(value: str) -> str | None:
     return None
 
 
+_SINGLE_UNDERSCORE_RE = re.compile(r"(?<!_)_(?!_)")
+
+
 def _strip_host_suffix(value: str) -> tuple[str, str] | None:
     """``(stem, host_suffix)`` after stripping a trailing host suffix
-    (`-together` / `-bedrock` / `-openrouter`), or None."""
-    lower = value.lower()
+    (`-together` / `-bedrock` / `-openrouter`, or with `_`), or None."""
+    lower = value.lower().replace("_", "-")
     for suffix in _HOST_SUFFIXES:
         if lower.endswith(suffix):
             return (value[: len(value) - len(suffix)], suffix)
@@ -659,6 +681,12 @@ def fuzzy_match(
         deduped = _drop_duplicated_org_prefix(val)
         if deduped:
             add(deduped, val, 0)
+        else:
+            # Another spelling of the developer is a name token only by
+            # assumption, so the drop is tried after every lossless rewrite.
+            dropped = _drop_org_named_lead(val, org_dev_map)
+            if dropped:
+                add(dropped, val, 1)
 
     for val in [raw_value] + candidates_to_try[:]:
         rewritten = _normalize_org(val, org_dev_map)
@@ -710,6 +738,10 @@ def fuzzy_match(
     # `MiniMaxAI/`, `amazon/` vs `aws/`). Requires `/` on the matched canonical
     # so `_orgs_agree` always verifies developer identity.
     seen_bodies: set[tuple[str, str]] = set()
+    fold = org_dev_map if org_dev_map is not None else _ORG_ALIASES
+    developer_body = alias_store.get_developer_body_lookup(
+        entity_type, source_config, lambda prefix: _canon_org(prefix, fold),
+    )
 
     def bare_body(candidate: str) -> Optional[str]:
         if "/" not in candidate:
@@ -724,6 +756,11 @@ def fuzzy_match(
             return exact_id
         canonical_id = norm_lookup.get(normalize(body))
         if canonical_id is not None and "/" in canonical_id and ok(candidate, canonical_id):
+            return canonical_id
+        # The same name under another spelling of the same developer
+        # (`Alibaba/` for an alias written `Qwen/`).
+        canonical_id = developer_body.get((_canon_org(org, fold), normalize(body)))
+        if canonical_id is not None and ok(candidate, canonical_id):
             return canonical_id
         return None
 
@@ -743,4 +780,16 @@ def fuzzy_match(
             if hit is not None:
                 return hit, _STEM_CONFIDENCE
 
+    # The normaliser reads `_` and `-` alike, and the rewrites above read `-`:
+    # a raw written with `_` that found nothing gets what its `-` spelling
+    # gets. A double `__` (the route-slug separator) is kept.
+    hyphenated = _SINGLE_UNDERSCORE_RE.sub("-", raw_value)
+    if hyphenated != raw_value:
+        hit = direct(hyphenated)
+        if hit is not None:
+            return hit, _STEM_CONFIDENCE
+        return fuzzy_match(
+            hyphenated, entity_type, threshold, alias_store, source_config,
+            org_dev_map=org_dev_map, known_orgs=known_orgs, accept=accept,
+        )
     return None, 0.0
