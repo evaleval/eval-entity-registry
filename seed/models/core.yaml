@@ -67,6 +67,11 @@ skip_source_ids:
 # and release date of the HF repo LiquidAI/LFM2.5-1.2B-Thinking. Its forms are
 # aliases of that repo in enrichments/aliases.yaml.
 - LiquidAI/lfm-2-5-1-2b
+# Artificial Analysis's "K2-V2 (high)", "(low)" and "(medium)" are K2-V2-Instruct
+# at its three reasoning_effort settings (IFM's K2-V2-Instruct card: one
+# checkpoint, effort chosen in the chat template). The unsuffixed run is an
+# alias of the Instruct model; the -low and -medium leaves are its effort tiers.
+- mbzuai/k2-v2
 # Stale tier3 name-inference twins of models.dev mistralai/* canonicals;
 # raw forms are bridged in enrichments/aliases.yaml.
 - mistral/mistral-large-2402
@@ -13105,12 +13110,6 @@ entries:
   metadata: '{"hf_id": "IFM/K2-Think-V2"}'
   resolution_source: hf
   review_status: reviewed
-- id: mbzuai/k2-v2
-  display_name: K2-V2
-  org_id: IFM
-  aliases:
-  - ifm/k2-v2
-  review_status: draft
 - id: mbzuai/k2-v2-low
   display_name: K2-V2 (low)
   org_id: IFM

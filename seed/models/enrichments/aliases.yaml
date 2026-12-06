@@ -218,6 +218,8 @@
 - id: LLM360/K2-V2-Instruct
   aliases:
   - IFM/K2-V2-Instruct
+  - mbzuai/k2-v2
+  - ifm/k2-v2
 - id: MarinaraSpaghetti/NemoMix-Unleashed-12B
   aliases:
   - mistralai/nemomix-unleashed-12b
@@ -2103,10 +2105,6 @@
 - id: marcuscedricridia/pre-cursa-o1-v1.2
   aliases:
   - pre-cursa-o1-v1.2
-- id: mbzuai/k2-v2
-  aliases:
-  - K2-V2
-  - LLM360/K2-V2
 - id: meganova-ai/manta-flash-1-0
   aliases:
   - Manta Flash 1.0
