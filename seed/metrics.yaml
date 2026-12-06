@@ -6335,3 +6335,649 @@
   max_score: 100.0
   metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "CapArena pairwise battle net win percentage (wins minus losses) on [-100, 100].", "unit": "pairwise_battle_net_wins"}'
   review_status: reviewed
+
+# --- Ming-Freeform-Audio-Edit (Papers with Code audio_editing leaderboard; arXiv:2511.05516) ---
+# One entry per source metric name; the full source name is the only alias, so the
+# bare WER / ACC / SIM entries above are not shadowed. WER, RDE and RAE are error
+# rates reported in percent, [0, inf); ACC is reported in percent, [0, 100]; SIM is
+# on its native [0, 1] scale. (64)
+- id: ming-acoustic-en-pitch-sim
+  display_name: 'Ming Acoustic EN Pitch SIM'
+  aliases:
+  - 'Ming Acoustic EN Pitch SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split pitch alteration, acoustic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-en-pitch-wer
+  display_name: 'Ming Acoustic EN Pitch WER'
+  aliases:
+  - 'Ming Acoustic EN Pitch WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split pitch alteration, acoustic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-en-speed-rde
+  display_name: 'Ming Acoustic EN Speed RDE'
+  aliases:
+  - 'Ming Acoustic EN Speed RDE'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Relative duration error against the target speed on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, EN (arXiv:2511.05516). Reported in percent; a relative error has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-en-speed-sim
+  display_name: 'Ming Acoustic EN Speed SIM'
+  aliases:
+  - 'Ming Acoustic EN Speed SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-en-speed-wer
+  display_name: 'Ming Acoustic EN Speed WER'
+  aliases:
+  - 'Ming Acoustic EN Speed WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-en-volume-rae
+  display_name: 'Ming Acoustic EN Volume RAE'
+  aliases:
+  - 'Ming Acoustic EN Volume RAE'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Relative amplitude error against the target volume on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, EN (arXiv:2511.05516). Reported in percent; a relative error has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-en-volume-sim
+  display_name: 'Ming Acoustic EN Volume SIM'
+  aliases:
+  - 'Ming Acoustic EN Volume SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-en-volume-wer
+  display_name: 'Ming Acoustic EN Volume WER'
+  aliases:
+  - 'Ming Acoustic EN Volume WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-zh-pitch-sim
+  display_name: 'Ming Acoustic ZH Pitch SIM'
+  aliases:
+  - 'Ming Acoustic ZH Pitch SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split pitch alteration, acoustic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-zh-pitch-wer
+  display_name: 'Ming Acoustic ZH Pitch WER'
+  aliases:
+  - 'Ming Acoustic ZH Pitch WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split pitch alteration, acoustic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-zh-speed-rde
+  display_name: 'Ming Acoustic ZH Speed RDE'
+  aliases:
+  - 'Ming Acoustic ZH Speed RDE'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Relative duration error against the target speed on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, ZH (arXiv:2511.05516). Reported in percent; a relative error has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-zh-speed-sim
+  display_name: 'Ming Acoustic ZH Speed SIM'
+  aliases:
+  - 'Ming Acoustic ZH Speed SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-zh-speed-wer
+  display_name: 'Ming Acoustic ZH Speed WER'
+  aliases:
+  - 'Ming Acoustic ZH Speed WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split speed alteration, acoustic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-zh-volume-rae
+  display_name: 'Ming Acoustic ZH Volume RAE'
+  aliases:
+  - 'Ming Acoustic ZH Volume RAE'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Relative amplitude error against the target volume on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, ZH (arXiv:2511.05516). Reported in percent; a relative error has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-acoustic-zh-volume-sim
+  display_name: 'Ming Acoustic ZH Volume SIM'
+  aliases:
+  - 'Ming Acoustic ZH Volume SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-acoustic-zh-volume-wer
+  display_name: 'Ming Acoustic ZH Volume WER'
+  aliases:
+  - 'Ming Acoustic ZH Volume WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split volume alteration, acoustic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-deletion-acc
+  display_name: 'Ming Basic EN Deletion ACC'
+  aliases:
+  - 'Ming Basic EN Deletion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-deletion-sim
+  display_name: 'Ming Basic EN Deletion SIM'
+  aliases:
+  - 'Ming Basic EN Deletion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-en-deletion-wer
+  display_name: 'Ming Basic EN Deletion WER'
+  aliases:
+  - 'Ming Basic EN Deletion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-deletion-no-edit-wer
+  display_name: 'Ming Basic EN Deletion no-edit WER'
+  aliases:
+  - 'Ming Basic EN Deletion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-insertion-acc
+  display_name: 'Ming Basic EN Insertion ACC'
+  aliases:
+  - 'Ming Basic EN Insertion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-insertion-sim
+  display_name: 'Ming Basic EN Insertion SIM'
+  aliases:
+  - 'Ming Basic EN Insertion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-en-insertion-wer
+  display_name: 'Ming Basic EN Insertion WER'
+  aliases:
+  - 'Ming Basic EN Insertion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-insertion-no-edit-wer
+  display_name: 'Ming Basic EN Insertion no-edit WER'
+  aliases:
+  - 'Ming Basic EN Insertion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-substitution-acc
+  display_name: 'Ming Basic EN Substitution ACC'
+  aliases:
+  - 'Ming Basic EN Substitution ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-substitution-sim
+  display_name: 'Ming Basic EN Substitution SIM'
+  aliases:
+  - 'Ming Basic EN Substitution SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-en-substitution-wer
+  display_name: 'Ming Basic EN Substitution WER'
+  aliases:
+  - 'Ming Basic EN Substitution WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-en-substitution-no-edit-wer
+  display_name: 'Ming Basic EN Substitution no-edit WER'
+  aliases:
+  - 'Ming Basic EN Substitution no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-deletion-acc
+  display_name: 'Ming Basic ZH Deletion ACC'
+  aliases:
+  - 'Ming Basic ZH Deletion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-deletion-sim
+  display_name: 'Ming Basic ZH Deletion SIM'
+  aliases:
+  - 'Ming Basic ZH Deletion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-zh-deletion-wer
+  display_name: 'Ming Basic ZH Deletion WER'
+  aliases:
+  - 'Ming Basic ZH Deletion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-deletion-no-edit-wer
+  display_name: 'Ming Basic ZH Deletion no-edit WER'
+  aliases:
+  - 'Ming Basic ZH Deletion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split deletion, Basic semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-insertion-acc
+  display_name: 'Ming Basic ZH Insertion ACC'
+  aliases:
+  - 'Ming Basic ZH Insertion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-insertion-sim
+  display_name: 'Ming Basic ZH Insertion SIM'
+  aliases:
+  - 'Ming Basic ZH Insertion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-zh-insertion-wer
+  display_name: 'Ming Basic ZH Insertion WER'
+  aliases:
+  - 'Ming Basic ZH Insertion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-insertion-no-edit-wer
+  display_name: 'Ming Basic ZH Insertion no-edit WER'
+  aliases:
+  - 'Ming Basic ZH Insertion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split insertion, Basic semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-substitution-acc
+  display_name: 'Ming Basic ZH Substitution ACC'
+  aliases:
+  - 'Ming Basic ZH Substitution ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-substitution-sim
+  display_name: 'Ming Basic ZH Substitution SIM'
+  aliases:
+  - 'Ming Basic ZH Substitution SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-basic-zh-substitution-wer
+  display_name: 'Ming Basic ZH Substitution WER'
+  aliases:
+  - 'Ming Basic ZH Substitution WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-basic-zh-substitution-no-edit-wer
+  display_name: 'Ming Basic ZH Substitution no-edit WER'
+  aliases:
+  - 'Ming Basic ZH Substitution no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split substitution, Basic semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-deletion-acc
+  display_name: 'Ming Full EN Deletion ACC'
+  aliases:
+  - 'Ming Full EN Deletion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-deletion-sim
+  display_name: 'Ming Full EN Deletion SIM'
+  aliases:
+  - 'Ming Full EN Deletion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-en-deletion-wer
+  display_name: 'Ming Full EN Deletion WER'
+  aliases:
+  - 'Ming Full EN Deletion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-deletion-no-edit-wer
+  display_name: 'Ming Full EN Deletion no-edit WER'
+  aliases:
+  - 'Ming Full EN Deletion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-insertion-acc
+  display_name: 'Ming Full EN Insertion ACC'
+  aliases:
+  - 'Ming Full EN Insertion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-insertion-sim
+  display_name: 'Ming Full EN Insertion SIM'
+  aliases:
+  - 'Ming Full EN Insertion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-en-insertion-wer
+  display_name: 'Ming Full EN Insertion WER'
+  aliases:
+  - 'Ming Full EN Insertion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-insertion-no-edit-wer
+  display_name: 'Ming Full EN Insertion no-edit WER'
+  aliases:
+  - 'Ming Full EN Insertion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-substitution-acc
+  display_name: 'Ming Full EN Substitution ACC'
+  aliases:
+  - 'Ming Full EN Substitution ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, EN (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-substitution-sim
+  display_name: 'Ming Full EN Substitution SIM'
+  aliases:
+  - 'Ming Full EN Substitution SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, EN (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-en-substitution-wer
+  display_name: 'Ming Full EN Substitution WER'
+  aliases:
+  - 'Ming Full EN Substitution WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-en-substitution-no-edit-wer
+  display_name: 'Ming Full EN Substitution no-edit WER'
+  aliases:
+  - 'Ming Full EN Substitution no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, EN (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-deletion-acc
+  display_name: 'Ming Full ZH Deletion ACC'
+  aliases:
+  - 'Ming Full ZH Deletion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-deletion-sim
+  display_name: 'Ming Full ZH Deletion SIM'
+  aliases:
+  - 'Ming Full ZH Deletion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-zh-deletion-wer
+  display_name: 'Ming Full ZH Deletion WER'
+  aliases:
+  - 'Ming Full ZH Deletion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-deletion-no-edit-wer
+  display_name: 'Ming Full ZH Deletion no-edit WER'
+  aliases:
+  - 'Ming Full ZH Deletion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split deletion, Full semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-insertion-acc
+  display_name: 'Ming Full ZH Insertion ACC'
+  aliases:
+  - 'Ming Full ZH Insertion ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-insertion-sim
+  display_name: 'Ming Full ZH Insertion SIM'
+  aliases:
+  - 'Ming Full ZH Insertion SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-zh-insertion-wer
+  display_name: 'Ming Full ZH Insertion WER'
+  aliases:
+  - 'Ming Full ZH Insertion WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-insertion-no-edit-wer
+  display_name: 'Ming Full ZH Insertion no-edit WER'
+  aliases:
+  - 'Ming Full ZH Insertion no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split insertion, Full semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-substitution-acc
+  display_name: 'Ming Full ZH Substitution ACC'
+  aliases:
+  - 'Ming Full ZH Substitution ACC'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Editing accuracy within the edited region on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent, 0 to 100.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-substitution-sim
+  display_name: 'Ming Full ZH Substitution SIM'
+  aliases:
+  - 'Ming Full ZH Substitution SIM'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Speaker similarity of the edited speech on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, ZH (arXiv:2511.05516). Reported on the native 0 to 1 scale.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516"}'
+  review_status: draft
+- id: ming-full-zh-substitution-wer
+  display_name: 'Ming Full ZH Substitution WER'
+  aliases:
+  - 'Ming Full ZH Substitution WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the whole edited utterance on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, ZH (arXiv:2511.05516). Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
+- id: ming-full-zh-substitution-no-edit-wer
+  display_name: 'Ming Full ZH Substitution no-edit WER'
+  aliases:
+  - 'Ming Full ZH Substitution no-edit WER'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Word error rate of the audio outside the edited region on the Ming-Freeform-Audio-Edit split substitution, Full semantic editing, ZH (arXiv:2511.05516). The records note that for Chinese this is a character error rate under the source label WER. Reported in percent; an error rate has no upper bound.", "provenance": "paperswithcode-adapter", "paper": "https://arxiv.org/abs/2511.05516", "unit": "percent"}'
+  review_status: draft
