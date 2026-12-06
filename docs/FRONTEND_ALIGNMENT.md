@@ -86,10 +86,6 @@ snapshots emit clean display names and `kind = 'lab'` directly.
   `display_name: "OmniDocBench v1.5"` and explicit aliases for spaced-decimal
   forms (`OmniDocBench v1 5`, `OmniDocBench 1 5`, `OmniDocBench v1.5`,
   `OmniDocBench 1.5`), mirrored in `seed/display_overrides.yaml`.
-- **aiXamine WildGuard**: aiXamine reports two different WildGuardTest
-  splits under one name `wild-guard`; source-scoped aliases send them to
-  `wildguardtest-benign` (Over-Refusal) and `wildguardtest-harmful` (Safety &
-  Alignment).
 - **aiXamine suite branding**: `seed/composites.yaml` and `seed/families.yaml`
   unify the 10 `aixamine-*` suites under family `aixamine`, and
   `seed/display_overrides.yaml` preserves canonical `aiXamine` casing.
