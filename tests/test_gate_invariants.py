@@ -903,6 +903,10 @@ def test_model_display_names_are_humanized(models_df):
 
 # Snapshot (id, parent_id) edges allowed not to land; any other lost edge fails.
 _ORACLE_EDGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2, minted by tier3 as Together
+    # finetunes; folded onto the base models they are (core.yaml skip_source_ids).
+    ("togethercomputer/llama-2-13b", "meta-llama/llama-2"),
+    ("togethercomputer/llama-2-7b", "meta-llama/llama-2"),
     # "GPT-4-mini (high)" is the MMLU-Pro board's name for o4-mini at high
     # effort (core.yaml skip_source_ids has the evidence), not a GPT-4 finetune.
     ("openai/gpt-4-mini-high", "openai/gpt-4"),
@@ -1068,6 +1072,9 @@ def test_resolve_surfaces_typed_edges_and_ancestry(resolver, models_df):
 # Snapshot (field, id) lineage memberships that cannot be preserved: the root is
 # no longer a distinct canonical, so the model is correctly a singleton root.
 _ORACLE_LINEAGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2 (see _ORACLE_EDGE_EXEMPT).
+    ("lineage_origin_model_id", "togethercomputer/llama-2-13b"),
+    ("lineage_origin_model_id", "togethercomputer/llama-2-7b"),
     # Minted as finetunes of the model they simply are (a bare family name,
     # a mistyped board label); folded onto that model, so no lineage origin.
     ("lineage_origin_model_id", "anthropic/claude-3.7"),

@@ -269,7 +269,8 @@
 - id: inception
   display_name: Inception Labs
   website: https://www.inceptionlabs.ai
-  aliases: ["Inception"]
+  hf_org: inception-ai
+  aliases: ["Inception", "inception-ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -658,6 +659,19 @@
   metadata: '{}'
   review_status: reviewed
 
+# Arena (formerly LMArena, earlier Chatbot Arena): left LMSYS and became Arena
+# Intelligence Inc. in 2025. HF namespace `lmarena-ai`; HF `lmarena` is an
+# unrelated Russian LLM Arena org, so it is not an alias.
+- id: lmarena-ai
+  display_name: Arena
+  website: https://arena.ai
+  hf_org: lmarena-ai
+  aliases: ["LMArena (formerly LMSYS)"]
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
 - id: bigscience
   display_name: BigScience
   hf_org: bigscience
@@ -909,23 +923,39 @@
   metadata: '{}'
   review_status: reviewed
 
-# InceptionAI (G42 / Core42 Jais) — strictly distinct from `inception`
-# (Inception Labs, Mercury diffusion LLMs).
 - id: core42
-  display_name: InceptionAI
+  display_name: Core42
   website: https://www.core42.ai
   hf_org: core42
-  aliases: ["Core42", "InceptionAI", "inception42", "G42"]
+  aliases: ["Core42"]
+  tags: '[]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+# Inception42, a G42 company, author of Jais. Its earlier HF namespaces
+# `inceptionai` and `core42` redirect Jais repos to `inception42`. Distinct from
+# `inception` (Inception Labs, Mercury).
+- id: inception42
+  display_name: Inception42
+  website: https://inception42.ai
+  hf_org: inception42
+  aliases: ["inceptionai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
   review_status: reviewed
 
-- id: LLM360
-  display_name: LLM360
-  website: https://www.llm360.ai
-  hf_org: LLM360
-  aliases: ["llm360", "Institute of Foundation Models"]
+# Institute of Foundation Models, launched by MBZUAI in May 2025 (K2, PAN).
+# Its HF org was `LLM360`, now `IFM`: LLM360/* repos redirect to IFM/*.
+# `LLM360` joins the aliases once the generators re-key LLM360/* to IFM/* and
+# the generated `LLM360` org row goes away.
+- id: IFM
+  display_name: Institute of Foundation Models
+  parent_org_id: mbzuai
+  website: https://ifm.ai
+  hf_org: IFM
+  aliases: ["Institute of Foundation Models"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
@@ -983,9 +1013,10 @@
 - id: fireworks
   display_name: Fireworks AI
   website: https://fireworks.ai
+  hf_org: fireworks-ai
   aliases: ["Fireworks AI", "fireworks-ai"]
-  tags: '[]'
-  kind: community
+  tags: '["lab"]'
+  kind: lab
   metadata: '{}'
   review_status: reviewed
 
@@ -1003,9 +1034,9 @@
   display_name: Together AI
   website: https://www.together.ai
   hf_org: togethercomputer
-  aliases: ["Together AI", "together-ai", "together_ai"]
-  tags: '[]'
-  kind: community
+  aliases: ["Together AI", "together", "together-ai", "together_ai"]
+  tags: '["lab"]'
+  kind: lab
   metadata: '{}'
   review_status: reviewed
 

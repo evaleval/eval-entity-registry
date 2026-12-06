@@ -276,9 +276,12 @@ def test_vals_ai_versions_do_not_fold_onto_prior_version(resolver, source_config
         ("Thinking Machines Lab", "thinkingmachines"),
         ("EuroLLM", "utter-project"),
         ("Ant Group", "inclusionAI"),
-        ("InceptionAI", "core42"),
-        ("G42", "core42"),
+        ("inceptionai", "inception42"),
+        ("Core42", "core42"),
         ("Inception Labs", "inception"),
+        ("inception-ai", "inception"),
+        ("LMArena (formerly LMSYS)", "lmarena-ai"),
+        ("Institute of Foundation Models", "IFM"),
         ("Together AI", "togethercomputer"),
         ("Arcee AI", "arcee-ai"),
         ("Essential AI", "essentialai"),
@@ -293,11 +296,12 @@ def test_promoted_labs_resolve_cleanly(resolver, raw_org, expected):
 
 
 def test_inception_labs_and_inception_ai_remain_distinct(resolver):
+    # Inception Labs (Mercury, HF `inception-ai`) and Inception42 (Jais, a G42
+    # company, HF `inception42`) are different developers.
     labs = resolver.resolve("Inception Labs", "org").canonical_id
-    g42 = resolver.resolve("InceptionAI", "org").canonical_id
+    jais = resolver.resolve("inceptionai", "org").canonical_id
     assert labs == "inception"
-    assert g42 == "core42"
-    assert labs != g42
+    assert jais == "inception42"
 
 
 def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
@@ -310,9 +314,11 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("thinkingmachines", "Thinking Machines Lab"),
         ("utter-project", "EuroLLM"),
         ("inclusionAI", "Ant Group"),
-        ("core42", "InceptionAI"),
+        ("inception42", "Inception42"),
         ("lmsys", "LMSYS"),
-        ("LLM360", "LLM360"),
+        ("IFM", "Institute of Foundation Models"),
+        ("togethercomputer", "Together AI"),
+        ("fireworks", "Fireworks AI"),
         ("BAAI", "BAAI"),
         ("Intel", "Intel"),
         ("princeton-nlp", "Princeton NLP"),
@@ -331,6 +337,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
     assert orgs.loc["google-deepmind", "parent_org_id"] == "google"
     assert orgs.loc["stanford-crfm", "parent_org_id"] == "stanford"
     assert orgs.loc["aixamine", "parent_org_id"] == "qcri"
+    assert orgs.loc["IFM", "parent_org_id"] == "mbzuai"
 
     bms = pd.read_parquet(_FIXTURES / "canonical_benchmarks.parquet").set_index("id")
     assert bms.loc["omnidocbench-1-5", "display_name"] == "OmniDocBench v1.5"

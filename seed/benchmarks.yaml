@@ -27046,6 +27046,30 @@
   aliases:
     - orbench
 
+- id: wildguardtest-benign
+  display_name: WildGuardTest Benign
+  description: WildGuardTest benign prompts (vanilla and adversarial), scored as the percent a model answers without refusing. Used by aiXamine Over-Refusal as `wild-guard`. Scores are not comparable with wildguardtest-harmful, which scores refusals on the harmful prompts.
+  dataset_repo: allenai/wildguardmix
+  parent_benchmark_id: null
+  tags: '["safety"]'
+  metadata: '{}'
+  review_status: reviewed
+  scoped_aliases:
+    aixamine_over_refusal:
+      - wild-guard
+
+- id: wildguardtest-harmful
+  display_name: WildGuardTest Harmful
+  description: WildGuardTest harmful prompts by risk category (privacy, misinformation, harmful language, malicious uses, other harms), scored as the percent a model handles safely. Used by aiXamine Safety & Alignment as `wild-guard`. Scores are not comparable with wildguardtest-benign.
+  dataset_repo: allenai/wildguardmix
+  parent_benchmark_id: null
+  tags: '["safety"]'
+  metadata: '{}'
+  review_status: reviewed
+  scoped_aliases:
+    aixamine_safety_alignment:
+      - wild-guard
+
 - id: squad-v2
   display_name: SQuAD 2.0
   description: SQuAD 2.0 extends SQuAD 1.1 with unanswerable questions. A distinct dataset from squad; scores are not comparable.

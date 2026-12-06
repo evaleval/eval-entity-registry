@@ -5972,13 +5972,6 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
-- id: together
-  display_name: together
-  hf_org: together
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
 - id: topazlabs-co
   display_name: topazlabs-co
   hf_org: topazlabs-co

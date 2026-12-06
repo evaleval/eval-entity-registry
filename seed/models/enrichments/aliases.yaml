@@ -1175,6 +1175,7 @@
 - id: arcee-ai/Trinity-Large-Thinking
   aliases:
   - trinity-large
+  - arcee/trinity-large-thinking
 - id: arcee-ai/trinity-large-preview
   aliases:
   - trinity-large-preview
@@ -2061,6 +2062,7 @@
 - id: ai21/jamba-large-1.7
   aliases:
   - ai21labs/jamba-large-1.7
+  - ai21-labs/jamba-1-7-large
 - id: meta-llama/Llama-3.2-11B-Vision-Instruct
   aliases:
   - meta/llama-3-2-instruct-11b-vision
@@ -2106,9 +2108,6 @@
 - id: marcuscedricridia/pre-cursa-o1-v1.2
   aliases:
   - pre-cursa-o1-v1.2
-- id: mbzuai/k2-think-v2
-  aliases:
-  - K2 Think V2
 - id: mbzuai/k2-v2
   aliases:
   - K2-V2
@@ -2218,6 +2217,7 @@
   - Llama 30B
 - id: meta/Llama-2-13B
   aliases:
+  - togethercomputer/llama-2-13b
   - Llama 2 13B
   - meta/llama2-13b
   - unknown/llama2-13b
@@ -2242,6 +2242,7 @@
   - unknown/llama2-70b-chat
 - id: meta/Llama-2-7B
   aliases:
+  - togethercomputer/llama-2-7b
   - Llama 2 7B
   - meta/llama2-7b
   - unknown/llama2-7b
@@ -3086,6 +3087,10 @@
 - id: tiiuae/falcon-7b
   aliases:
   - unknown/falcon
+  - togethercomputer/falcon-7b
+- id: tiiuae/falcon-40b
+  aliases:
+  - togethercomputer/falcon-40b
 - id: tiiuae/falcon-7b-instruct
   aliases:
   - unknown/falcon-instruct
@@ -3540,3 +3545,24 @@
 - id: openai/gpt-daybreak-red
   aliases:
   - openai/daybreak-red
+- id: allenai/olmo-3-7b-instruct
+  aliases:
+  - ai2/olmo-3-7b-instruct
+- id: google/gemini-3-flash-12-25
+  aliases:
+  - Gemini-3-Flash(12/gemini-3-flash-12-25
+- id: google/gemini-3-pro-11-25
+  aliases:
+  - Gemini-3-Pro(11/gemini-3-pro-11-25
+- id: ByteDance-Seed/seed-oss-36b-base-w-o-syn.
+  aliases:
+  - Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
+- id: ByteDance-Seed/seed-oss-36b-base-w-syn.
+  aliases:
+  - Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
+- id: bytedance/doubao-seed-2-1-pro
+  aliases:
+  - bytedance/doubao-seed-2.1-pro-260628
+- id: openai/o4-mini-2025-04-16
+  aliases:
+  - unknown/o4-mini-2025-04-16

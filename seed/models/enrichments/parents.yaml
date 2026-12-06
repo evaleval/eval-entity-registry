@@ -15063,14 +15063,6 @@
   - id: togethercomputer/redpajama-incite-7b
     relationship: variant
     axis: training_stage
-- id: togethercomputer/llama-2-13b
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
-- id: togethercomputer/llama-2-7b
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
 - id: tomasmcm/sky-t1-coder-32b-flash
   parents:
   - id: Qwen/Qwen2.5-Coder-32B

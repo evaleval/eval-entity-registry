@@ -45,6 +45,14 @@ skip_source_ids:
 - fireworks/deepseek-v3p2
 - fireworks/deepseek-v3p2-thinking
 - fireworks/llama4-maverick-instruct-basic
+# The same reading for Together: Vals serves TII's Falcon and Meta's Llama 2
+# through Together's API names (`vals_model_id` together/togethercomputer/...).
+# `together/llama-2-7b` and `togethercomputer/llama-2-7b` carry one Vals model
+# id and the same scores. The raw forms are aliases of the true models.
+- togethercomputer/falcon-7b
+- togethercomputer/falcon-40b
+- togethercomputer/llama-2-7b
+- togethercomputer/llama-2-13b
 # tier3 twins of Together's RedPajama models under the `together/` prefix
 # HELM-style ids use; the canonicals are the `togethercomputer/` HF repos and
 # the raw forms are aliases there. `together/redpajama-incite-7b` pooled the
@@ -66,6 +74,18 @@ skip_source_ids:
 # (identity break caught by the adoption-regression gate); surface form
 # bridged back onto the arcee entity in enrichments/aliases.yaml.
 - trinity-large-preview
+# tier3 twins of a model that has its own canonical. Artificial Analysis lists
+# the same model under two creator slugs (scores match row for row), and the
+# MMLU-Pro adapter wrote some rows twice, once with the leaderboard name split
+# at its "/" into a fake org. Each raw is an alias of the survivor in
+# enrichments/aliases.yaml.
+- ai2/olmo-3-7b-instruct
+- arcee/trinity-large-thinking
+- ai21-labs/jamba-1-7-large
+- Gemini-3-Flash(12/gemini-3-flash-12-25
+- Gemini-3-Pro(11/gemini-3-pro-11-25
+- Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
+- Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
 - xai/grok-4-20-non
 - meta/llama4-maverick
 - meta/llama4-scout
@@ -164,10 +184,12 @@ skip_source_ids:
 - unknown/minimax-m2.1
 - unknown/minimax-m2.5
 - unknown/minimax-text-01
+- unknown/o4-mini-2025-04-16
 - unknown/ministral-8b-instruct-2410
 - unknown/qwq-32b
 - unknown/qwq-32b-preview
 - unknown/seed-oss-36b-instruct
+- mbzuai/k2-think-v2                              # -> IFM/K2-Think-V2
 - unknown/smollm-1.7b
 - unknown/smollm-135m
 - unknown/smollm-360m
@@ -1265,7 +1287,7 @@ entries:
   aliases:
 - id: LLM360/K2-Think
   display_name: K2-Think
-  org_id: LLM360
+  org_id: IFM
   family: k2-think
   architecture: null
   params_billions: 32.76
@@ -13055,22 +13077,53 @@ entries:
   review_status: draft
   aliases:
   - unknown/Lingma Agent + Lingma SWE-GPT 7b (v0925)
-- id: unknown/longcat-flash-omni
-  display_name: unknown/longcat-flash-omni
-  org_id: null
-  family: null
-  architecture: null
-  params_billions: null
-  parents: []
-  open_weights: null
-  release_date: null
-  input_modalities: null
-  output_modalities: null
-  tags:
-  - org-unknown
-  aliases: []
-  metadata: '{}'
-  resolution_source: inferred
+- id: meituan-longcat/LongCat-Flash-Omni
+  display_name: LongCat-Flash-Omni
+  org_id: meituan-longcat
+  open_weights: true
+  aliases:
+  - unknown/longcat-flash-omni
+  metadata: '{"hf_id": "meituan-longcat/LongCat-Flash-Omni"}'
+  resolution_source: hf
+  review_status: reviewed
+- id: IFM/K2-Think-V2
+  display_name: K2-Think-V2
+  org_id: IFM
+  open_weights: true
+  parents:
+  - id: LLM360/K2-V2-Instruct
+    relationship: finetune
+  aliases:
+  - mbzuai/k2-think-v2
+  - ifm/k2-think-v2
+  - K2 Think V2
+  metadata: '{"hf_id": "IFM/K2-Think-V2"}'
+  resolution_source: hf
+  review_status: reviewed
+- id: mbzuai/k2-v2
+  display_name: K2-V2 (high)
+  org_id: IFM
+  aliases:
+  - ifm/k2-v2
+  review_status: draft
+- id: mbzuai/k2-v2-low
+  display_name: K2-V2 (low)
+  org_id: IFM
+  aliases:
+  - ifm/k2-v2-low
+  review_status: draft
+- id: mbzuai/k2-v2-medium
+  display_name: K2-V2 (medium)
+  org_id: IFM
+  aliases:
+  - ifm/k2-v2-medium
+  review_status: draft
+- id: openai/gpt-6-luna-decisions
+  display_name: GPT-6 Luna Decisions
+  org_id: openai
+  open_weights: false
+  aliases:
+  - decision/gpt-6-luna
   review_status: draft
 - id: unknown/norbloom-7b-scratch
   display_name: norbloom-7b-scratch

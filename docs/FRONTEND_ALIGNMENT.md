@@ -11,7 +11,7 @@ Existing canonical org `id`s are never renamed or deleted. When a generated
 community stub in `seed/orgs.generated.yaml` is promoted to a curated lab in
 `seed/orgs.yaml`, it keeps its existing canonical `id` (e.g.
 `swiss-ai-initiative`, `thinkingmachines`, `utter-project`, `inclusionAI`,
-`core42`, `LLM360`, `BAAI`, `Intel`, `princeton-nlp`, `poolside`,
+`BAAI`, `Intel`, `princeton-nlp`, `poolside`,
 `essentialai`, `fireworks`, `arcee-ai`, `togethercomputer`, `meituan`,
 `huawei-noah-ustc`) while upgrading `kind: lab`, `display_name`, `website`, and
 `aliases`. On `id` collision during seeding, the curated `seed/orgs.yaml` record
@@ -27,19 +27,25 @@ via `parent_org_id`:
 | `google-deepmind` | `Google DeepMind` | `google` | Preserves DeepMind evaluator attribution while rolling up to `Google` for developer-level views |
 | `stanford-crfm` | `Stanford CRFM` | `stanford` | Preserves `Stanford CRFM` (HELM suites) evaluator attribution while rolling up to `Stanford University` |
 | `aixamine` | `aiXamine` | `qcri` | Unifies the 10 aiXamine trust-evaluation suites under `aiXamine` with parent `QCRI` |
+| `IFM` | `Institute of Foundation Models` | `mbzuai` | Developer of the K2 models; launched by MBZUAI. Its HF namespace `IFM` succeeds `LLM360` |
 
 ### Strict Entity Disambiguation
-- **`inception` (`Inception Labs`, Mercury diffusion LLMs)** and **`core42`
-  (`InceptionAI` / G42 / Core42 Jais)** are strictly distinct organizations and
-  must never share aliases or merge.
+- **`inception` (`Inception Labs`, Mercury diffusion LLMs, HF `inception-ai`)**,
+  **`inception42` (Inception42, a G42 company, author of Jais, HF
+  `inception42`; earlier namespace `inceptionai`)** and **`core42` (G42 cloud
+  and infrastructure)** are distinct organizations and must never share
+  aliases or merge.
+- **`lmarena-ai` (Arena, formerly LMArena / Chatbot Arena)** is its own
+  company since 2025 and its own org; **`lmsys`** keeps MT-Bench and the
+  Vicuna models.
 - **`internlm` (`Shanghai AI Laboratory`)** owns `OpenGVLab` and `InternLM`
   aliases.
 
 ### Official Lab Set (`kind: lab`)
 The frontend's `OFFICIAL_DEVELOPER_NAMES` (`lib/known-developers.ts`) mirrors
 `canonical_orgs.kind == 'lab'`. Promoting research labs and open consortia
-(`Swiss AI Initiative`, `QCRI`, `Thinking Machines`, `EuroLLM`, `InceptionAI`,
-`Ant Group`, `LLM360`, `HUMAIN`, `Together AI`, `Arcee AI`, `OpenBMB`,
+(`Swiss AI Initiative`, `QCRI`, `Thinking Machines`, `EuroLLM`, `Inception42`,
+`Ant Group`, `Institute of Foundation Models`, `HUMAIN`, `Together AI`, `Arcee AI`, `OpenBMB`,
 `Shanghai AI Laboratory`, `Essential AI`, `Poolside`, `Salesforce`, `BAAI`,
 `Meituan`, `Contextual AI`, `Huawei`, `Intel`, `Zyphra`, `Prime Intellect`,
 `Princeton NLP`, `LMSYS`, `TIGER-Lab`, `Fireworks AI`, `Kuaishou`) in
@@ -51,12 +57,23 @@ snapshots emit clean display names and `kind = 'lab'` directly.
 - **Misattributed upstream models** (`seed/models/enrichments/upstream_corrections.yaml`):
   Writer Palmyra models misfiled under `google/palmyra-*` and DeepSeek-R1
   distills misfiled under `meta/DeepSeek-R1-Distill-Llama-*` resolve directly
-  to their true canonicals (`writer/*`, `deepseek-ai/*`).
+  to their true canonicals (`writer/*`, `deepseek-ai/*`). Where a source
+  reports several versions or platform runs of one model group
+  (`google/palmyra-x-004`/`-v2`/`-v3`, `google/palmyra-x5-v1-bedrock`), the raw
+  stays unresolved: scores publish per model group, so they would become one
+  number.
 - **Evaluation scaffold / mode suffixes** (`strategies/fuzzy.py`):
-  Run-condition and harness suffixes (`-provider-adapter`, `-w-tools`,
-  `-with-tools`, `-no-tools`, `-agent-swarm`, `-claude-code`, `-no-thinking`,
-  etc.) peel in up to 3 fuzzy passes without touching genuine product tiers
-  (`gpt-5-mini`, `qwen3-max`, `mistral-medium`).
+  Harness suffixes (`-provider-adapter`, `-w-tools`, `-with-tools`,
+  `-no-tools`, `-agent-swarm`, `-claude-code`, etc.) peel in up to 2 fuzzy
+  passes without touching genuine product tiers (`gpt-5-mini`, `qwen3-max`,
+  `mistral-medium`). Thinking-off suffixes (`-no-thinking`, `-non-thinking`)
+  are not peeled: the result has no field for thinking off. A peel that drops
+  an effort or budget the result cannot report is vetoed.
+- **Runs kept apart**: a fuzzy hit reached only through the
+  `google-deepmind` parent rewrite, the letter-digit split or the bare-body
+  fallback stops at an ungrouped leaf unless the result reports an effort or
+  budget, so a version or mode leaf is not published in one cell with its
+  group's other runs.
 - **Bogus hyphen-split org recovery** (`_drop_bogus_hyphen_split_org`):
   Inputs of shape `<prefix>/<prefix>-<tail>` where `<prefix>` has `>= 2`
   hyphens (e.g. `nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools`)
@@ -69,9 +86,10 @@ snapshots emit clean display names and `kind = 'lab'` directly.
   `display_name: "OmniDocBench v1.5"` and explicit aliases for spaced-decimal
   forms (`OmniDocBench v1 5`, `OmniDocBench 1 5`, `OmniDocBench v1.5`,
   `OmniDocBench 1.5`), mirrored in `seed/display_overrides.yaml`.
-- **Vals.ai scoped suite aliases**: `fabv2-1`, `hlab-v1`, `emb-v1-1`, and
-  `finance agent v1` resolve via `vals-ai`-scoped aliases onto their canonical
-  benchmarks (`finance-agent-v2`, `hlab`, `emb-vals`, `finance-agent`).
+- **aiXamine WildGuard**: aiXamine reports two different WildGuardTest
+  splits under one name `wild-guard`; source-scoped aliases send them to
+  `wildguardtest-benign` (Over-Refusal) and `wildguardtest-harmful` (Safety &
+  Alignment).
 - **aiXamine suite branding**: `seed/composites.yaml` and `seed/families.yaml`
   unify the 10 `aixamine-*` suites under family `aixamine`, and
   `seed/display_overrides.yaml` preserves canonical `aiXamine` casing.
@@ -99,9 +117,10 @@ folds in `seed/metric_folds.yaml`, mirrored by `lib/metric-scales.ts` in
 - **CapArena (`caparena-net-wins`, `[-100, 100]`)**:
   `caparena-auto` folds `score` onto `caparena-net-wins`.
 - **Explicitly unbounded ratings (`elo`, `[-inf, +inf]`)**:
-  `agent-poker-bench` (Vals.ai normalized TrueSkill × 40), `codeforces`, and
-  `cfeval` fold `score` onto `elo` so downstream consumers keep them explicitly
-  unbounded rather than inventing arbitrary upper caps.
+  `agent-poker-bench` (Vals.ai normalized TrueSkill × 40) and `cfeval`
+  (llm-stats) fold `score` onto `elo`. `codeforces` (llm-stats) has no fold:
+  17 of its 19 values are ratings divided by 3000 and 2 are raw ratings, and a
+  fold covers every fact of a (benchmark, metric, source).
 
 ## 5. Verification Workflow
 

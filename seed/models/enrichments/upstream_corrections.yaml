@@ -120,10 +120,12 @@
   aliases: ["inception-ai/mercury-2"]
 - id: inception/mercury-3
   aliases: ["inceptionlabs/mercury-3"]
-- id: mbzuai/k2-v2
-  aliases: ["ifm/k2-v2"]
-- id: mbzuai/k2-think-v2
-  aliases: ["ifm/k2-think-v2"]
+- id: LLM360/K2
+  org_id: IFM
+- id: LLM360/K2-Chat
+  org_id: IFM
+- id: LLM360/K2-V2-Instruct
+  org_id: IFM
 - id: meta/muse-spark-open
   params_billions: 816.0
 - id: meta-models/Muse-Spark-Open-816B-A42B
@@ -147,8 +149,8 @@
   aliases: ["lmsys/alpaca-13b"]
 - id: alibaba/qwen2.5-vl-72b
   aliases: ["Qwen/Qwen-2.5-VL-72B"]
-- id: unknown/longcat-flash-omni
-  aliases: ["meituan-longcat/LongCat-Flash-Omni"]
+- id: LiquidAI/d1
+  aliases: ["decision/d1"]
 
 # (8) OpenRouter's removed free-tier catalog entry `LiquidAI/lfm-2-5-1-2b`
 #     carried display_name `LFM2.5-1.2B-Thinking (free)`, which after stripping
