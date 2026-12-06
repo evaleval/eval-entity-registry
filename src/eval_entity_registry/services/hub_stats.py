@@ -309,8 +309,10 @@ def infer_family_parent_edge(
     if m and _looks_like_mmdd(m.group(2)):
         candidates.append(m.group(1))
 
+    # A stripped candidate is not the id as written, so enrichment aliases
+    # (matched only as written) are not consulted for it.
     for cand in candidates:
-        canonical = lookup_canonical(aliases_to_canonical, cand)
+        canonical = aliases_to_canonical.get(normalize(cand))
         if not canonical:
             continue
         if target_canonical is not None and canonical == target_canonical:

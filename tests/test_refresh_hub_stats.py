@@ -872,6 +872,16 @@ def test_enrichment_alias_matches_only_as_written(mod):
     assert e is not None
     assert "parents" not in e
 
+    # Nor through a date-stripped version candidate: a dated NVIDIA release
+    # must not become a version of a third-party copy that an enrichment
+    # alias names with NVIDIA's repo id.
+    index.cased["nvidia/openreasoning-nemotron-32b"] = "pamanseau/OpenReasoning-Nemotron-32B"
+    index["nvidia-openreasoning-nemotron-32b-1015"] = "nvidia/OpenReasoning-Nemotron-32B-1015"
+    dated = dict(row, id="nvidia/OpenReasoning-Nemotron-32B-1015", baseModels=None)
+    e = mod.build_entry(dated, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
     k2 = dict(row, id="IFM/K2-V2-Instruct", baseModels=None)
     e = mod.build_entry(k2, ORG_ALIAS_MAP, index)
     assert e is not None and e["id"] == "LLM360/K2-V2-Instruct"
