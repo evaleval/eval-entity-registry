@@ -1375,15 +1375,6 @@ OPENROUTER_BEFORE_SNAPSHOT = REGISTRY_ROOT / "curation" / "openrouter_adoption_b
 SEED_MODELS_DIR = REGISTRY_ROOT / "seed" / "models"
 
 
-def _import_refresh_module():
-    scripts_dir = REGISTRY_ROOT / "scripts"
-    if str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
-    import refresh_from_modelsdev as rfm  # noqa: E402
-
-    return rfm
-
-
 def _load_source_entries() -> list[tuple[str, dict]]:
     """(source-name, entry) for every record in core.yaml + sources/*.generated.yaml."""
     out: list[tuple[str, dict]] = []
@@ -1435,21 +1426,12 @@ def test_no_parent_edge_names_a_renamed_away_id():
 # Pinned pre-existing non-adoption duplicate clusters (spelling twins awaiting
 # curation). Ratchet: may only shrink; an unlisted cluster fails as a new dup.
 _PREEXISTING_DUP_TAIL: frozenset = frozenset({
-    ("ai2/molmo-7b-d", "allenai/molmo-7b-d"),
-    ("ai2/olmo-3-7b-instruct", "allenai/olmo-3-7b-instruct"),
-    ("ai2/olmo-3-7b-think", "allenai/olmo-3-7b-think"),
-    ("ai21-labs/ai21-jamba-1-5-large", "ai21-labs/jamba-1-5-large"),
-    ("ai21-labs/ai21-jamba-1-5-mini", "ai21-labs/jamba-1-5-mini"),
-    ("ai21/jamba-1.6-large", "ai21/jamba-large-1-6", "ai21labs/jamba-large-1.6"),
-    ("ai21/jamba-1.6-mini", "ai21/jamba-mini-1-6", "ai21labs/jamba-mini-1.6"),
+    ("ai21/jamba-1.6-large", "ai21/jamba-large-1-6"),
+    ("ai21/jamba-1.6-mini", "ai21/jamba-mini-1-6"),
     ("ai21/jamba-1.7-mini", "ai21/jamba-mini-1-7"),
     ("alibaba/qwen-14b-chat", "alibaba/qwen-chat-14b"),
     ("alibaba/qwen-72b-chat", "alibaba/qwen-chat-72b"),
     ("alibaba/qwen3-4b-2507-instruct", "qwen/qwen3-4b-instruct-2507"),
-    ("amazon/amazon.nova-lite-v1:0", "amazon/nova-lite", "amazon/nova-lite-v1:0", "aws/nova-lite"),
-    ("amazon/amazon.nova-micro-v1:0", "amazon/nova-micro", "amazon/nova-micro-v1:0", "aws/nova-micro"),
-    ("amazon/amazon.nova-pro-v1:0", "amazon/nova-pro", "amazon/nova-pro-v1:0", "aws/nova-pro"),
-    ("amazon/nova-premier", "amazon/nova-premier-v1:0", "aws/nova-premier"),
     ("anthropic/Claude-3.5-Sonnet(Oct)", "anthropic/claude-3.5-sonnet", "anthropic/claude-sonnet-3.5"),
     ("anthropic/anthropic/claude-3-7-sonnet-20250219", "anthropic/claude-3-7-sonnet-20250219"),
     ("anthropic/claude-4-opus-20250514", "anthropic/claude-opus-4-20250514"),
@@ -1457,7 +1439,6 @@ _PREEXISTING_DUP_TAIL: frozenset = frozenset({
     ("anthropic/claude-4-sonnet-20250514", "anthropic/claude-sonnet-4-20250514"),
     ("anthropic/claude-4-sonnet-thinking", "anthropic/claude-sonnet-4-thinking"),
     ("anthropic/claude-4.5-opus-thinking", "anthropic/claude-opus-4-5-thinking"),
-    ("anthropic/claude-4.5-sonnet-thinking", "anthropic/claude-sonnet-4.5-thinking"),
     ("anthropic/claude-4.6-opus-thinking", "anthropic/claude-opus-4-6-thinking"),
     ("google/gemini-1.5-flash", "google/gemini-flash-1-5"),
     # Veo 3.1 vs Veo 3.1 Fast are distinct products; they cluster only because
@@ -1466,23 +1447,13 @@ _PREEXISTING_DUP_TAIL: frozenset = frozenset({
     ("google/text-bison", "google/text-bison@001"),
     ("google/text-unicorn", "google/text-unicorn@001"),
     ("lmms-lab/llava-video-7b", "lmms-lab/video-llava-7b"),
-    ("meta-llama/Llama-3.1-70B-Instruct", "meta/llama-3-1-instruct-70b"),
-    ("meta-llama/Llama-3.1-8B-Instruct", "meta/llama-3-1-instruct-8b"),
-    ("meta-llama/Llama-3.2-1B-Instruct", "meta/llama-3-2-instruct-1b"),
-    ("meta-llama/Llama-3.2-3B-Instruct", "meta/llama-3-2-instruct-3b"),
-    ("meta-llama/Llama-3.2-90B-Vision-Instruct", "meta/llama-3-2-instruct-90b-vision"),
-    ("meta-llama/Llama-3.3-70B-Instruct", "meta/llama-3-3-instruct-70b"),
     ("meta-llama/llama-3.1", "meta/Llama 3.1"),
     ("meta/Llama-2-13b-chat", "meta/llama-2-chat-13b"),
     ("meta/Llama-2-70b-chat", "meta/llama-2-chat-70b"),
     ("meta/Llama-2-7b-chat", "meta/llama-2-chat-7b"),
-    ("meta/llama-3-1-405b-instruct", "meta/llama-3-1-instruct-405b"),
     ("mosaicml/MPT-Instruct-30B", "mosaicml/mpt-30b-instruct"),
-    ("nvidia/Llama-3.1-Nemotron-70B-Instruct", "nvidia/llama-3-1-nemotron-instruct-70b"),
     ("openai/Lingma Agent + Lingma SWE-GPT 72b (v0918)", "openai/Lingma Agent + Lingma SWE-GPT 72b (v0925)"),
     ("openai/Lingma Agent + Lingma SWE-GPT 7b (v0918)", "openai/Lingma Agent + Lingma SWE-GPT 7b (v0925)"),
-    ("tiiuae/Falcon-Instruct-40B", "tiiuae/falcon-40b-instruct"),
-    ("tiiuae/Falcon-Instruct-7B", "tiiuae/falcon-7b-instruct"),
     ("xai/grok-3-mini", "xai/grok-3-mini-fast"),
     ("xai/grok-4", "xai/grok-4-fast"),
     ("xai/grok-4-1", "xai/grok-4-1-fast"),
@@ -1496,8 +1467,7 @@ def test_no_two_full_entries_share_folded_identity(hf_to_dev):
     member is OpenRouter-adopted or its id is an OpenRouter snapshot key. The
     pre-existing non-adoption tail is pinned in `_PREEXISTING_DUP_TAIL` and may
     only shrink. All-real-HF clusters and size-signature differences are allowed."""
-    rfm = _import_refresh_module()
-    from eval_entity_registry.lib.collision_fold import _bsizes
+    from eval_entity_registry.lib.model_identity import identity_key
 
     oracle_fixed = set()
     for v in json.loads(ORACLE_PATH.read_text())["resolutions"].values():
@@ -1531,9 +1501,7 @@ def test_no_two_full_entries_share_folded_identity(hf_to_dev):
     for src, e in _load_source_entries():
         if "display_name" not in e or e["id"] in skip or "/" not in e["id"]:
             continue
-        org, name = e["id"].split("/", 1)
-        dev = hf_to_dev.get(org.lower(), org.lower())
-        clusters[(dev, rfm._identity_sig(name), _bsizes(name))].append((src, e))
+        clusters[identity_key(e["id"], hf_to_dev)].append((src, e))
 
     def _adopted(e: dict) -> bool:
         md = e.get("metadata")

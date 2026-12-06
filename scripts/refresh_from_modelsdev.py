@@ -46,6 +46,20 @@ class UnionFind:
         self._parent[self.find(a)] = self.find(b)
 
 from eval_entity_registry.lib.collision_fold import _bsizes, collision_key
+from eval_entity_registry.lib.model_identity import (
+    _BEDROCK_VER_RE,
+    _HOST_PREFIXES,
+    _IDENTITY_VARIANT_RE,
+    _NUM_TOKEN_RE,
+    _REGION_PREFIXES,
+    _TAG_SUFFIX_RE,
+    _identity_sig,
+    _slugify,
+    _strip_host_region_prefixes,
+    _variant_identity,
+    normalize_modelsdev_id,
+    safe_sig,
+)
 from eval_entity_registry.lib.seed_io import (
     WEAK_SCALAR_FIELDS,
     apply_namespace_casing,
@@ -339,98 +353,15 @@ def _derive_group_org(
 # --- Dedup key + head-pick --------------------------------------------------
 _DATE8_RE = re.compile(r"^\d{8}$")
 _DATE6_RE = re.compile(r"^\d{6}$")
-_NUM_TOKEN_RE = re.compile(r"^\d+[a-z]?$")
 
 
-def normalize_modelsdev_id(raw: str, strip_variants: bool = True) -> str:
-    """Normalize a models.dev model id to an underlying-model spelling
-    (host/region/account scaffolding stripped, separators unified).
-
-    `strip_variants=True` also collapses identity variants (-turbo/-thinking/
-    -fp8/...) for routing/dedup grouping. Pass False for alias derivation: a
-    variant must never emit its base's id as an alias, which double-claims it
-    and aborts the seed. Serving tags (`:free`, `-fast`, ...) are stripped
-    regardless."""
-    s = raw.strip()
-    s = s.lstrip("~")  # openrouter '~' latest marker
-    s = re.sub(r"^accounts/[^/]+/models/", "", s)
-    s = re.sub(r"^hf:", "", s)
-    s = re.sub(r"^@cf/", "", s)
-    s = re.sub(r"^clarifai/[^/]+/models/", "", s)
-    s = re.sub(r"^route/", "", s)
-    s = re.sub(r"^orcarouter/", "", s)
-    s = s.replace("--", "/")  # sap style
-    s = re.sub(r"^databricks-", "", s)
-    s = re.sub(r"^azure-", "", s)
-    s = re.sub(r"^aws-", "", s)
-    s = re.sub(r"^openai-", "", s)
-    s = re.sub(r"^anthropic-", "", s)
-    s = re.sub(r"^ai21-", "ai21/", s)
-    s = re.sub(r"^stealth/", "", s)
-    s = _strip_host_region_prefixes(s)
-    if "/" in s:
-        s = s.split("/")[-1]
-    s = _strip_host_region_prefixes(s)
-    s = s.lower()
-    s = s.replace("@default", "")
-    s = re.sub(r"@(\d{8})$", r"-\1", s)
-    s = re.sub(r"@.*$", "", s)
-    s = _BEDROCK_VER_RE.sub("", s)
-    # A trailing `:NNN<unit>` is a size spec (`gpt-oss:120b`), not a serving tag;
-    # the unit is required so `:1024` / `:1.0` still strip as tags.
-    s = re.sub(r":(\d+(?:\.\d+)?[bmkt])$", r"-\1", s)
-    prev = None
-    while prev != s:
-        prev = s
-        s = _TAG_SUFFIX_RE.sub("", s)           # scaffolding tags: always
-        if strip_variants:
-            s = _IDENTITY_VARIANT_RE.sub("", s)  # identity variants: routing/dedup only
-    s = re.sub(r"(\d)\.(\d)", r"\1-\2", s)
-    s = re.sub(r"[_\s]+", "-", s)
-    s = re.sub(r"\(.*$", "", s)
-    s = re.sub(r"-+", "-", s).strip("-")
-    return s
-
-
-_HOST_PREFIXES = ["amazon.", "anthropic.", "qwen.", "meta.", "google.", "cohere.",
-                  "ai21.", "deepseek.", "mistral."]
-_REGION_PREFIXES = ["us.", "eu.", "jp.", "au.", "apac.", "global."]
-# Serving/routing tags: pure scaffolding, stripped even for alias derivation
-# (`gpt-4o:free` is `gpt-4o`); `-tee` / `-maas` are serving modes. A `:NNNb`
-# size spec is converted before this fires.
-_TAG_SUFFIX_RE = re.compile(r"(:.*$)|(-fast$)|(-precision$)|(-free$)|(-maas$)|(-tee$)")
 # Prefix spelling of the `-tee` serving marker; the raw form stays an alias on
 # the stripped target.
 _TEE_PREFIX_RE = re.compile(r"^TEE/", re.IGNORECASE)
-# Identity variants (a different canonical): stripped only for routing/dedup,
-# never for alias derivation (see normalize_modelsdev_id).
-_IDENTITY_VARIANT_RE = re.compile(
-    r"(-thinking$)|(-think$)|(-reasoner$)|(-reasoning$)"
-    r"|(-turbo$)"
-    r"|(-fp8$)|(-bf16$)|(-int8$)|(-awq$)|(-gptq$)"
-)
 # Back-compat union for external callers/tests.
 _VARIANT_SUFFIX_RE = re.compile(
     _TAG_SUFFIX_RE.pattern + "|" + _IDENTITY_VARIANT_RE.pattern
 )
-_BEDROCK_VER_RE = re.compile(r"-v\d+:\d+$")
-
-
-def _strip_host_region_prefixes(s: str) -> str:
-    changed = True
-    while changed:
-        changed = False
-        for rp in _REGION_PREFIXES:
-            if s.startswith(rp):
-                s = s[len(rp):]
-                changed = True
-        for hp in _HOST_PREFIXES:
-            if s.startswith(hp):
-                s = s[len(hp):]
-                changed = True
-    return s
-
-
 def canon_key_ordered(norm: str) -> str:
     """Underlying-model key (order-preserving)."""
     s = re.sub(r"-(latest|old|new)$", "", norm)
@@ -440,15 +371,6 @@ def canon_key_ordered(norm: str) -> str:
     if toks and re.match(r"^v\d+$", toks[-1]):
         toks.pop()
     return "-".join(toks)
-
-
-def safe_sig(key: str) -> str:
-    """Token-multiset signature for the merge pass. Words sorted, version
-    numbers order-preserved (so `gpt-4-5` != `gpt-5-4`)."""
-    toks = key.split("-")
-    words = sorted(t for t in toks if not _NUM_TOKEN_RE.match(t))
-    nums = [t for t in toks if _NUM_TOKEN_RE.match(t)]
-    return "|".join(words) + "#" + "-".join(nums)
 
 
 def build_underlying_groups(api_json: dict) -> dict[str, list[dict]]:
@@ -559,16 +481,6 @@ def _fetch(use_cache: bool) -> dict:
         raw = r.read().decode()
     CACHE_PATH.write_text(raw)
     return json.loads(raw)
-
-
-def _slugify(value: str) -> str:
-    """Lowercase, collapse whitespace/underscores to hyphens, drop display-only
-    punctuation; dots, hyphens and slashes are preserved."""
-    s = value.strip().lower()
-    s = re.sub(r"[()\[\]{}]", "", s)
-    s = re.sub(r"[\s_]+", "-", s)
-    s = re.sub(r"-+", "-", s)
-    return s.strip("-")
 
 
 def _strip_family_suffixes(raw: str) -> str:
@@ -923,13 +835,6 @@ def _provider_alias_forms(
     return sorted(f for f in forms if f and f.count("/") <= 1)
 
 
-def _variant_identity(s: str) -> str:
-    """Variant-preserving leaf identity of a spelling (serving tags stripped,
-    size/mode/quant/stage/version tokens kept): same identity == same
-    canonical."""
-    return _slugify(normalize_modelsdev_id(s, strip_variants=False)).rsplit("/", 1)[-1]
-
-
 _IDENTITY_VARIANT_TOKENS = frozenset(re.findall(r"\(-([a-z0-9]+)\$\)", _IDENTITY_VARIANT_RE.pattern)) | frozenset({
     # Weight formats an HF repo name carries that a served key never does: a
     # hit adding one is a different upload, not the model.
@@ -994,13 +899,6 @@ def _clean_openrouter_key(raw: str) -> str | None:
     if not org or not leaf or leaf.endswith("-latest"):
         return None
     return f"{org}/{leaf}"
-
-
-def _identity_sig(s: str) -> str:
-    """Order-insensitive, variant-preserving identity signature: `claude-haiku-3`
-    matches `claude-3-haiku`, but any added/removed token is a different
-    identity."""
-    return safe_sig(_variant_identity(s))
 
 
 def _entity_identity_sigs(
