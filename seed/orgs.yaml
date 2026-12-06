@@ -26,11 +26,14 @@
   metadata: '{}'
   review_status: reviewed
 
+# `openai-community` is the Hugging Face namespace that hosts OpenAI's own
+# releases (GPT, the four GPT-2 sizes, the two GPT-2 output detectors) and
+# nothing else, so it is an alias.
 - id: openai
   display_name: OpenAI
   website: https://openai.com
   hf_org: openai
-  aliases: ["OpenAI, Inc.", "Open AI"]
+  aliases: ["OpenAI, Inc.", "Open AI", "openai-community"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -60,7 +63,7 @@
   display_name: xAI
   website: https://x.ai
   hf_org: xai-org
-  aliases: ["X AI", "x.ai", "X.AI", "x-ai"]
+  aliases: ["X AI", "x.ai", "X.AI", "x-ai", "xai-org", "spacexai"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -70,7 +73,7 @@
   display_name: Cohere
   website: https://cohere.com
   hf_org: cohereforai
-  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs"]
+  aliases: ["Cohere Inc.", "CohereForAI", "Cohere For AI", "cohere-labs", "CohereLabs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -92,17 +95,19 @@
   display_name: Meta
   website: https://ai.meta.com
   hf_org: meta-llama
-  aliases: ["Meta AI", "Meta Platforms", "meta-llama", "Facebook AI Research", "FAIR"]
+  aliases: ["Meta AI", "meta-ai", "Meta Platforms", "meta-llama", "meta-models", "facebook", "Facebook AI Research", "FAIR"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
   review_status: reviewed
 
+# `mistral-community` is a Hugging Face namespace that holds only copies of
+# Mistral AI's weights (13 repos), so it is an alias.
 - id: mistralai
   display_name: Mistral AI
   website: https://mistral.ai
   hf_org: mistralai
-  aliases: ["Mistral", "mistral-ai", "Mistral.AI"]
+  aliases: ["Mistral", "mistral-ai", "Mistral.AI", "mistral-community"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -122,7 +127,7 @@
   display_name: Alibaba
   website: https://qwen.ai
   hf_org: qwen
-  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP"]
+  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP", "alibaba-pai", "damo-nlp-sg", "DAMO-NLP-SG"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -180,7 +185,7 @@
 - id: ibm
   display_name: IBM
   website: https://www.ibm.com
-  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "Granite", "Granite Team"]
+  aliases: ["IBM Corp.", "International Business Machines", "IBM Research", "IBM Granite", "ibm-granite", "Granite", "Granite Team"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -210,7 +215,7 @@
   display_name: Stability AI
   website: https://stability.ai
   hf_org: stabilityai
-  aliases: ["Stability", "stability-ai"]
+  aliases: ["Stability", "stability-ai", "stability_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -226,11 +231,21 @@
   metadata: '{}'
   review_status: reviewed
 
+- id: thinkingmachines
+  display_name: Thinking Machines Lab
+  website: https://thinkingmachines.ai
+  hf_org: thinkingmachines
+  aliases: ["thinking-machines", "thinking-machines-lab", "Thinking Machines"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: draft
+
 - id: stepfun
   display_name: StepFun
   website: https://www.stepfun.com
   hf_org: stepfun-ai
-  aliases: ["Step", "Step-Star"]
+  aliases: ["Step", "Step-Star", "stepfun-ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -250,7 +265,7 @@
   display_name: Z.AI
   website: https://z.ai
   hf_org: zai-org
-  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
+  aliases: ["Z AI", "z-ai", "z.ai", "Zhipu", "Zhipu AI", "ZhipuAI", "zhipu-ai", "zhipu_ai", "zhipuai", "GLM Team", "GLM", "THUDM", "THUDM-AI", "zai-org"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -259,7 +274,8 @@
 - id: inception
   display_name: Inception Labs
   website: https://www.inceptionlabs.ai
-  aliases: ["Inception"]
+  hf_org: inception-ai
+  aliases: ["Inception", "inception-ai", "inceptionlabs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -279,7 +295,7 @@
   display_name: Upstage
   website: https://www.upstage.ai
   hf_org: upstage
-  aliases: ["Upstage AI"]
+  aliases: ["Upstage AI", "upstage-ai", "upstage_ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -334,7 +350,7 @@
   display_name: Allen Institute for AI
   website: https://allenai.org
   hf_org: allenai
-  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute"]
+  aliases: ["AI2", "Ai2", "Allen AI", "Allen Institute", "allen-institute-for-ai", "allenai_uw"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
@@ -355,7 +371,7 @@
   website: https://huggingface.co
   logo_url: /org-logos/huggingface.svg
   hf_org: huggingfaceh4
-  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb"]
+  aliases: ["HuggingFace", "Hugging Face Inc.", "HuggingFaceH4", "HF", "HuggingFaceTB", "huggingfacetb", "HuggingFaceM4"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -542,7 +558,7 @@
   display_name: Shanghai AI Laboratory
   website: https://www.shlab.org.cn
   hf_org: internlm
-  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory"]
+  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory", "OpenGVLab", "shanghai-ai-lab"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -552,7 +568,7 @@
   display_name: LG AI Research
   website: https://www.lgresearch.ai
   hf_org: LGAI-EXAONE
-  aliases: ["LG AI Research", "LG AI", "EXAONE"]
+  aliases: ["LG AI Research", "LG AI", "EXAONE", "lg", "lg-ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -612,7 +628,7 @@
   display_name: Salesforce
   website: https://www.salesforceairesearch.com
   hf_org: Salesforce
-  aliases: ["Salesforce AI Research", "Salesforce Research"]
+  aliases: ["Salesforce AI Research", "Salesforce Research", "salesforce-sovereign-intelligence"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -632,19 +648,32 @@
   display_name: Liquid AI
   website: https://www.liquid.ai
   hf_org: LiquidAI
-  aliases: ["Liquid AI", "liquid"]
+  aliases: ["Liquid AI", "liquid-ai", "liquidai", "liquid"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
   review_status: reviewed
 
 - id: lmsys
-  display_name: lmsys
+  display_name: LMSYS
   website: https://lmsys.org
   hf_org: lmsys
   aliases: ["LMSYS"]
   tags: '["academic", "evaluator"]'
   kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+# Arena (formerly LMArena, earlier Chatbot Arena): left LMSYS and became Arena
+# Intelligence Inc. in 2025. HF namespace `lmarena-ai`; HF `lmarena` is an
+# unrelated Russian LLM Arena org, so it is not an alias.
+- id: lmarena-ai
+  display_name: Arena
+  website: https://arena.ai
+  hf_org: lmarena-ai
+  aliases: ["LMArena (formerly LMSYS)"]
+  tags: '["evaluator"]'
+  kind: community
   metadata: '{}'
   review_status: reviewed
 
@@ -681,7 +710,7 @@
   display_name: Databricks
   website: https://www.databricks.com
   hf_org: databricks
-  aliases: ["Databricks Inc.", "Databricks Mosaic"]
+  aliases: ["Databricks Inc.", "Databricks Mosaic", "mosaicml"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -691,7 +720,7 @@
   display_name: AI21 Labs
   website: https://www.ai21.com
   hf_org: ai21labs
-  aliases: ["AI21", "AI21labs", "ai21labs"]
+  aliases: ["AI21", "AI21labs", "ai21labs", "ai21-labs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -701,7 +730,7 @@
   display_name: Tencent
   website: https://hunyuan.tencent.com
   hf_org: tencent
-  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan"]
+  aliases: ["Tencent", "Tencent Hunyuan", "Hunyuan", "TencentARC"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -775,7 +804,7 @@
 - id: kuaishou
   display_name: Kuaishou
   website: https://www.kuaishou.com
-  aliases: ["Kling AI", "klingai", "KlingAI"]
+  aliases: ["Kling AI", "klingai", "KlingAI", "Kwai-Keye", "kwaikat"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -842,25 +871,280 @@
   kind: lab
   metadata: '{}'
   review_status: reviewed
-# Curated override of the generated `swiss-ai-initiative` row: the HF-true
-# namespace is `swiss-ai`, so models published as `swiss-ai/...` fold to this
-# developer. Id kept as-is pending the rung-promotion decision.
+# Curated promotion of `swiss-ai-initiative`: the HF-true namespace is
+# `swiss-ai`, so models published as `swiss-ai/...` fold to this developer.
+# Canonical id stays `swiss-ai-initiative` for zero-rename compatibility.
 - id: swiss-ai-initiative
-  display_name: swiss-ai-initiative
+  display_name: Swiss AI Initiative
   website: https://www.swiss-ai.org
   hf_org: swiss-ai
-  aliases: ["swiss-ai", "Swiss AI Initiative"]
-  tags: '[]'
-  kind: community
+  aliases: ["swiss-ai", "Swiss AI", "Swiss AI Initiative"]
+  tags: '["lab", "academic"]'
+  kind: lab
   metadata: '{}'
   review_status: reviewed
 
-# --- aiXamine — QCRI LLM trust-evaluation platform (evaluator) ---
+# --- QCRI & aiXamine (QCRI LLM trust-evaluation platform) ---
+- id: qcri
+  display_name: QCRI
+  website: https://www.hbku.edu.qa/en/qcri
+  aliases: ["Qatar Computing Research Institute"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
 - id: aixamine
   display_name: aiXamine
+  parent_org_id: qcri
   website: https://aixamine.qcri.org
   aliases: ["QCRI aiXamine"]
   tags: '["academic", "evaluator"]'
   kind: lab
   metadata: '{"paper": "https://arxiv.org/abs/2608.20554"}'
   review_status: draft
+
+# --- Promoted open labs, consortia & research organizations ---
+# All promoted entries keep their existing canonical ids from orgs.generated.yaml
+# (zero canonical renames) so existing model org_id FKs stay valid.
+
+- id: utter-project
+  # The Hugging Face org is "UTTER - Unified Transcription and Translation for
+  # Extended Reality"; it publishes the EuroLLM models.
+  display_name: UTTER Project
+  website: https://he-utter.eu/
+  hf_org: utter-project
+  aliases: ["UTTER Project"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: inclusionAI
+  display_name: Ant Group
+  website: https://www.antgroup.com
+  hf_org: inclusionAI
+  aliases: ["Ant Group", "ant-group", "antgroup", "InclusionAI", "ant"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: core42
+  display_name: Core42
+  website: https://www.core42.ai
+  hf_org: core42
+  aliases: ["Core42"]
+  tags: '[]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+# Inception42, a G42 company, author of Jais. Its earlier HF namespaces
+# `inceptionai` and `core42` redirect Jais repos to `inception42`. Distinct from
+# `inception` (Inception Labs, Mercury).
+- id: inception42
+  display_name: Inception42
+  website: https://inception42.ai
+  hf_org: inception42
+  aliases: ["inceptionai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+# Institute of Foundation Models, launched by MBZUAI in May 2025 (K2, PAN).
+# Its HF org was `LLM360`, now `IFM`: LLM360/* repos redirect to IFM/*.
+# `LLM360` joins the aliases once the generators re-key LLM360/* to IFM/* and
+# the generated `LLM360` org row goes away.
+- id: IFM
+  display_name: Institute of Foundation Models
+  parent_org_id: mbzuai
+  website: https://ifm.ai
+  hf_org: IFM
+  aliases: ["Institute of Foundation Models"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: BAAI
+  display_name: BAAI
+  website: https://www.baai.ac.cn
+  hf_org: BAAI
+  aliases: ["Beijing Academy of Artificial Intelligence"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: Intel
+  display_name: Intel
+  website: https://www.intel.com
+  hf_org: Intel
+  aliases: ["Intel Labs"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: princeton-nlp
+  display_name: Princeton NLP
+  website: https://nlp.cs.princeton.edu
+  hf_org: princeton-nlp
+  aliases: ["Princeton NLP"]
+  tags: '["lab", "academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: poolside
+  display_name: Poolside
+  website: https://poolside.ai
+  aliases: ["Poolside AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: essentialai
+  display_name: Essential AI
+  website: https://www.essential.ai
+  hf_org: EssentialAI
+  aliases: ["Essential AI", "essential-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: fireworks
+  display_name: Fireworks AI
+  website: https://fireworks.ai
+  hf_org: fireworks-ai
+  aliases: ["Fireworks AI", "fireworks-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: arcee-ai
+  display_name: Arcee AI
+  website: https://www.arcee.ai
+  hf_org: arcee-ai
+  aliases: ["Arcee AI", "arcee"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: togethercomputer
+  display_name: Together AI
+  website: https://www.together.ai
+  hf_org: togethercomputer
+  aliases: ["Together AI", "together", "together-ai", "together_ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: meituan
+  display_name: Meituan
+  website: https://www.meituan.com
+  aliases: ["Meituan", "meituan-longcat", "longcat"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: huawei-noah-ustc
+  # Joint namespace: BFCL's record credits "Huawei Noah & USTC".
+  display_name: Huawei Noah & USTC
+  hf_org: huawei-noah-ustc
+  aliases: ["Huawei Noah & USTC"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: humain
+  display_name: HUMAIN
+  website: https://www.humain.ai
+  aliases: ["humain-ai", "allam-ai"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: zyphra
+  display_name: Zyphra
+  website: https://www.zyphra.com
+  aliases: ["Zyphra"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+# The WizardLM team's Hugging Face organisation is `WizardLMTeam` ("WizardLM
+# Team"); the old `WizardLM/*` repo ids redirect there, and sources still
+# report the old namespace.
+- id: WizardLMTeam
+  display_name: WizardLM Team
+  hf_org: WizardLMTeam
+  aliases: ["wizardlm"]
+  tags: '[]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+# --- Organisations that sources name under a spelling no row carried ---
+# Each id, hf_org and alias below is a developer value or a model id namespace
+# observed in the EEE records.
+
+- id: huawei
+  # WeatherBench 2 states `Huawei` for Pangu-Weather. No Hugging Face
+  # namespace `huawei` exists; `huawei-bayerlab` is "HUAWEI Bayer Lab", whose
+  # org card points to github.com/huawei for the company's projects.
+  display_name: Huawei
+  website: https://www.huawei.com
+  aliases: ["huawei-bayerlab"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: servicenow
+  # `ServiceNow` is the company's verified namespace; `ServiceNow-AI` holds
+  # its Apriel models ("built by ServiceNow Language Models (SLAM) lab").
+  # Replaces the generated community row of the same id.
+  display_name: ServiceNow
+  website: https://www.servicenow.com
+  hf_org: ServiceNow
+  aliases: ["ServiceNow-AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: Reson8
+  # Voice AI company (Rumble speech models). Vals states provider `Reson8`
+  # for `reson8/resonant-1` on its voice benchmark.
+  display_name: Reson8
+  website: https://reson8.dev
+  hf_org: Reson8
+  aliases: []
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: OpenMOSS-Team
+  # Research group under the Shanghai Innovation Institution with Fudan
+  # University and MOSS-AI (its Hugging Face org card).
+  display_name: OpenMOSS
+  website: http://openmoss.sii.edu.cn
+  hf_org: OpenMOSS-Team
+  aliases: []
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed

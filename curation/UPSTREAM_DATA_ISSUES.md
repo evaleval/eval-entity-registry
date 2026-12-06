@@ -17,6 +17,37 @@ remove the corresponding local override and this entry.
     (`core.yaml` `skip_source_ids`).
   - **Action: flag to the EEE maintainers to fix the source records.**
 
+- **`google/palmyra-*` (Writer Palmyra misattributed to Google)** — Writer's
+  Palmyra line (`palmyra-x-004`, `palmyra-x-v2`, `palmyra-x-v3`, `palmyra-x5`,
+  `palmyra-x5-v1-bedrock`, `palmyra-fin`, `palmyra-med`) appears in upstream
+  evaluation snapshots attributed to `google/`.
+  - Local handling: map the `google/palmyra-*` raw forms onto the existing
+    `writer/palmyra-*` canonicals in `upstream_corrections.yaml`.
+  - **Action: flag to the upstream source converters to fix the developer attribution.**
+
+- **`meta/DeepSeek-R1-Distill-Llama-*` and `meta-llama/DeepSeek-R1-Distill-Llama-*`** —
+  DeepSeek's R1 Llama distillations are authored by `deepseek-ai/`, not Meta
+  (mirroring the `alibaba/deepseek-r1-distill-qwen-*` misattribution already
+  aliased in `aliases.yaml`).
+  - Local handling: map the `meta/` and `meta-llama/` raw forms onto
+    `deepseek-ai/DeepSeek-R1-Distill-Llama-{8B,70B}` in
+    `upstream_corrections.yaml`.
+  - **Action: flag to the upstream source converters to attribute DeepSeek distillations to `deepseek-ai/`.**
+
+- **`aws/nova-{lite,micro,pro,premier}` and `amazon/nova-*` twin model canonicals** —
+  The same four Amazon Nova models are registered under both prefixes (both
+  rows carry `org_id: amazon`), so each model has two rows.
+  - **Action: fold each pair into one row, keeping the other id as an alias.**
+
+- **`aiXamine` evaluation-date suffixes on model IDs** —
+  17 frontier models from `aiXamine` (~4,400 evaluation rows) append the
+  evaluation run date as `-YYYY-MM-DD` (e.g. `openai/gpt-4o-2025-04-28`,
+  `anthropic/claude-3.5-haiku-2025-11-11`, `deepseek/deepseek-r1-0528-2025-04-28`,
+  `google/gemini-2.5-flash-2025-10-25`, `x-ai/grok-3-mini-2025-04-28`). Stripping
+  arbitrary ISO dates globally in the resolver would conflate real model
+  snapshots with family pointers (violating snapshot-identity policy).
+  - **Action: strip the evaluation-date suffix in the `aiXamine` EEE source adapter** (moving it to `evaluation_timestamp`), rather than stripping dates globally in fuzzy resolution.
+
 ## models.dev
 
 - **`abacusai/Dracarys-72B-Instruct`** — models.dev gives this real Qwen2-72B

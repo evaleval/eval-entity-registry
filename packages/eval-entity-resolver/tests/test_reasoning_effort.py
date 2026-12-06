@@ -163,9 +163,10 @@ def test_an_unresolved_name_reports_no_effort(resolver):
     [
         # The registry holds a thinking-mode model: the budget is run on it.
         ("anthropic/claude-opus-4-thinking-16k", "anthropic/claude-opus-4-thinking", None, 16000),
-        # A tier after the budget: the fuzzy step lands on the plain model,
-        # and both conditions are still reported.
-        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4", "high", 120000),
+        # A tier after the budget reaches what the budget alone does, with
+        # both conditions reported.
+        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4-thinking", "high", 120000),
+        ("anthropic/claude-opus-4-thinking-120k-bedrock", "anthropic/claude-opus-4-thinking", None, 120000),
         # No thinking-mode model: the budget is run on the plain model.
         ("anthropic/claude-sonnet-5-thinking-8k", "anthropic/claude-sonnet-5", None, 8000),
     ],
@@ -209,26 +210,29 @@ def test_a_tier_after_a_budget_leaf_adds_to_what_the_leaf_states(resolver):
     assert (result.reasoning_effort, result.reasoning_tokens) == ("low", 32000)
 
 
+def test_a_model_that_produces_no_text_has_no_reasoning_condition(resolver):
+    # A curated alias of an image model: Medium is the model size.
+    result = resolver.resolve("unknown/sd-3-medium", "model")
+    assert (result.canonical_id, result.strategy) == ("stabilityai/stable-diffusion-3", "exact")
+    assert (result.reasoning_effort, result.reasoning_tokens) == (None, None)
+
+
 @pytest.mark.parametrize(
-    "raw, canonical_id, strategy",
+    "raw",
     [
-        # A curated alias of an image model: Medium is the model size.
-        ("unknown/sd-3-medium", "stabilityai/stable-diffusion-3", "exact"),
-        # The same name reached by the fuzzy suffix strip.
-        ("stabilityai/stable-diffusion-3-medium", "stabilityai/stable-diffusion-3", "fuzzy"),
-        ("sd-3-medium", "stabilityai/stable-diffusion-3", "fuzzy"),
+        "stabilityai/stable-diffusion-3-medium",
+        "sd-3-medium",
         # Known by its output modalities, its pipeline tag, its group root.
-        ("acme/painter-high", "acme/painter", "fuzzy"),
-        ("acme/renderer-low", "acme/renderer", "fuzzy"),
-        ("acme/painter-2024-01-01-max", "acme/painter-2024-01-01", "fuzzy"),
+        "acme/painter-high",
+        "acme/renderer-low",
+        "acme/painter-2024-01-01-max",
     ],
 )
-def test_a_model_that_produces_no_text_has_no_reasoning_condition(
-    resolver, raw, canonical_id, strategy
-):
-    result = resolver.resolve(raw, "model")
-    assert (result.canonical_id, result.strategy) == (canonical_id, strategy)
-    assert (result.reasoning_effort, result.reasoning_tokens) == (None, None)
+def test_a_tier_strip_onto_a_model_that_produces_no_text_does_not_match(resolver, raw):
+    # On such a model the tier word is a size (SD3 Medium) or a quality setting
+    # (`gpt-image-2-medium`), and the result has no field for either: only a
+    # curated alias may resolve it.
+    assert resolver.resolve(raw, "model").canonical_id is None
 
 
 def test_a_text_model_keeps_the_tier_its_raw_id_states(resolver):

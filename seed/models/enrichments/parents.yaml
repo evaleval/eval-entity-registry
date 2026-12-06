@@ -11555,12 +11555,12 @@
     relationship: finetune
 - id: mbzuai/k2-v2-low
   parents:
-  - id: mbzuai/k2-v2
+  - id: LLM360/K2-V2-Instruct
     relationship: variant
     axis: mode
 - id: mbzuai/k2-v2-medium
   parents:
-  - id: mbzuai/k2-v2
+  - id: LLM360/K2-V2-Instruct
     relationship: variant
     axis: mode
 - id: meditsolutions/Llama-3.1-MedIT-SUN-8B
@@ -12052,6 +12052,12 @@
   - id: mistralai/devstral-small
     relationship: variant
     axis: version
+# The card: "an Instruct model in FP8, fine-tuned to follow instructions" from
+# this base; the hub tags that base_model as quantized.
+- id: mistralai/devstral-small-2-24b-instruct-2512
+  parents:
+  - id: mistralai/Mistral-Small-3.1-24B-Base-2503
+    relationship: finetune
 - id: mistralai/Magistral-Small-2509
   parents:
   - id: mistralai/Mistral-Small-3.2-24B-Instruct-2506
@@ -12096,6 +12102,11 @@
   - id: mistralai/ministral-3-8b
     relationship: variant
     axis: training_stage
+  # The card: "the instruct post-trained version in FP8" of the Base; the hub
+  # tags that base_model as quantized.
+  - id: mistral/ministral-3-8b-base-2512
+    relationship: variant
+    axis: training_stage
 - id: mistralai/ministral-3b-2410
   parents:
   - id: mistralai/ministral-3b
@@ -12116,7 +12127,7 @@
   - id: mistralai/ministral-8b
     relationship: variant
     axis: training_stage
-- id: mistralai/mistral-7b-v0.2
+- id: mistral-community/Mistral-7B-v0.2
   parents:
   - id: mistralai/mistral-7b
     relationship: finetune
@@ -15063,14 +15074,6 @@
   - id: togethercomputer/redpajama-incite-7b
     relationship: variant
     axis: training_stage
-- id: togethercomputer/llama-2-13b
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
-- id: togethercomputer/llama-2-7b
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
 - id: tomasmcm/sky-t1-coder-32b-flash
   parents:
   - id: Qwen/Qwen2.5-Coder-32B
@@ -15531,6 +15534,11 @@
 - id: zai/glm-4-6v-reasoning
   parents:
   - id: zai-org/GLM-4.6V
+    relationship: variant
+    axis: mode
+- id: zai/glm-4-7-flash-non-reasoning
+  parents:
+  - id: zai-org/GLM-4.7-Flash
     relationship: variant
     axis: mode
 - id: zai/glm-4-7-non-reasoning

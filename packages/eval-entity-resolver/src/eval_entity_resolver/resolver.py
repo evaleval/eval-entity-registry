@@ -252,6 +252,9 @@ class Resolver:
         canonical_id, confidence = fuzzy_match(
             raw_value, entity_type, self.config.threshold, self.store, source_config,
             org_dev_map=self._org_fold_map(), known_orgs=self._known_orgs(),
+            accept=lambda candidate, cid: self._keeps_stated_condition(
+                raw_value, source_config, candidate, cid
+            ),
         )
         if canonical_id is not None:
             return self._enrich(
@@ -1035,6 +1038,35 @@ class Resolver:
             if named.canonical_id in same_model:
                 return effort or stated.effort, tokens or stated.reasoning_tokens
         return effort, tokens
+
+    def _keeps_stated_condition(
+        self,
+        raw_value: str,
+        source_config: Optional[str],
+        candidate: str,
+        canonical_id: str,
+    ) -> bool:
+        """False when the fuzzy `candidate` dropped the run condition
+        `raw_value` states and the match to `canonical_id` cannot report it
+        (`gpt-image-2_medium` on an image model): the result would pool that
+        run with the unconditioned one."""
+        stated = reasoning_run_condition_of(raw_value)
+        if stated is None or self.canonical_store is None:
+            return True
+        kept = reasoning_run_condition_of(candidate)
+        if kept is not None and (kept.effort, kept.reasoning_tokens) == (
+            stated.effort, stated.reasoning_tokens
+        ):
+            return True
+        cs = self.canonical_store
+        entity = cs.lookup("model", canonical_id)
+        fields = cs.model_metadata_fields(canonical_id, entity)
+        effort, tokens = self._reasoning_run_condition(
+            raw_value, source_config, fields["canonical_id"], entity
+        )
+        return (stated.effort is None or effort == stated.effort) and (
+            stated.reasoning_tokens is None or tokens == stated.reasoning_tokens
+        )
 
     def _enrich(
         self,

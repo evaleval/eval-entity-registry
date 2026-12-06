@@ -770,6 +770,13 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     "unknown/perplexity-sonar-reasoning",  # `unknown/` placeholder host -> perplexity/sonar-reasoning
     "unknown/cohere-embed-v-4-0",          # `unknown/` placeholder host -> cohere/embed-v4-0 (collision fold)
     "unknown/writer.palmyra-x4",           # `unknown/` placeholder host, org in the leaf -> writer/palmyra-x4
+    # `unknown/` placeholder host; MMLU-Pro's short name for a base checkpoint
+    # whose hub repo name is longer (same MMLU-Pro score on the lab's card).
+    "unknown/hunyuan-a13b",                  # -> tencent/Hunyuan-A13B-Pretrain
+    "unknown/hunyuan-large",                 # -> tencent/Tencent-Hunyuan-Large
+    "unknown/nemotron-h-56b-base",           # -> nvidia/Nemotron-H-56B-Base-8K
+    "unknown/nemotron-h-8b-base",            # -> nvidia/Nemotron-H-8B-Base-8K
+    "unknown/nemotron-3-nano-30b-a3b-base",  # -> nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16
     # ai21 == ai21-labs; the real repo leaf gains an `ai21-` brand prefix.
     "ai21/jamba-1.5-large",
     "ai21/jamba-1.5-mini",
@@ -779,11 +786,18 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     # Sao10K's model mis-attributed to `meta/`; the corrected id also moves the
     # size token -> sao10k/l3-lunaris-8b.
     "meta/l3-8b-lunaris",
+    # Artificial Analysis's unsuffixed "K2-V2 (high)" run is K2-V2-Instruct at
+    # high effort (IFM's card: one checkpoint, effort set in the chat template)
+    # -> LLM360/K2-V2-Instruct.
+    "mbzuai/k2-v2",
 }) | _INVENTED_WRONG_ORG_IDS
 
 # Snapshot aliases whose attribution was itself wrong. Keyed by bare raw_value
 # or (entity_type, raw_value).
 _ORACLE_ALIAS_EXEMPT: frozenset = frozenset({
+    # A grounded (search tool) run of Gemini 2.5 Pro is a different run from the
+    # base model; the resolver result has no field for tools, so no_match.
+    ("model", "gemini-2.5-pro-grounding"),
     # `vercel` is an inference platform (seed/inference_platforms.yaml), not a
     # developer; the host prefix is stripped, so no_match is correct.
     ("org", "vercel"),
@@ -903,6 +917,10 @@ def test_model_display_names_are_humanized(models_df):
 
 # Snapshot (id, parent_id) edges allowed not to land; any other lost edge fails.
 _ORACLE_EDGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2, minted by tier3 as Together
+    # finetunes; folded onto the base models they are (core.yaml skip_source_ids).
+    ("togethercomputer/llama-2-13b", "meta-llama/llama-2"),
+    ("togethercomputer/llama-2-7b", "meta-llama/llama-2"),
     # "GPT-4-mini (high)" is the MMLU-Pro board's name for o4-mini at high
     # effort (core.yaml skip_source_ids has the evidence), not a GPT-4 finetune.
     ("openai/gpt-4-mini-high", "openai/gpt-4"),
@@ -1068,6 +1086,9 @@ def test_resolve_surfaces_typed_edges_and_ancestry(resolver, models_df):
 # Snapshot (field, id) lineage memberships that cannot be preserved: the root is
 # no longer a distinct canonical, so the model is correctly a singleton root.
 _ORACLE_LINEAGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2 (see _ORACLE_EDGE_EXEMPT).
+    ("lineage_origin_model_id", "togethercomputer/llama-2-13b"),
+    ("lineage_origin_model_id", "togethercomputer/llama-2-7b"),
     # Minted as finetunes of the model they simply are (a bare family name,
     # a mistyped board label); folded onto that model, so no lineage origin.
     ("lineage_origin_model_id", "anthropic/claude-3.7"),
@@ -1675,6 +1696,7 @@ def test_canonical_id_prefix_is_external_or_folds_to_org(models_df, hf_to_dev):
 # Curated corrections: raws whose pre-migration resolution was itself a
 # mis-attribution. Reviewed exceptions only.
 _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
+    "gemini-2.5-pro-grounding",  # grounded run, not the base model (no tools field)
     "z-ai-glm-5-turbo",     # turbo is a sibling product, not the GLM-5 base
     "z-ai-glm-5v-turbo",    # same correction for 5V
     # Raw now reaches the true product entity; the old home was a near-miss.
@@ -1682,6 +1704,8 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     "deepseek/deepseek-v4-pro-lightning",  # Lightning is its own product, not DeepSeek-V4-Pro
     # Same model split across two tier3 sentinel drafts (org-less and org-present).
     "unknown/amazon.nova-premier-v1:0",
+    # Official SimPO author is princeton-nlp (promoted to kind: lab), not community reuploader haoranxu.
+    "Llama-3-Instruct-8B-SimPO",
     # Inverse leg of the 5V-Turbo split: base spellings resolve to the 5V base.
     "glm-5v",
     "zai/glm-5v",
@@ -1693,6 +1717,12 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     # now reach the v0.1 preview entities.
     "redpajama-incite-base-7b",
     "redpajama-incite-instruct-7b",
+    # The K2-V2 base checkpoint (IFM/K2-V2; LLM360/K2-V2 redirects there) is not
+    # Artificial Analysis's K2-V2 run, which is K2-V2-Instruct.
+    "K2-V2",
+    "LLM360/K2-V2",
+    # One OpenAI API model; openai/codex also holds the 2025 Codex agent.
+    "code-davinci-002",
 }) | _INVENTED_WRONG_ORG_IDS
 
 
@@ -2131,9 +2161,11 @@ def test_alias_tier_gate_flags_a_size_name_aliased_onto_its_base(tmp_path):
 @pytest.mark.parametrize(
     "raw, canonical_id, effort",
     [
-        # Stable Diffusion 3 Medium is a model size, on every route.
+        # Stable Diffusion 3 Medium is a model size: the curated alias reports
+        # no tier. A fuzzy strip of the word onto a model that produces no
+        # text is refused (the result cannot say size or quality setting).
         ("unknown/sd-3-medium", "stabilityai/stable-diffusion-3", None),
-        ("sd-3-medium", "stabilityai/stable-diffusion-3", None),
+        ("sd-3-medium", None, None),
         # Every spelling of a mode leaf reports the leaf's tier.
         ("google/gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),
         ("gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),

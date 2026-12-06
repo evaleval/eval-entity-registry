@@ -6014,7 +6014,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-5-large
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-1-5-mini
   display_name: ai21-labs/jamba-1-5-mini
   resolution_source: inferred
@@ -6023,7 +6023,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-5-mini
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-1-6-large
   display_name: ai21-labs/jamba-1-6-large
   resolution_source: inferred
@@ -6032,7 +6032,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-6-large
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-1-6-mini
   display_name: ai21-labs/jamba-1-6-mini
   resolution_source: inferred
@@ -6041,7 +6041,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-6-mini
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-1-7-large
   display_name: ai21-labs/jamba-1-7-large
   resolution_source: inferred
@@ -6050,7 +6050,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-7-large
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-1-7-mini
   display_name: ai21-labs/jamba-1-7-mini
   resolution_source: inferred
@@ -6059,7 +6059,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-1-7-mini
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21-labs/jamba-reasoning-3b
   display_name: ai21-labs/jamba-reasoning-3b
   resolution_source: inferred
@@ -6068,7 +6068,7 @@
   metadata: '{}'
   aliases:
   - ai21-labs/jamba-reasoning-3b
-  org_id: ai21-labs
+  org_id: ai21
 - id: ai21/J1-Grande-v1-17B
   display_name: ai21/J1-Grande-v1-17B
   resolution_source: inferred
@@ -9326,7 +9326,7 @@
   metadata: '{}'
   aliases:
   - arcee/trinity-large-thinking
-  org_id: arcee
+  org_id: arcee-ai
 - id: arcprize/2025-human-panel
   display_name: arcprize/2025-human-panel
   resolution_source: inferred
@@ -12479,7 +12479,7 @@
   metadata: '{}'
   aliases:
   - inceptionlabs/mercury-2
-  org_id: inceptionlabs
+  org_id: inception
 - id: jaspionjader/bbb-7
   display_name: jaspionjader/bbb-7
   resolution_source: inferred
@@ -12809,7 +12809,7 @@
   metadata: '{}'
   aliases:
   - kwaikat/kat-coder-pro-v1
-  org_id: kwaikat
+  org_id: kuaishou
 - id: kwaikat/kat-coder-pro-v2
   display_name: kwaikat/kat-coder-pro-v2
   resolution_source: inferred
@@ -12818,7 +12818,7 @@
   metadata: '{}'
   aliases:
   - kwaikat/kat-coder-pro-v2
-  org_id: kwaikat
+  org_id: kuaishou
 - id: langston/nim/nvidia/llama-3.3-nemotron-super-49b-v1-42e84561
   display_name: langston/nim/nvidia/llama-3.3-nemotron-super-49b-v1-42e84561
   resolution_source: inferred
@@ -12873,7 +12873,7 @@
   metadata: '{}'
   aliases:
   - lg-ai/exaone-3.5-2.4b-instruct
-  org_id: lg-ai
+  org_id: LGAI-EXAONE
 - id: lg-ai/exaone-3.5-32b-instruct
   display_name: lg-ai/exaone-3.5-32b-instruct
   resolution_source: inferred
@@ -12882,7 +12882,7 @@
   metadata: '{}'
   aliases:
   - lg-ai/exaone-3.5-32b-instruct
-  org_id: lg-ai
+  org_id: LGAI-EXAONE
 - id: lg-ai/exaone-3.5-7.8b-instruct
   display_name: lg-ai/exaone-3.5-7.8b-instruct
   resolution_source: inferred
@@ -12891,7 +12891,7 @@
   metadata: '{}'
   aliases:
   - lg-ai/exaone-3.5-7.8b-instruct
-  org_id: lg-ai
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-1-2b
   display_name: lg/exaone-4-0-1-2b
   resolution_source: inferred
@@ -12900,7 +12900,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-1-2b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-1-2b-reasoning
   display_name: lg/exaone-4-0-1-2b-reasoning
   resolution_source: inferred
@@ -12909,7 +12909,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-1-2b-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-32b
   display_name: lg/exaone-4-0-32b
   resolution_source: inferred
@@ -12918,7 +12918,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-32b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-32b-reasoning
   display_name: lg/exaone-4-0-32b-reasoning
   resolution_source: inferred
@@ -12927,7 +12927,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-32b-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone
   display_name: lg/k-exaone
   resolution_source: inferred
@@ -12936,7 +12936,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone-236b-a23b
   display_name: lg/k-exaone-236b-a23b
   resolution_source: inferred
@@ -12945,7 +12945,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone-236b-a23b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone-non-reasoning
   display_name: lg/k-exaone-non-reasoning
   resolution_source: inferred
@@ -12954,7 +12954,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone-non-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: liquidai/lfm-40b
   display_name: liquidai/lfm-40b
   resolution_source: inferred
@@ -13026,7 +13026,7 @@
   metadata: '{}'
   aliases:
   - longcat/longcat-flash-lite
-  org_id: longcat
+  org_id: meituan
 - id: marcuscedricridia/cursor-o1-7b
   display_name: marcuscedricridia/cursor-o1-7b
   resolution_source: inferred
@@ -16729,7 +16729,7 @@
   metadata: '{}'
   aliases:
   - shanghai-ai-lab/internlm3-8b-instruct
-  org_id: shanghai-ai-lab
+  org_id: internlm
 - id: shastraai/Shastra-LLAMA2-Math-Commonsense-SFT
   display_name: shastraai/Shastra-LLAMA2-Math-Commonsense-SFT
   resolution_source: inferred
@@ -17389,7 +17389,7 @@
   metadata: '{}'
   aliases:
   - together/RedPajama-INCITE-Base-v1-3B
-  org_id: together
+  org_id: togethercomputer
 - id: together/RedPajama-INCITE-Instruct-v1-3B
   display_name: together/RedPajama-INCITE-Instruct-v1-3B
   resolution_source: inferred
@@ -17398,7 +17398,7 @@
   metadata: '{}'
   aliases:
   - together/RedPajama-INCITE-Instruct-v1-3B
-  org_id: together
+  org_id: togethercomputer
 - id: together/redpajama-incite-3b-chat
   display_name: together/redpajama-incite-3b-chat
   resolution_source: inferred
@@ -17407,7 +17407,7 @@
   metadata: '{}'
   aliases:
   - together/redpajama-incite-3b-chat
-  org_id: together
+  org_id: togethercomputer
 - id: together/redpajama-incite-3b-instruct
   display_name: together/redpajama-incite-3b-instruct
   resolution_source: inferred
@@ -17416,7 +17416,7 @@
   metadata: '{}'
   aliases:
   - together/redpajama-incite-3b-instruct
-  org_id: together
+  org_id: togethercomputer
 - id: togethercomputer/falcon-40b
   display_name: togethercomputer/falcon-40b
   resolution_source: inferred
@@ -18338,7 +18338,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-13b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-2-8x22b
   display_name: wizardlm/wizardlm-2-8x22b
   resolution_source: inferred
@@ -18347,7 +18347,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-2-8x22b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-30b
   display_name: wizardlm/wizardlm-30b
   resolution_source: inferred
@@ -18356,7 +18356,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-30b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: writer/InstructPalmyra-30B
   display_name: writer/InstructPalmyra-30B
   resolution_source: inferred

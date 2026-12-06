@@ -1474,11 +1474,50 @@ def test_reconcile_orgs_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monk
     monkeypatch.setattr(mod, "CORE_PATH", core)
     monkeypatch.setattr(mod, "_ALL_MODEL_SOURCES", (core, src))
     monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs)
+    monkeypatch.setattr(mod, "_NAMESPACE_CASING", {})
 
     mod.reconcile_all_orgs()
     ids = {e["id"] for e in yaml.safe_load(orgs.read_text())}
     assert "zzz-kept-org" in ids
     assert "zzz-held-org" not in ids
+
+
+def test_reconcile_orgs_gives_generated_rows_the_hub_namespace_casing(mod, tmp_path, monkeypatch):
+    """A community org minted from a lowercase org_id publishes the casing the
+    hub index shows for that namespace; the id stays the join key, and a row
+    the index no longer attests keeps its casing."""
+    core = tmp_path / "core.yaml"
+    core.write_text(yaml.safe_dump({"skip_ids": [], "entries": []}, sort_keys=False))
+    src = tmp_path / "src.yaml"
+    src.write_text(yaml.safe_dump([
+        {"id": "zzzplug/zzz-owl-7b", "org_id": "zzzplug"},
+        {"id": "zzz-new-org/zzz-model", "org_id": "zzz-new-org"},
+        {"id": "zzz-unlisted/zzz-model", "org_id": "zzz-unlisted"},
+    ], sort_keys=False))
+    orgs = tmp_path / "orgs.yaml"
+    orgs.write_text(yaml.safe_dump([
+        {"id": oid, "display_name": oid, "hf_org": oid, "kind": "community",
+         "tags": "[]", "metadata": "{}", "review_status": "reviewed"}
+        for oid in ("zzzplug", "zzz-unlisted")
+    ], sort_keys=False))
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_ALL_MODEL_SOURCES", (core, src))
+    monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs)
+    monkeypatch.setattr(mod, "_NAMESPACE_CASING", mod.hf_namespace_casing(
+        ["zzzPLUG/zzz-doc-owl", "ZZZ-New-Org/zzz-model"]
+    ))
+
+    mod.reconcile_all_orgs()
+    rows = {e["id"]: e for e in yaml.safe_load(orgs.read_text())}
+    assert (rows["zzzplug"]["display_name"], rows["zzzplug"]["hf_org"]) == ("zzzPLUG", "zzzPLUG")
+    assert (rows["zzz-new-org"]["display_name"], rows["zzz-new-org"]["hf_org"]) == ("ZZZ-New-Org", "ZZZ-New-Org")
+    assert rows["zzz-unlisted"]["display_name"] == "zzz-unlisted"
+
+    # The next run with an index that no longer lists the namespace keeps it.
+    monkeypatch.setattr(mod, "_NAMESPACE_CASING", {})
+    text = orgs.read_text()
+    mod.reconcile_all_orgs()
+    assert orgs.read_text() == text
 
 
 def test_catalog_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch):
@@ -1495,6 +1534,7 @@ def test_catalog_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch
     monkeypatch.setattr(mod, "_CATALOG_EXISTING_SOURCES", (core,))
     monkeypatch.setattr(mod, "CATALOG_OUT_PATH", cat_out)
     monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs_out)
+    monkeypatch.setattr(mod, "_NAMESPACE_CASING", {})
     full = [
         {"id": f"{org}/zzz-model-1b", "display_name": f"Zzz Model 1B {org}",
          "org_id": org, "aliases": [], "metadata": "{}", "review_status": "draft"}

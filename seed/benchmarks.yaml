@@ -2955,9 +2955,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-intelligence-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Intelligence Index
   aliases: ["Artificial Analysis Intelligence Index", "artificial_analysis.artificial_analysis_intelligence_index", "artificial_analysis_intelligence_index"]
-  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability. Methodology proprietary to AA.
+  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability (0-100 scale). Methodology proprietary to AA.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "frontier", "proprietary"]'
@@ -2965,9 +2966,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-coding-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Coding Index
   aliases: ["Artificial Analysis Coding Index", "artificial_analysis.artificial_analysis_coding_index", "artificial_analysis_coding_index"]
-  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks. Proprietary methodology.
+  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "coding", "proprietary"]'
@@ -2975,9 +2977,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-math-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Math Index
   aliases: ["Artificial Analysis Math Index", "artificial_analysis.artificial_analysis_math_index", "artificial_analysis_math_index"]
-  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25. Proprietary methodology.
+  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25 (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "math"]'
@@ -6538,13 +6541,14 @@
     - classeval_t
 
 - id: claw-eval
-  display_name: Claw Eval
+  display_name: Claw-Eval
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["domain-specific"]'
+  tags: '["agentic"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
+    - Claw-Eval
     - Claw Eval
     - claw-eval
     - claw_eval
@@ -17727,10 +17731,10 @@
     - omnibench_music
 
 - id: omnidocbench-1-5
-  display_name: Omnidocbench 1 5
+  display_name: OmniDocBench v1.5
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["general"]'
+  tags: '["multimodal", "document-understanding"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
@@ -17738,6 +17742,9 @@
     - omnidocbench 1 5
     - omnidocbench-1-5
     - omnidocbench_1_5
+    - OmniDocBench v1 5
+    - OmniDocBench v1.5
+    - OmniDocBench 1.5
 
 - id: omnigaia
   display_name: Omnigaia
@@ -21719,6 +21726,10 @@
     - llm_stats_swe_bench_multimodal
     - swe-bench-multimodal
     - swe_bench_multimodal
+  scoped_aliases:
+    vals-ai:
+      - "swebench-multimodal overall"
+      - "swebench multimodal overall"
 
 - id: swe-bench-pro
   preferred_metric: accuracy
@@ -25941,7 +25952,7 @@
   dataset_repo: null
   parent_benchmark_id: caparena-auto
   tags: '["multimodal"]'
-  metadata: '{}'
+  metadata: '{"role": "diagnostic", "note": "average caption length of the run, not a net-wins slice of CapArena"}'
   review_status: reviewed
   aliases:
     - Average caption length
@@ -28185,6 +28196,9 @@
     - HLAB
     - Harvey's Legal Agent Benchmark
     - Harvey Legal Agent Benchmark
+  scoped_aliases:
+    vals-ai:
+      - "hlab overall"
 
 - id: legal-research-bench
   display_name: Legal Research Bench
@@ -28215,6 +28229,9 @@
     - finance_agent_v2
     - fabv2
     - llm_stats_finance_agent_v2
+  scoped_aliases:
+    vals-ai:
+      - "fabv2 overall"
 
 - id: emb-vals
   display_name: EMB
@@ -28231,6 +28248,7 @@
     vals-ai:
       - emb
       - EMB
+      - "emb overall"
 
 - id: terminal-bench-2-1
   display_name: Terminal-Bench 2.1
@@ -28541,7 +28559,9 @@
   review_status: draft
   aliases:
     - CritPt
+    - CritPT
     - critpt
+    - llm_stats_critpt
 
 - id: parsebench
   preferred_metric: parsebench-overall

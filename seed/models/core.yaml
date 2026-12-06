@@ -45,6 +45,14 @@ skip_source_ids:
 - fireworks/deepseek-v3p2
 - fireworks/deepseek-v3p2-thinking
 - fireworks/llama4-maverick-instruct-basic
+# The same reading for Together: Vals serves TII's Falcon and Meta's Llama 2
+# through Together's API names (`vals_model_id` together/togethercomputer/...).
+# `together/llama-2-7b` and `togethercomputer/llama-2-7b` carry one Vals model
+# id and the same scores. The raw forms are aliases of the true models.
+- togethercomputer/falcon-7b
+- togethercomputer/falcon-40b
+- togethercomputer/llama-2-7b
+- togethercomputer/llama-2-13b
 # tier3 twins of Together's RedPajama models under the `together/` prefix
 # HELM-style ids use; the canonicals are the `togethercomputer/` HF repos and
 # the raw forms are aliases there. `together/redpajama-incite-7b` pooled the
@@ -54,6 +62,21 @@ skip_source_ids:
 - together/redpajama-incite-3b-chat
 - together/redpajama-incite-3b-instruct
 - together/redpajama-incite-7b
+# OpenRouter's removed free-tier entry for Liquid's open model: models.dev names
+# it "LFM2.5-1.2B-Thinking (free)", open weights, released 2026-01-20, the name
+# and release date of the HF repo LiquidAI/LFM2.5-1.2B-Thinking. Its forms are
+# aliases of that repo in enrichments/aliases.yaml.
+- LiquidAI/lfm-2-5-1-2b
+# Artificial Analysis's "K2-V2 (high)", "(low)" and "(medium)" are K2-V2-Instruct
+# at its three reasoning_effort settings (IFM's K2-V2-Instruct card: one
+# checkpoint, effort chosen in the chat template). The unsuffixed run is an
+# alias of the Instruct model; the -low and -medium leaves are its effort tiers.
+- mbzuai/k2-v2
+# Meta publishes Muse Glimmer 30B on Hugging Face as meta-models/Muse-Glimmer-30B
+# (author meta-models, created 2026-08-09; card: Meta Superintelligence Lab).
+# The models.dev mint meta/muse-glimmer-30b is that model; its forms are aliases
+# of the HF id below.
+- meta/muse-glimmer-30b
 # Stale tier3 name-inference twins of models.dev mistralai/* canonicals;
 # raw forms are bridged in enrichments/aliases.yaml.
 - mistral/mistral-large-2402
@@ -66,6 +89,18 @@ skip_source_ids:
 # (identity break caught by the adoption-regression gate); surface form
 # bridged back onto the arcee entity in enrichments/aliases.yaml.
 - trinity-large-preview
+# tier3 twins of a model that has its own canonical. Artificial Analysis lists
+# the same model under two creator slugs (scores match row for row), and the
+# MMLU-Pro adapter wrote some rows twice, once with the leaderboard name split
+# at its "/" into a fake org. Each raw is an alias of the survivor in
+# enrichments/aliases.yaml.
+- ai2/olmo-3-7b-instruct
+- arcee/trinity-large-thinking
+- ai21-labs/jamba-1-7-large
+- Gemini-3-Flash(12/gemini-3-flash-12-25
+- Gemini-3-Pro(11/gemini-3-pro-11-25
+- Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
+- Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
 - xai/grok-4-20-non
 - meta/llama4-maverick
 - meta/llama4-scout
@@ -164,10 +199,12 @@ skip_source_ids:
 - unknown/minimax-m2.1
 - unknown/minimax-m2.5
 - unknown/minimax-text-01
+- unknown/o4-mini-2025-04-16
 - unknown/ministral-8b-instruct-2410
 - unknown/qwq-32b
 - unknown/qwq-32b-preview
 - unknown/seed-oss-36b-instruct
+- mbzuai/k2-think-v2                              # -> IFM/K2-Think-V2
 - unknown/smollm-1.7b
 - unknown/smollm-135m
 - unknown/smollm-360m
@@ -175,6 +212,58 @@ skip_source_ids:
 - unknown/smollm2-135m
 - unknown/smollm2-360m
 - unknown/zephyr-7b-beta
+# MMLU-Pro lists these self-reported models without an organisation. Each one's
+# score is the MMLU-Pro figure on its lab's own model card or paper, so the
+# raw id is an alias of the lab's model (enrichments/aliases.yaml, and the
+# Tencent and NVIDIA base checkpoints at the end of this file).
+- unknown/hunyuan-a13b
+- unknown/hunyuan-large
+- unknown/hunyuanturbos
+- unknown/nemotron-3-nano-30b-a3b-base
+- unknown/nemotron-h-56b-base
+- unknown/nemotron-h-8b-base
+- unknown/seed2.0-lite
+- unknown/seed2.0-mini
+- unknown/seed2.0-pro
+# Inspect's provider prefix for the xAI API written as the organisation
+# (`grok/grok-2-1212`); the raw id is an alias of xai/grok-2-1212
+# (enrichments/upstream_corrections.yaml).
+- grok/grok-2-1212
+# The same model minted under a second spelling of its developer's name; each
+# id is an alias of the surviving row (enrichments/upstream_corrections.yaml).
+- ai21-labs/jamba-1-5-large
+- ai21-labs/jamba-1-5-mini
+- ai21-labs/jamba-1-6-large
+- ai21-labs/jamba-1-6-mini
+- ai21-labs/jamba-1-7-mini
+- ai21-labs/jamba-reasoning-3b
+- ai21labs/jamba-1.5-large
+- ai21labs/jamba-1.5-mini
+- inceptionlabs/mercury-2
+- shanghai-ai-lab/internlm3-8b-instruct
+- kuaishou/kat-coder-pro
+- lg-ai/exaone-3.5-2.4b-instruct
+- lg-ai/exaone-3.5-32b-instruct
+- lg-ai/exaone-3.5-7.8b-instruct
+- longcat/longcat-flash-lite
+- spacexai/grok-4-20-multi-agent-beta
+- spacexai/grok-4-20-non
+- spacexai/grok-4-20-non-reasoning-beta
+- spacexai/grok-4-20-reasoning-beta
+- spacexai/grok-imagine-image
+- spacexai/grok-imagine-image-2-0
+- spacexai/grok-imagine-video
+- spacexai/grok-imagine-video-1-5
+- spacexai/grok-imagine-video-1-5-preview
+- spacexai/grok-stt
+- spacexai/grok-tts
+- spacexai/grok-voice-think-fast-1-0
+- spacexai/grok-voice-think-fast-2-0
+# An inferred draft for the MMLU-Pro leaderboard's "Mistral-7B-v0.2" (the
+# leaderboard lists the Instruct model as a separate entry). It is the v0.2 base
+# model, whose only hub repo is mistral-community/Mistral-7B-v0.2; the draft id
+# is an alias of that row.
+- mistralai/mistral-7b-v0.2
 # Invented Apertus ids (HF API 401 for all four); the real repos are
 # swiss-ai/Apertus-{8B,70B}[-Instruct]-2509, curated below with these
 # spellings kept as aliases. Drops the models.dev weak stubs and the tier3
@@ -268,6 +357,61 @@ skip_source_ids:
 - openai/gpt-6.2-sol-healthcare                   # distinct model vs configuration of the base model is not settled
 - scaledown/toolcall                              # developer not confirmed from its own site
 entries:
+# IFM's K2-V2 base checkpoint (HF IFM/K2-V2, created 2025-12-01; LLM360/K2-V2
+# redirects to it and its card loads it under that name). K2-V2-Instruct is a
+# separate model.
+- id: IFM/K2-V2
+  display_name: K2-V2
+  org_id: IFM
+  open_weights: true
+  release_date: '2025-12-01'
+  aliases:
+  - LLM360/K2-V2
+  - K2-V2
+  metadata: '{"hf_id": "IFM/K2-V2"}'
+  resolution_source: hf
+  review_status: reviewed
+- id: meta-models/Muse-Glimmer-30B
+  display_name: Muse Glimmer 30B
+  org_id: meta
+  open_weights: true
+  release_date: '2026-08-10'
+  tags:
+  - open-weight
+  aliases:
+  - meta/muse-glimmer-30b
+  - TEE/muse-glimmer-30b
+  - muse-glimmer-30b
+  # AA drops the size token; nothing normalizes muse-glimmer to the 30B model.
+  - meta/muse-glimmer
+  - Muse Glimmer 30B
+  metadata: '{"hf_id": "meta-models/Muse-Glimmer-30B", "alias_platforms": {"TEE/muse-glimmer-30b": "nano-gpt", "muse-glimmer-30b": "llmgateway"}}'
+  resolution_source: hf
+  review_status: reviewed
+# Black Forest Labs' own FP8 release of FLUX.1 [dev] (HF repo, created
+# 2026-01-01). Arena's "flux-1-dev-fp8" names developer bfl and open weights.
+- id: black-forest-labs/FLUX.1-dev-FP8
+  display_name: FLUX.1-dev FP8
+  org_id: black-forest-labs
+  open_weights: true
+  release_date: '2026-01-01'
+  parents:
+  - id: black-forest-labs/FLUX.1-dev
+    relationship: quantized
+  metadata: '{"hf_id": "black-forest-labs/FLUX.1-dev-FP8"}'
+  resolution_source: hf
+  review_status: reviewed
+# OpenAI's code-davinci-002 API model (Epoch: version code-davinci-002, released
+# 2022-03-15). openai/codex also holds the 2025 Codex coding agent, so this
+# version is its own model.
+- id: openai/code-davinci-002
+  display_name: code-davinci-002
+  org_id: openai
+  open_weights: false
+  aliases:
+  - code-davinci-002
+  - unknown/code-davinci-002
+  review_status: reviewed
 # HF-true canonical; the lowercase models.dev spelling folds in via
 # collision_overrides.yaml `prefer:`.
 - id: aws/nova-2-0-omni-reasoning
@@ -1141,7 +1285,7 @@ entries:
   - zephyr-orpo-141b-a35b
 - id: HuggingFaceM4/idefics-80b-instruct
   display_name: Idefics 80B Instruct
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics-80b
   architecture: null
   params_billions: 80.0
@@ -1164,7 +1308,7 @@ entries:
   - unknown/idefics-80b-instruct
 - id: HuggingFaceM4/idefics-9b-instruct
   display_name: Idefics 9B Instruct
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics-9b
   architecture: null
   params_billions: 9.0
@@ -1186,7 +1330,7 @@ entries:
   - unknown/idefics-9b-instruct
 - id: HuggingFaceM4/idefics2-8b
   display_name: Idefics2 8B
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics2-8b
   architecture: null
   params_billions: 8.0
@@ -1211,7 +1355,7 @@ entries:
   - idefics2-8b
 - id: HuggingFaceM4/idefics3-8b
   display_name: Idefics3 8B
-  org_id: HuggingFaceM4
+  org_id: huggingface
   family: idefics3-8b
   architecture: null
   params_billions: 8.0
@@ -1265,7 +1409,7 @@ entries:
   aliases:
 - id: LLM360/K2-Think
   display_name: K2-Think
-  org_id: LLM360
+  org_id: IFM
   family: k2-think
   architecture: null
   params_billions: 32.76
@@ -1539,7 +1683,7 @@ entries:
   - unknown/internvl-4b-chat-1-5
 - id: OpenGVLab/internvl-chat-v1.1
   display_name: InternVL-Chat v1.1
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.1
   architecture: null
   params_billions: null
@@ -1560,7 +1704,7 @@ entries:
   - unknown/internvl-chat-v1-1
 - id: OpenGVLab/internvl-chat-v1.2
   display_name: InternVL-Chat v1.2
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.2
   architecture: null
   params_billions: null
@@ -1582,7 +1726,7 @@ entries:
   - unknown/internvl-chat-v1-2
 - id: OpenGVLab/internvl-chat-v1.5
   display_name: InternVL Chat v1.5
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl-chat-v1.5
   architecture: null
   params_billions: null
@@ -1612,7 +1756,7 @@ entries:
   - unknown/internvl1-5-chat
 - id: OpenGVLab/internvl2-1b
   display_name: InternVL2 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-1b
   architecture: null
   params_billions: 1.0
@@ -1632,7 +1776,7 @@ entries:
   - internvl2-1b
 - id: OpenGVLab/internvl2-2b
   display_name: InternVL2 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-2b
   architecture: null
   params_billions: 2.0
@@ -1653,7 +1797,7 @@ entries:
   - internvl2-2b
 - id: OpenGVLab/internvl2-40b
   display_name: InternVL2 40B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-40b
   architecture: null
   params_billions: 40.0
@@ -1675,7 +1819,7 @@ entries:
   - unknown/internvl2-40b-nous-hermes-2-yi-34b
 - id: OpenGVLab/internvl2-4b
   display_name: InternVL2 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-4b
   architecture: null
   params_billions: 4.0
@@ -1698,7 +1842,7 @@ entries:
   - unknown/internvl-4b
 - id: OpenGVLab/internvl2-76b
   display_name: InternVL2 76B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-76b
   architecture: null
   params_billions: 76.0
@@ -1724,7 +1868,7 @@ entries:
   - unknown/internvl2-llama3-76b-cot
 - id: OpenGVLab/internvl2-8b
   display_name: InternVL2 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2-8b
   architecture: null
   params_billions: 8.0
@@ -1749,7 +1893,7 @@ entries:
   - unknown/internvl-2-8b
 - id: OpenGVLab/internvl2.5-1b
   display_name: InternVL2.5 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-1b
   architecture: null
   params_billions: 1.0
@@ -1771,7 +1915,7 @@ entries:
   - unknown/internvl-v2-5-1b
 - id: OpenGVLab/internvl2.5-26b
   display_name: InternVL2.5 26B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-26b
   architecture: null
   params_billions: 26.0
@@ -1794,7 +1938,7 @@ entries:
   - unknown/internvl-2-5-26b
 - id: OpenGVLab/internvl2.5-2b
   display_name: InternVL2.5 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-2b
   architecture: null
   params_billions: 2.0
@@ -1816,7 +1960,7 @@ entries:
   - unknown/internvl-v2-5-2b
 - id: OpenGVLab/internvl2.5-38b
   display_name: InternVL2.5 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-38b
   architecture: null
   params_billions: 38.0
@@ -1844,7 +1988,7 @@ entries:
   - unknown/internvl2-5
 - id: OpenGVLab/internvl2.5-4b
   display_name: InternVL2.5 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-4b
   architecture: null
   params_billions: 4.0
@@ -1866,7 +2010,7 @@ entries:
   - unknown/internvl2-5-4b-mpo
 - id: OpenGVLab/internvl2.5-78b
   display_name: InternVL2.5 78B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl2.5-78b
   architecture: null
   params_billions: 78.0
@@ -1891,7 +2035,7 @@ entries:
   - unknown/internvl2-5-78b-direct
 - id: OpenGVLab/internvl3-14b
   display_name: InternVL3 14B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-14b
   architecture: null
   params_billions: 14.0
@@ -1912,7 +2056,7 @@ entries:
   - unknown/internvl-3-14b
 - id: OpenGVLab/internvl3-1b
   display_name: InternVL3 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-1b
   architecture: null
   params_billions: 1.0
@@ -1932,7 +2076,7 @@ entries:
   - internvl3-1b
 - id: OpenGVLab/internvl3-2b
   display_name: InternVL3 2B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-2b
   architecture: null
   params_billions: 2.0
@@ -1952,7 +2096,7 @@ entries:
   - unknown/internvl3-2b
 - id: OpenGVLab/internvl3-32b
   display_name: InternVL3 32B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-32b
   architecture: null
   params_billions: 32.0
@@ -1971,7 +2115,7 @@ entries:
   - internvl3-32b
 - id: OpenGVLab/internvl3-38b
   display_name: InternVL3 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-38b
   architecture: null
   params_billions: 38.0
@@ -1991,7 +2135,7 @@ entries:
   - internvl3-38b
 - id: OpenGVLab/internvl3-72b
   display_name: InternVL3 72B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-72b
   architecture: null
   params_billions: 72.0
@@ -2010,7 +2154,7 @@ entries:
   - internvl3-72b
 - id: OpenGVLab/internvl3-78b
   display_name: InternVL3 78B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-78b
   architecture: null
   params_billions: 78.0
@@ -2037,7 +2181,7 @@ entries:
   - internvl3-78b-w/set-of-marks
 - id: OpenGVLab/internvl3-8b
   display_name: InternVL3 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-8b
   architecture: null
   params_billions: 8.0
@@ -2056,7 +2200,7 @@ entries:
   - unknown/internvl-3-8b
 - id: OpenGVLab/internvl3-9b
   display_name: InternVL3 9B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3-9b
   architecture: null
   params_billions: 9.0
@@ -2075,7 +2219,7 @@ entries:
   - unknown/internvl3-9b
 - id: OpenGVLab/internvl3.5-14b
   display_name: InternVL3.5 14B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-14b
   architecture: null
   params_billions: 14.0
@@ -2095,7 +2239,7 @@ entries:
   - unknown/internvl-3-5-14b
 - id: OpenGVLab/internvl3.5-1b
   display_name: InternVL3.5 1B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-1b
   architecture: null
   params_billions: 1.0
@@ -2114,7 +2258,7 @@ entries:
   - unknown/internvl-3-5-1b
 - id: OpenGVLab/internvl3.5-241b-a28b
   display_name: InternVL3.5 241B-A28B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-241b-a28b
   architecture: null
   params_billions: 241.0
@@ -2136,7 +2280,7 @@ entries:
   - unknown/internvl3-5-a28b
 - id: OpenGVLab/internvl3.5-30b-a3b
   display_name: InternVL3.5 30B-A3B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-30b-a3b
   architecture: null
   params_billions: 30.0
@@ -2159,7 +2303,7 @@ entries:
   - unknown/internvl-3-5-30b-a3b
 - id: OpenGVLab/internvl3.5-38b
   display_name: InternVL3.5 38B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-38b
   architecture: null
   params_billions: 38.0
@@ -2181,7 +2325,7 @@ entries:
   - unknown/internvl3-5-38b
 - id: OpenGVLab/internvl3.5-4b
   display_name: InternVL3.5 4B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-4b
   architecture: null
   params_billions: 4.0
@@ -2201,7 +2345,7 @@ entries:
   - internvl3.5-4b
 - id: OpenGVLab/internvl3.5-8b
   display_name: InternVL3.5 8B
-  org_id: OpenGVLab
+  org_id: internlm
   family: internvl3.5-8b
   architecture: null
   params_billions: 8.0
@@ -2224,7 +2368,7 @@ entries:
   - internvl3.5-8b
 - id: OpenGVLab/llama-adapter-v2
   display_name: LLaMA-Adapter V2
-  org_id: OpenGVLab
+  org_id: internlm
   family: llama-adapter-v2
   architecture: null
   params_billions: 7.0
@@ -2251,7 +2395,7 @@ entries:
   - unknown/llama-adapterv2
 - id: OpenGVLab/videochat
   display_name: VideoChat
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat
   architecture: null
   params_billions: null
@@ -2273,7 +2417,7 @@ entries:
   - unknown/videochat-vicuna-7b
 - id: OpenGVLab/videochat-flash-7b
   display_name: VideoChat-Flash 7B
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat-flash
   architecture: null
   params_billions: 7.0
@@ -2299,7 +2443,7 @@ entries:
   - VideoChat-Flash-Qwen2_5-7B
 - id: OpenGVLab/videochat-flash-7b-448
   display_name: Videochat Flash 7B 448
-  org_id: OpenGVLab
+  org_id: internlm
   family: null
   architecture: null
   params_billions: 7.0
@@ -2318,7 +2462,7 @@ entries:
   - unknown/videochat-flash-7b-448
 - id: OpenGVLab/videochat-r1-7b
   display_name: VideoChat-R1 7B
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat-r1
   architecture: null
   params_billions: 7.0
@@ -2341,7 +2485,7 @@ entries:
   - unknown/videochat-r1
 - id: OpenGVLab/videochat2
   display_name: VideoChat2
-  org_id: OpenGVLab
+  org_id: internlm
   family: videochat2
   architecture: null
   params_billions: 7.0
@@ -2367,7 +2511,7 @@ entries:
   - unknown/videochat2-vicuna-7b
 - id: OpenGVLab/videochat2-it
   display_name: Videochat2 It
-  org_id: OpenGVLab
+  org_id: internlm
   family: null
   architecture: null
   params_billions: 7.0
@@ -3942,6 +4086,68 @@ entries:
   review_status: reviewed
   aliases:
   - unknown/qwen3-235b-a22b-non-thinking
+  - alibaba/qwen3-235b-a22b-no-thinking
+- id: alibaba/qwen3.6-35b-a3b-non-thinking
+  display_name: Qwen3.6 35B A3B Non Thinking
+  org_id: alibaba
+  family: null
+  architecture: null
+  params_billions: null
+  parents:
+  - id: Qwen/Qwen3.6-35B-A3B
+    relationship: variant
+    axis: mode
+  open_weights: true
+  release_date: null
+  input_modalities: null
+  output_modalities: null
+  tags: null
+  metadata: null
+  review_status: reviewed
+  aliases:
+  - Qwen/Qwen3.6-35B-A3B_no_thinking
+  # Artificial Analysis's non-reasoning run: thinking disabled.
+  - alibaba/qwen3-6-35b-a3b-non-reasoning
+# Gemini 2.5 Flash-Lite runs with thinking off by default and takes a thinking
+# level to turn it on; the thinking runs already have their own leaves.
+- id: google/gemini-2.5-flash-lite-preview-09-2025-non-thinking
+  display_name: Gemini 2.5 Flash-Lite Preview 09-2025 Non Thinking
+  org_id: google
+  family: null
+  architecture: null
+  params_billions: null
+  parents:
+  - id: google/gemini-2.5-flash-lite-preview-09-2025
+    relationship: variant
+    axis: mode
+  open_weights: false
+  release_date: null
+  input_modalities: null
+  output_modalities: null
+  tags: null
+  metadata: null
+  review_status: reviewed
+  aliases:
+  - google/gemini-2.5-flash-lite-preview-09-2025-no-thinking
+# MiMo-V2-Flash's chat template switches thinking with enable_thinking.
+- id: xiaomi/mimo-v2-flash-non-thinking
+  display_name: MiMo-V2-Flash Non Thinking
+  org_id: xiaomi
+  family: null
+  architecture: null
+  params_billions: null
+  parents:
+  - id: XiaomiMiMo/MiMo-V2-Flash
+    relationship: variant
+    axis: mode
+  open_weights: true
+  release_date: null
+  input_modalities: null
+  output_modalities: null
+  tags: null
+  metadata: null
+  review_status: reviewed
+  aliases: []
 - id: alibaba/qwen3-235b-a22b-reasoning
   display_name: Qwen3 235B A22B Reasoning
   org_id: alibaba
@@ -6241,7 +6447,7 @@ entries:
   - unknown/dall-e-mini
 - id: damo-nlp-sg/videollama
   display_name: VideoLLaMA
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama
   architecture: null
   params_billions: null
@@ -6264,7 +6470,7 @@ entries:
   - unknown/videollama-vicuna-7b
 - id: damo-nlp-sg/videollama2-7b
   display_name: VideoLLaMA2 7B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama2
   architecture: null
   params_billions: 7.0
@@ -6291,7 +6497,7 @@ entries:
   - unknown/videollama2-1-7b
 - id: damo-nlp-sg/videollama3-2b
   display_name: VideoLLaMA3 2B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama3
   architecture: null
   params_billions: 2.0
@@ -6311,7 +6517,7 @@ entries:
   - unknown/videollama3-2b
 - id: damo-nlp-sg/videollama3-7b
   display_name: VideoLLaMA3 7B
-  org_id: damo-nlp-sg
+  org_id: alibaba
   family: videollama3
   architecture: null
   params_billions: 7.0
@@ -8459,7 +8665,7 @@ entries:
   - unknown/kolors
 - id: kwaikat/kat-coder-pro
   display_name: KAT Coder Pro
-  org_id: kwaikat
+  org_id: kuaishou
   family: kat-coder-pro
   architecture: null
   params_billions: null
@@ -8517,7 +8723,7 @@ entries:
   - unknown/uniworld-v2
 - id: lg/exaone-3.0
   display_name: EXAONE 3.0
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-3.0
   architecture: null
   params_billions: null
@@ -8536,7 +8742,7 @@ entries:
   - exaone-3.0
 - id: lg/exaone-3.5
   display_name: EXAONE 3.5
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-3.5
   architecture: null
   params_billions: null
@@ -8557,7 +8763,7 @@ entries:
   - unknown/exaone-3-5-2-4b
 - id: lg/exaone-deep
   display_name: EXAONE Deep
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-deep
   architecture: null
   params_billions: null
@@ -11081,25 +11287,32 @@ entries:
   - unknown/gpt-3-text-davinci-001
   - unknown/gpt-3-davinci-v1
   - unknown/text-davinci-001
-- id: openai/gpt-2
+# OpenAI's 124M GPT-2, keyed by the hub repo that hosts OpenAI's weights (card:
+# "the smallest version of GPT-2, with 124M parameters"; `gpt2` is that repo's
+# short hub id). The earlier curated id openai/gpt-2 is an alias.
+- id: openai-community/gpt2
+  resolution_source: hf
   display_name: GPT-2
   org_id: openai
   family: gpt-2
   architecture: null
-  params_billions: null
   parents: []
   open_weights: true
-  release_date: null
   input_modalities: null
   output_modalities: null
   tags:
   - open-weight
-  metadata: '{}'
+  metadata: '{"hf_id": "openai-community/gpt2"}'
   review_status: reviewed
   aliases:
+  - openai/gpt-2
   - unknown/gpt-2-0-1b
   - gpt2
-- id: openai/gpt-2-xl
+# OpenAI's 1.5B GPT-2 XL, keyed by its hub repo (card: "the 1.5B parameter
+# version of GPT-2 ... Developed by: OpenAI"). The earlier curated id
+# openai/gpt-2-xl is an alias.
+- id: openai-community/gpt2-xl
+  resolution_source: hf
   display_name: GPT-2 XL
   org_id: openai
   family: gpt-2-xl
@@ -11107,18 +11320,25 @@ entries:
   params_billions: 1.5
   parents: []
   open_weights: true
-  release_date: null
   input_modalities: null
   output_modalities: null
   tags:
   - open-weight
-  metadata: '{}'
+  metadata: '{"hf_id": "openai-community/gpt2-xl"}'
   review_status: reviewed
   aliases:
+  - openai/gpt-2-xl
+  - openai/gpt2-xl
   - unknown/gpt-2-1-5b
   - unknown/gpt-2-xl
   - gpt2-xl
   - gpt-2-xl
+  scoped_aliases:
+    # Papers with Code files the GPT-2 paper's results under the name "GPT-2"
+    # with num_parameters 1542000000, the 1.5B model (LAMBADA perplexity 8.63,
+    # WikiText-2 18.34).
+    paperswithcode:
+    - openai/gpt-2
 - id: openai/gpt-3
   display_name: openai/gpt-3
   org_id: null
@@ -12864,23 +13084,6 @@ entries:
   review_status: reviewed
   aliases:
   - tri-21b
-- id: unknown/code-davinci-002
-  display_name: unknown/code-davinci-002
-  org_id: null
-  family: null
-  architecture: null
-  params_billions: null
-  parents: []
-  open_weights: null
-  release_date: null
-  input_modalities: null
-  output_modalities: null
-  tags:
-  - org-unknown
-  aliases: []
-  metadata: '{}'
-  resolution_source: inferred
-  review_status: draft
 - id: unknown/code-llama-python-34b
   display_name: code-llama-python-34b
   org_id: null
@@ -13055,22 +13258,47 @@ entries:
   review_status: draft
   aliases:
   - unknown/Lingma Agent + Lingma SWE-GPT 7b (v0925)
-- id: unknown/longcat-flash-omni
-  display_name: unknown/longcat-flash-omni
-  org_id: null
-  family: null
-  architecture: null
-  params_billions: null
-  parents: []
-  open_weights: null
-  release_date: null
-  input_modalities: null
-  output_modalities: null
-  tags:
-  - org-unknown
-  aliases: []
-  metadata: '{}'
-  resolution_source: inferred
+- id: meituan-longcat/LongCat-Flash-Omni
+  display_name: LongCat-Flash-Omni
+  org_id: meituan
+  open_weights: true
+  aliases:
+  - unknown/longcat-flash-omni
+  metadata: '{"hf_id": "meituan-longcat/LongCat-Flash-Omni"}'
+  resolution_source: hf
+  review_status: reviewed
+- id: IFM/K2-Think-V2
+  display_name: K2-Think-V2
+  org_id: IFM
+  open_weights: true
+  parents:
+  - id: LLM360/K2-V2-Instruct
+    relationship: finetune
+  aliases:
+  - mbzuai/k2-think-v2
+  - ifm/k2-think-v2
+  - K2 Think V2
+  metadata: '{"hf_id": "IFM/K2-Think-V2"}'
+  resolution_source: hf
+  review_status: reviewed
+- id: mbzuai/k2-v2-low
+  display_name: K2-V2 (low)
+  org_id: IFM
+  aliases:
+  - ifm/k2-v2-low
+  review_status: draft
+- id: mbzuai/k2-v2-medium
+  display_name: K2-V2 (medium)
+  org_id: IFM
+  aliases:
+  - ifm/k2-v2-medium
+  review_status: draft
+- id: openai/gpt-6-luna-decisions
+  display_name: GPT-6 Luna Decisions
+  org_id: openai
+  open_weights: false
+  aliases:
+  - decision/gpt-6-luna
   review_status: draft
 - id: unknown/norbloom-7b-scratch
   display_name: norbloom-7b-scratch
@@ -13601,7 +13829,7 @@ entries:
   - unknown/vpgtrans
 - id: wizardlm/wizardcoder-python-7b
   display_name: WizardCoder Python 7B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardcoder-python-7b
   architecture: null
   params_billions: 7.0
@@ -13622,7 +13850,7 @@ entries:
   - unknown/wizardcoder-7b
 - id: wizardlm/wizardlm-2-7b
   display_name: WizardLM-2 7B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardlm-2-7b
   architecture: null
   params_billions: 7.0
@@ -13641,7 +13869,7 @@ entries:
   - unknown/wizardlm-2-7b
 - id: wizardlm/wizardmath-13b
   display_name: WizardMath 13B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardmath-13b
   architecture: null
   params_billions: 13.0
@@ -14084,3 +14312,104 @@ entries:
   review_status: reviewed
   aliases:
   - clairic-flash
+# MMLU-Pro "Hunyuan-A13B" (80B, 67.3): the base-model column of Tencent's
+# Hunyuan-A13B card reports MMLU-Pro 67.23.
+- id: tencent/Hunyuan-A13B-Pretrain
+  resolution_source: hf
+  display_name: Hunyuan A13B Pretrain
+  org_id: tencent
+  family: null
+  architecture: null
+  params_billions: 80.39
+  parents: []
+  open_weights: true
+  release_date: '2025-06-27'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "tencent/Hunyuan-A13B-Pretrain"}'
+  review_status: reviewed
+  aliases:
+  - unknown/hunyuan-a13b
+  - tencent/hunyuan-a13b
+# MMLU-Pro "Hunyuan-Large" (389B, 60.2): the card reports MMLU-Pro 60.2.
+- id: tencent/Tencent-Hunyuan-Large
+  resolution_source: hf
+  display_name: Hunyuan Large
+  org_id: tencent
+  family: null
+  architecture: null
+  params_billions: 389.0
+  parents: []
+  open_weights: true
+  release_date: '2024-10-22'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "tencent/Tencent-Hunyuan-Large"}'
+  review_status: reviewed
+  aliases:
+  - unknown/hunyuan-large
+  - tencent/hunyuan-large
+# MMLU-Pro "Nemotron-H-56B-Base" (60.5): the card reports MMLU-Pro 60.51.
+- id: nvidia/Nemotron-H-56B-Base-8K
+  resolution_source: hf
+  display_name: Nemotron H 56B Base 8K
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 56.32
+  parents: []
+  open_weights: true
+  release_date: '2025-04-08'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/Nemotron-H-56B-Base-8K"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-h-56b-base
+  - nvidia/nemotron-h-56b-base
+# MMLU-Pro "Nemotron-H-8B-Base" (44.0): the card reports MMLU-Pro 44.01.
+- id: nvidia/Nemotron-H-8B-Base-8K
+  resolution_source: hf
+  display_name: Nemotron H 8B Base 8K
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 8.1
+  parents: []
+  open_weights: true
+  release_date: '2025-03-19'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/Nemotron-H-8B-Base-8K"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-h-8b-base
+  - nvidia/nemotron-h-8b-base
+# MMLU-Pro "Nemotron-3-Nano-30B-A3B-Base" (65.1): the card reports MMLU-Pro 65.05.
+- id: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16
+  resolution_source: hf
+  display_name: NVIDIA Nemotron 3 Nano 30B A3B Base BF16
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 31.58
+  parents: []
+  open_weights: true
+  release_date: '2025-12-03'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-3-nano-30b-a3b-base
+  - nvidia/nemotron-3-nano-30b-a3b-base

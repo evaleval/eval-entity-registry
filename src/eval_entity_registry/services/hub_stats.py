@@ -45,6 +45,26 @@ def normalize(s: str) -> str:
     return re.sub(r"[/_.:\-]+", "-", s.lower()).strip("-")
 
 
+class AliasIndex(dict):
+    """`normalize(form) -> canonical id` for registry ids and source aliases,
+    plus `cased`: aliases that match only as written, case aside. Enrichment
+    aliases go there: the normaliser folds `.`, `_` and `/` together, so a
+    hand-written alias like `nvidia/nvidia.nemotron-nano-12b-v2` would claim
+    the different HF repo `nvidia/NVIDIA-Nemotron-Nano-12B-v2`."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cased: dict[str, str] = {}
+
+
+def lookup_canonical(index: dict[str, str], form: str) -> Optional[str]:
+    """Canonical id for `form` in an alias index (normalized forms first)."""
+    hit = index.get(normalize(form))
+    if hit is None and isinstance(index, AliasIndex):
+        hit = index.cased.get(form.lower())
+    return hit
+
+
 def slugify(value: str) -> str:
     """Lowercase, drop display-only punctuation, collapse whitespace and
     underscores to dashes. Preserves dots so canonical ids like
@@ -113,18 +133,31 @@ def has_downloadable_weights(row: dict) -> bool:
 
 
 def approx_params_billions(safetensors) -> Optional[float]:
-    """Parameter count in billions. hub-stats' `safetensors.total` is the
-    parameter count, not bytes (`Llama-3.1-8B` -> 8_030_261_248), so
-    billions = total / 1e9."""
+    """Parameter count in billions from HF `safetensors.total`, falling back to
+    summing `safetensors.parameters` across dtypes when `total` is absent."""
     if safetensors is None:
         return None
     if isinstance(safetensors, dict):
         total = safetensors.get("total")
+        params_map = safetensors.get("parameters")
     else:
         total = getattr(safetensors, "total", None)
-    if not total:
+        params_map = getattr(safetensors, "parameters", None)
+    if not total or total <= 0:
+        if isinstance(params_map, dict):
+            total = sum(
+                v for v in params_map.values()
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+            )
+        elif params_map is not None and hasattr(params_map, "__dict__"):
+            total = sum(
+                v for v in vars(params_map).values()
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+            )
+    if not total or total <= 0:
         return None
-    return round(total / 1e9, 2) if total > 0 else None
+    billions = round(total / 1e9, 2)
+    return billions if billions > 0 else round(total / 1e9, 4)
 
 
 def extract_license(card_data) -> Optional[str]:
@@ -276,6 +309,8 @@ def infer_family_parent_edge(
     if m and _looks_like_mmdd(m.group(2)):
         candidates.append(m.group(1))
 
+    # A stripped candidate is not the id as written, so enrichment aliases
+    # (matched only as written) are not consulted for it.
     for cand in candidates:
         canonical = aliases_to_canonical.get(normalize(cand))
         if not canonical:
@@ -474,10 +509,11 @@ def enrich_draft_from_row(
     lineage_origin_org_id: Optional[str] = None
     for edge in extract_base_models(row.get("baseModels")):
         base_hf = edge["id"]
-        n = normalize(base_hf)
-        parent_canonical = aliases_to_canonical.get(n)
+        parent_canonical = lookup_canonical(aliases_to_canonical, base_hf)
         if parent_canonical is None:
             # Second chance for an HF id not yet aliased but whose org is known.
+            # The rewritten id is not as written, so enrichment aliases (matched
+            # only as written) are not consulted for it.
             slugified, _ = hf_id_to_canonical(base_hf, org_alias_map)
             parent_canonical = aliases_to_canonical.get(normalize(slugified))
         if parent_canonical:
