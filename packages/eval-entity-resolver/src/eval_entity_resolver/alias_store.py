@@ -4,7 +4,7 @@ import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Optional
 
 import pandas as pd
 
@@ -40,7 +40,6 @@ class AliasStore:
         # Lazy per-(entity_type, source_config) caches.
         self._normalized_cache: dict[tuple[str, Optional[str]], dict[str, str]] = {}
         self._candidates_cache: dict[tuple[str, Optional[str]], list[tuple[str, str]]] = {}
-        self._developer_body_cache: dict[tuple[str, Optional[str]], dict[tuple[str, str], str]] = {}
         self._lookup_index: dict[tuple[str, str, Optional[str]], str] | None = None
 
     def _ensure_lookup_index(self) -> None:
@@ -60,7 +59,6 @@ class AliasStore:
     def _invalidate_caches(self) -> None:
         self._normalized_cache.clear()
         self._candidates_cache.clear()
-        self._developer_body_cache.clear()
         self._lookup_index = None
 
     # ------------------------------------------------------------------
@@ -250,38 +248,6 @@ class AliasStore:
             for _, row in scoped_df.iterrows():
                 result[normalize(row["raw_value"])] = row["canonical_id"]
         self._normalized_cache[key] = result
-        return result
-
-    def get_developer_body_lookup(
-        self,
-        entity_type: str,
-        source_config: Optional[str],
-        developer_of: Callable[[str], str],
-    ) -> dict[tuple[str, str], str]:
-        """{(developer, normalized name): canonical_id} over the aliases of
-        ``get_all_for_type`` whose org prefix is a spelling of the canonical's
-        own developer (``developer_of`` folds a prefix to its developer), so a
-        name reaches its entity under any spelling of that developer. An alias
-        that names another developer is left out, and a key two canonicals
-        share is dropped. Cached per (entity_type, source_config); the caller
-        passes one fold for the life of the store."""
-        key = (entity_type, source_config)
-        if key in self._developer_body_cache:
-            return self._developer_body_cache[key]
-
-        from eval_entity_resolver.normalization import normalize
-
-        owners: dict[tuple[str, str], set[str]] = {}
-        for raw, cid in self.get_all_for_type(entity_type, source_config):
-            if not isinstance(raw, str) or "/" not in raw or not isinstance(cid, str) or "/" not in cid:
-                continue
-            org, name = raw.split("/", 1)
-            dev = developer_of(org)
-            if not name or dev != developer_of(cid.split("/", 1)[0]):
-                continue
-            owners.setdefault((dev, normalize(name)), set()).add(cid)
-        result = {k: next(iter(v)) for k, v in owners.items() if len(v) == 1}
-        self._developer_body_cache[key] = result
         return result
 
     def get_all_for_type(
