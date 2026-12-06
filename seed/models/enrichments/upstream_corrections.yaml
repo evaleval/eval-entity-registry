@@ -186,8 +186,6 @@
   aliases: ["lg-ai/exaone-3.5-32b-instruct"]
 - id: LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct
   aliases: ["lg-ai/exaone-3.5-7.8b-instruct"]
-- id: meituan/longcat-flash-lite
-  aliases: ["longcat/longcat-flash-lite"]
 - id: xai/grok-4-20-multi-agent-beta
   aliases: ["spacexai/grok-4-20-multi-agent-beta"]
 - id: xai/grok-4.20-non-reasoning

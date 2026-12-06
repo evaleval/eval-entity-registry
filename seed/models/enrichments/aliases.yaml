@@ -2131,6 +2131,9 @@
 - id: meituan/longcat-flash-thinking-2601
   aliases:
   - unknown/longcat-flash-thinking
+- id: meituan/longcat-flash-lite
+  aliases:
+  - longcat/longcat-flash-lite
 - id: meta-llama/Llama-2-13b-chat-hf
   aliases:
   - meta/Llama-2-13b-chat-hf
