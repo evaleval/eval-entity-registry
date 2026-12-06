@@ -354,7 +354,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("google-deepmind/gemini-3.1-pro-preview", "google/gemini-3.1-pro-preview"),
         ("google-deepmind/gemma-4-31b-it", "google/gemma-4-31B-it"),
         # Letter-digit boundary splitting & org-verified bare-body fallback
-        ("openai/gpt2", "openai/gpt-2"),
+        ("openai/gpt2-xl", "openai/gpt-2-xl"),
         ("upstage/solar-pro4", "upstage/solar-pro-4"),
         ("allen-institute-for-ai/olmo-3-1-32b-instruct", "allenai/Olmo-3.1-32B-Instruct"),
         ("thinking-machines/inkling-small", "thinkingmachines/Inkling-Small"),
@@ -367,8 +367,14 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("meta-llama/llama-3.3-nemotron-super-49b-v1.5", "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5"),
         ("google/gemma-2-9b-it-SimPO", "princeton-nlp/gemma-2-9b-it-SimPO"),
         ("tatsu-lab/alpaca-7b", "stanford/Alpaca-7B"),
-        ("ifm/k2-v2", "mbzuai/k2-v2"),
-        ("meta-models/Muse-Glimmer-30B", "meta/muse-glimmer-30b"),
+        # HELM's gpt2 deployment loads openai-community/gpt2 (124M)
+        ("openai/gpt2", "openai-community/gpt2"),
+        # AA's unsuffixed K2-V2 run is K2-V2-Instruct
+        ("ifm/k2-v2", "LLM360/K2-V2-Instruct"),
+        ("meta/muse-glimmer-30b", "meta-models/Muse-Glimmer-30B"),
+        ("meta-models/Muse-Glimmer-30B", "meta-models/Muse-Glimmer-30B"),
+        ("bfl/flux-1-dev-fp8", "black-forest-labs/FLUX.1-dev-FP8"),
+        ("openai/code-davinci-002", "openai/code-davinci-002"),
     ],
 )
 def test_corpus_audit_model_normalizations_and_corrections(resolver, raw_model, expected):
@@ -417,11 +423,12 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
     assert resolver.resolve("meta-models", "org").canonical_id == "meta"
     models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
     assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "org_id"] == "meta"
-    assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "params_billions"] == 816.0
-    assert models.loc["meta/muse-spark-open", "params_billions"] == 816.0
-    assert models.loc["meta/muse-glimmer-30b", "params_billions"] == 30.0
-    assert models.loc["moonshotai/kimi-vl-a3b-instruct", "params_billions"] == 16.0
+    assert models.loc["meta-models/Muse-Spark-Open-816B-A42B", "params_billions"] == 822.04
+    assert pd.isna(models.loc["meta/muse-spark-open", "params_billions"])
+    assert models.loc["meta-models/Muse-Glimmer-30B", "params_billions"] == 29.78
+    assert models.loc["moonshotai/kimi-vl-a3b-instruct", "params_billions"] == 16.41
     assert models.loc["microsoft/phi-4", "params_billions"] == 14.66
-    assert models.loc["moonshotai/kimi-k2", "params_billions"] == 1026.41
+    assert pd.isna(models.loc["moonshotai/kimi-k2", "params_billions"])
     assert models.loc["cohere/command-a", "params_billions"] == 111.06
-    assert models.loc["mistralai/mixtral-8x22b", "params_billions"] == 140.62
+    assert pd.isna(models.loc["mistralai/mixtral-8x22b", "params_billions"])
+    assert models.loc["mistralai/mixtral-8x22b-instruct", "params_billions"] == 140.63
