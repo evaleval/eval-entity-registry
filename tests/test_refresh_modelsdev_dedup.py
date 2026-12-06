@@ -1456,6 +1456,56 @@ def test_noncatalog_pipeline_idempotent_over_own_output(mod, api):
     assert text1 == text2, "non-catalog regen not idempotent over its own output"
 
 
+def test_reconcile_orgs_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch):
+    """A source record core.yaml skips is dropped at seed time, so its org_id
+    must not mint an org row no model would reference."""
+    core = tmp_path / "core.yaml"
+    core.write_text(yaml.safe_dump(
+        {"skip_ids": [], "skip_source_ids": ["zzz-held-org/zzz-model"], "entries": []},
+        sort_keys=False,
+    ))
+    src = tmp_path / "src.yaml"
+    src.write_text(yaml.safe_dump([
+        {"id": "zzz-held-org/zzz-model", "org_id": "zzz-held-org"},
+        {"id": "zzz-kept-org/zzz-model", "org_id": "zzz-kept-org"},
+    ], sort_keys=False))
+    orgs = tmp_path / "orgs.yaml"
+    orgs.write_text((REPO_ROOT / "seed" / "orgs.generated.yaml").read_text())
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_ALL_MODEL_SOURCES", (core, src))
+    monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs)
+
+    mod.reconcile_all_orgs()
+    ids = {e["id"] for e in yaml.safe_load(orgs.read_text())}
+    assert "zzz-kept-org" in ids
+    assert "zzz-held-org" not in ids
+
+
+def test_catalog_mints_no_org_for_a_skipped_source_id(mod, tmp_path, monkeypatch):
+    """Same rule on the --catalog path: a fresh mint core.yaml skips mints no
+    org row."""
+    core = tmp_path / "core.yaml"
+    core.write_text(yaml.safe_dump(
+        {"skip_source_ids": ["zzz-held-org/zzz-model-1b"], "entries": []}
+    ))
+    cat_out = tmp_path / "cat.yaml"
+    orgs_out = tmp_path / "orgs.yaml"
+    orgs_out.write_text((REPO_ROOT / "seed" / "orgs.generated.yaml").read_text())
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_CATALOG_EXISTING_SOURCES", (core,))
+    monkeypatch.setattr(mod, "CATALOG_OUT_PATH", cat_out)
+    monkeypatch.setattr(mod, "ORGS_GENERATED_PATH", orgs_out)
+    full = [
+        {"id": f"{org}/zzz-model-1b", "display_name": f"Zzz Model 1B {org}",
+         "org_id": org, "aliases": [], "metadata": "{}", "review_status": "draft"}
+        for org in ("zzz-held-org", "zzz-kept-org")
+    ]
+    mod.regenerate_catalog([dict(e) for e in full])
+    ids = {e["id"] for e in yaml.safe_load(orgs_out.read_text())}
+    assert "zzz-kept-org" in ids
+    assert "zzz-held-org" not in ids
+
+
 # ---------------------------------------------------------------------------
 # --reconcile-orgs never writes core.yaml (a re-dump hoists its inline
 # comments); a needed core fix is warned loudly instead.
@@ -2219,6 +2269,21 @@ def test_hf_deferred_entry_aliases_only_the_matching_canonical_key(mod):
     assert "deepseek/deepseek-reasoner" not in e["aliases"]
 
 
+def test_finalize_drops_closed_flag_on_hf_deferred_entry(mod):
+    def _entry(eid, deferred, open_weights):
+        meta = {"hf_deferred": True} if deferred else {}
+        return {"id": eid, "aliases": [], "open_weights": open_weights, "metadata": json.dumps(meta)}
+    out = {
+        e["id"]: e["open_weights"]
+        for e in mod._finalize_entries([
+            _entry("org/Repo-Closed-Flag", True, False),
+            _entry("org/Repo-Open-Flag", True, True),
+            _entry("org/minted", False, False),
+        ])
+    }
+    assert out == {"org/Repo-Closed-Flag": None, "org/Repo-Open-Flag": True, "org/minted": False}
+
+
 def test_attach_provider_aliases_hf_deferred_target_takes_models_dev_forms(mod):
     """An HF-deferred target attaches raws matching one of its id-shaped
     aliases, never a variant raw, and never one matching only through the
@@ -2509,3 +2574,85 @@ def test_fresh_entry_on_a_committed_id_is_never_renamed_to_another_committed_id(
     assert claims["google/veo-3.1-fast"] == "google/veo-3.1-fast"
     again, _ = mod._carry_forward_committed([dict(e) for e in fresh], batch)
     assert {e["id"] for e in again if "display_name" in e} == ids
+
+
+def test_carry_forward_preserves_reviewed_status_on_full_entries(cf_mod):
+    """A full committed entry that was already reviewed must not downgrade to
+    draft when its first-party lab drops it while routers still list it;
+    alias-only enrich records must never gain a review_status key."""
+    committed = [
+        dict(_cf_entry("openai/gpt-4-cftest", ["gpt-4-cftest"]), review_status="reviewed"),
+        dict(_cf_entry("openai/o1-cftest", ["o1-cftest"]), review_status="reviewed"),
+        dict(_cf_entry("openai/enrich-cftest", ["enrich-cftest"]), review_status="reviewed"),
+    ]
+    fresh = [
+        dict(_cf_entry("openai/gpt-4-cftest", ["gpt-4-cftest"]), review_status="draft"),
+        dict(_cf_entry("openai/o1_cftest", ["o1_cftest"]), review_status="draft"),
+        {"id": "openai/enrich-cftest", "aliases": ["enrich-cftest-new"]},
+    ]
+    batch, _ = cf_mod._carry_forward_committed([dict(e) for e in fresh], committed)
+    by_id = {e["id"]: e for e in batch}
+    assert by_id["openai/gpt-4-cftest"]["review_status"] == "reviewed"
+    assert by_id["openai/o1-cftest"]["review_status"] == "reviewed"
+    assert "review_status" not in by_id["openai/enrich-cftest"]
+    again, _ = cf_mod._carry_forward_committed([dict(e) for e in fresh], batch)
+    assert {e["id"]: e.get("review_status") for e in again} == {
+        e["id"]: e.get("review_status") for e in batch
+    }
+
+
+def test_reconciliation_does_not_fold_protected_multi_child_root_onto_hf_child(tmp_path):
+    """A committed multi-child family root in `_protected_roots()` must never be
+    folded onto one of its HF children by `decide_fold`, even when a fresh mint
+    carries an alias already owned by that child; survivor hygiene strips the
+    colliding alias while keeping the root canonical alive."""
+    m = load_script_module("refresh_from_modelsdev", "refresh_modelsdev_protected_root")
+    parents_yaml = tmp_path / "parents.yaml"
+    parents_yaml.write_text(
+        yaml.safe_dump([
+            {
+                "id": "Qwen/Zeta-Next-80B-Instruct",
+                "parents": [{"id": "alibaba/zeta-next-80b", "relationship": "variant", "axis": "training_stage"}],
+            },
+            {
+                "id": "Qwen/Zeta-Next-80B-Thinking",
+                "parents": [{"id": "alibaba/zeta-next-80b", "relationship": "variant", "axis": "mode"}],
+            },
+        ])
+    )
+    m.PARENTS_ENRICH_PATH = parents_yaml
+    m._PROTECTED_ROOTS = None
+    assert "alibaba/zeta-next-80b" in m._protected_roots()
+
+    existing_hf = tmp_path / "hub_stats.yaml"
+    existing_hf.write_text(
+        yaml.safe_dump([
+            {
+                "id": "Qwen/Zeta-Next-80B-Thinking",
+                "display_name": "Zeta Next 80B Thinking",
+                "org_id": "alibaba",
+                "aliases": ["qwen.zeta-next-80b"],
+                "metadata": json.dumps({"hf_id": "Qwen/Zeta-Next-80B-Thinking"}),
+                "resolution_source": "hf",
+            },
+        ])
+    )
+    generated = [
+        {
+            "id": "alibaba/zeta-next-80b",
+            "display_name": "Zeta Next 80B",
+            "org_id": "alibaba",
+            "aliases": ["qwen.zeta-next-80b", "zeta-next-80b"],
+            "metadata": "{}",
+            "review_status": "reviewed",
+        }
+    ]
+    out = m.reconcile_generated_against_existing(generated, sources=(existing_hf,))
+    by_id = {e["id"]: e for e in out}
+    assert "alibaba/zeta-next-80b" in by_id
+    assert "display_name" in by_id["alibaba/zeta-next-80b"]
+    assert "qwen.zeta-next-80b" not in (by_id["alibaba/zeta-next-80b"].get("aliases") or [])
+    assert "zeta-next-80b" in (by_id["alibaba/zeta-next-80b"].get("aliases") or [])
+    assert "alibaba/zeta-next-80b" not in (
+        by_id.get("Qwen/Zeta-Next-80B-Thinking", {}).get("aliases") or []
+    )
