@@ -195,18 +195,16 @@ class Resolver:
     ) -> ResolutionResult:
         """`check_hf=False` disables the injected HF id check for this call, so
         internal candidate probing never draws live-lookup budget."""
-        canonical_id = exact_match(raw_value, entity_type, source_config, self.store)
+        canonical_id, scoped = self.store.lookup_with_scope(
+            raw_value, entity_type, source_config
+        )
 
         hf_hit = (
             self._maybe_check_hf_id(raw_value, entity_type, canonical_id)
             if check_hf else None
         )
         # An alias scoped to this source states what the string means there, so
-        # it outranks the repo-id rule below (both read case aside); a global
-        # alias does not.
-        scoped = self.store.lookup_scoped(
-            raw_value, entity_type, source_config, case_aside=True
-        ) is not None
+        # it outranks the repo-id rule below; a global alias does not.
         if hf_hit is not None and hf_hit.verbatim and not scoped:
             if canonical_id is not None and canonical_id == hf_hit.hf_id:
                 result = self._enrich(

@@ -150,10 +150,24 @@ class AliasStore:
         source_config: Optional[str],
     ) -> Optional[str]:
         """canonical_id of the first non-rejected match, config-scoped before global."""
-        result = self.lookup_scoped(raw_value, entity_type, source_config)
-        if result is not None:
-            return result
-        return self._lookup_index.get((raw_value, entity_type, None))
+        return self.lookup_with_scope(raw_value, entity_type, source_config)[0]
+
+    def lookup_with_scope(
+        self,
+        raw_value: str,
+        entity_type: str,
+        source_config: Optional[str],
+    ) -> tuple[Optional[str], bool]:
+        """`(canonical_id, scoped)`: the match as in `lookup`, and whether it is
+        an alias scoped to ``source_config``. A model alias scoped to the source
+        matches case aside and wins over a global alias in any casing; other
+        entity types match scoped and global aliases as written."""
+        scoped = self.lookup_scoped(
+            raw_value, entity_type, source_config, case_aside=entity_type == "model"
+        )
+        if scoped is not None:
+            return scoped, True
+        return self._lookup_index.get((raw_value, entity_type, None)), False
 
     def lookup_scoped(
         self,
