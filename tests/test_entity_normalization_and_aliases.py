@@ -44,7 +44,12 @@ def test_official_org_aliases_resolve(resolver, raw_org, expected):
 @pytest.mark.parametrize(
     "raw_model,expected",
     [
+        ("google/palmyra-x-004", "writer/palmyra-x-004"),
+        ("google/palmyra-x-v2", "writer/palmyra-x-v2"),
+        ("google/palmyra-x-v3", "writer/palmyra-x-v3"),
         ("google/palmyra-x5", "writer/palmyra-x5"),
+        ("google/palmyra-x5-v1-bedrock", "writer/palmyra-x5"),
+        ("palmyra-x5-v1-bedrock", "writer/palmyra-x5"),
         ("google/palmyra-fin", "writer/palmyra-fin"),
         ("google/palmyra-med", "writer/palmyra-med"),
         ("meta-llama/DeepSeek-R1-Distill-Llama-70B", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B"),
@@ -57,25 +62,29 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
 
 
 @pytest.mark.parametrize(
-    "raw_model",
+    "raw_model,expected",
     [
-        "google/palmyra-x-004",
-        "google/palmyra-x-v2",
-        "google/palmyra-x-v3",
-        "google/palmyra-x5-v1-bedrock",
-        "palmyra-x5-v1-bedrock",
-        "google-deepmind/gemini-1.5-flash-001",
-        "google-deepmind/gemini-1.5-pro-002",
-        "openai/gpt4_0314",
-        "openai/gpt4_0613",
-        "google/gemini-2_5-pro-grounding",
+        ("google/palmyra-x-004", "writer/palmyra-x-004"),
+        ("google/palmyra-x-v2", "writer/palmyra-x-v2"),
+        ("google/palmyra-x-v3", "writer/palmyra-x-v3"),
+        ("google-deepmind/gemini-1.5-flash-001", "google/gemini-1.5-flash-001"),
+        ("google-deepmind/gemini-1.5-pro-002", "google/gemini-1.5-pro-002"),
+        ("openai/gpt4_0314", "openai/gpt-4-0314"),
+        ("openai/gpt4_0613", "openai/gpt-4-0613"),
+        ("zhipu-ai/glm-4.5-air-fp8", "zai-org/GLM-4.5-Air-FP8"),
+        ("amazon/nova-2-0-lite-reasoning", "aws/nova-2-0-lite-reasoning"),
+        ("deep-cogito/cogito-v2-1-reasoning", "deepcogito/cogito-v2-1-reasoning"),
     ],
 )
-def test_runs_that_would_pool_with_sibling_versions_stay_unresolved(resolver, raw_model):
-    # Each would land on a version or platform run of a model group that the
-    # same source also reports under another version, and scores publish per
-    # group: the two runs would become one median.
-    assert resolver.resolve(raw_model, "model").canonical_id is None
+def test_raws_reach_their_most_specific_leaf(resolver, raw_model, expected):
+    # A dated version, mode or first-party quantized build resolves to its own
+    # leaf, never to the base, whatever rewrite found it.
+    assert resolver.resolve(raw_model, "model").canonical_id == expected
+
+
+def test_grounded_run_stays_unresolved(resolver):
+    # Search grounding has no entity and no result field.
+    assert resolver.resolve("google/gemini-2_5-pro-grounding", "model").canonical_id is None
 
 
 @pytest.mark.parametrize(

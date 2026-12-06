@@ -154,12 +154,11 @@ _MODEL_ORG_PARENT_REWRITES: dict[str, str] = {
 }
 
 
-def _canon_org(prefix: str, org_map: dict, parents: bool = True) -> str:
+def _canon_org(prefix: str, org_map: dict) -> str:
     """Canonical developer org for an id-prefix (lowercase key, then
-    separator-stripped key), else the prefix itself. ``parents=False`` leaves
-    out the subsidiary-to-parent rewrite."""
+    separator-stripped key), else the prefix itself."""
     resolved = org_map.get(prefix.lower()) or org_map.get(_norm_org_key(prefix)) or prefix
-    return _MODEL_ORG_PARENT_REWRITES.get(resolved.lower(), resolved) if parents else resolved
+    return _MODEL_ORG_PARENT_REWRITES.get(resolved.lower(), resolved)
 
 
 def _orgs_agree(
@@ -167,7 +166,6 @@ def _orgs_agree(
     matched_id: str,
     org_map: Optional[dict] = None,
     known_orgs: Optional[frozenset] = None,
-    parents: bool = True,
 ) -> bool:
     """False-merge guard: True unless `raw_value` and `matched_id` carry org
     prefixes that fold to DIFFERENT developers.
@@ -183,8 +181,8 @@ def _orgs_agree(
     if "/" not in raw_value or "/" not in matched_id:
         return True
     m = org_map if org_map is not None else _ORG_ALIASES
-    ca = _canon_org(raw_value.split("/", 1)[0], m, parents)
-    cm = _canon_org(matched_id.split("/", 1)[0], m, parents)
+    ca = _canon_org(raw_value.split("/", 1)[0], m)
+    cm = _canon_org(matched_id.split("/", 1)[0], m)
     if ca == cm:
         return True
     if known_orgs is not None and ca in known_orgs and cm in known_orgs:
@@ -476,22 +474,18 @@ def _split_letter_digit_boundary(value: str) -> str | None:
     return split
 
 
-def _normalize_org(
-    value: str, org_dev_map: Optional[dict] = None, parents: bool = True
-) -> str | None:
-    """Value with a known org-alias or subsidiary prefix rewritten, or None.
-    ``parents=False`` leaves out the subsidiary-to-parent rewrite."""
+def _normalize_org(value: str, org_dev_map: Optional[dict] = None) -> str | None:
+    """Value with a known org-alias or subsidiary prefix rewritten, or None."""
     if "/" not in value:
         return None
     org, rest = value.split("/", 1)
     org_lower = org.lower()
     m = org_dev_map if org_dev_map is not None else _ORG_ALIASES
     canonical_org = m.get(org_lower) or _ORG_ALIASES.get(org_lower)
-    rewrites = _MODEL_ORG_PARENT_REWRITES if parents else {}
     if canonical_org is not None:
-        canonical_org = rewrites.get(canonical_org.lower(), canonical_org)
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(canonical_org.lower(), canonical_org)
     else:
-        canonical_org = rewrites.get(org_lower)
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(org_lower)
     if canonical_org is None or canonical_org.lower() == org_lower:
         return None
     return f"{canonical_org}/{rest}"
@@ -574,13 +568,10 @@ def fuzzy_match(
     org_dev_map: Optional[dict] = None,
     known_orgs: Optional[frozenset] = None,
     accept: Optional[Callable[[str, str], bool]] = None,
-    in_larger_group: Optional[Callable[[str], bool]] = None,
 ) -> tuple[Optional[str], float]:
     """Returns ``(canonical_id, confidence)``; canonical_id is None on no
     match. ``accept(candidate, canonical_id)`` can veto a hit (the resolver
-    vetoes one that drops a run condition it cannot report).
-    ``in_larger_group(canonical_id)`` is True for a version or mode leaf that
-    publishes under a larger model group."""
+    vetoes one that drops a run condition it cannot report)."""
     if entity_type == "benchmark":
         return _benchmark_stem_match(raw_value, alias_store, source_config)
 
@@ -598,20 +589,11 @@ def fuzzy_match(
     # leaf (`alibaba/qwen3-235b-a22b-non-thinking`) before a strip of the
     # literal id reaches its base.
     lossy: dict[str, int] = {raw_value: 0}
-    # Candidates reached only through the org-parent rewrite or the
-    # letter-digit split. Their hits, and hits whose orgs agree only through
-    # the parent rewrite, stop at ungrouped leaves: scores publish per model
-    # group, so a hit on a version leaf would pool the run with its sibling
-    # versions from the same source (epoch `gemini-1.5-flash-001` and `-002`,
-    # alpaca_eval `gpt4_0314` and `gpt4_0613`).
-    ungrouped_only: dict[str, bool] = {raw_value: False}
 
-    def add(candidate: str, parent: str, lossy_step: int, ungrouped: bool = False) -> None:
+    def add(candidate: str, parent: str, lossy_step: int) -> None:
         candidates_to_try.append(candidate)
         steps = lossy[parent] + lossy_step
         lossy[candidate] = min(lossy.get(candidate, steps), steps)
-        only = ungrouped or ungrouped_only[parent]
-        ungrouped_only[candidate] = ungrouped_only.get(candidate, only) and only
 
     # Tried before the generic strip so an aliased thinking-mode canonical
     # (`model-thinking`) wins over the drop-thinking stem (`model`).
@@ -675,7 +657,7 @@ def fuzzy_match(
     for val in [raw_value] + candidates_to_try[:]:
         rewritten = _normalize_org(val, org_dev_map)
         if rewritten:
-            add(rewritten, val, 0, rewritten != _normalize_org(val, org_dev_map, parents=False))
+            add(rewritten, val, 0)
 
     # Last, so it composes with every earlier rewrite.
     for val in [raw_value] + candidates_to_try[:]:
@@ -684,7 +666,7 @@ def fuzzy_match(
             add(collapsed, val, 0)
         split = _split_letter_digit_boundary(val)
         if split:
-            add(split, val, 0, True)
+            add(split, val, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
         for peeled in _strip_openai_iso_date(val):
@@ -705,14 +687,6 @@ def fuzzy_match(
         return (
             canonical_id is not None
             and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
-            and not (
-                in_larger_group is not None
-                and (
-                    ungrouped_only.get(candidate, False)
-                    or not _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs, parents=False)
-                )
-                and in_larger_group(canonical_id)
-            )
             and (accept is None or accept(candidate, canonical_id))
         )
 
