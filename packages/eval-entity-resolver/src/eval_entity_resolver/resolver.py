@@ -1001,9 +1001,9 @@ class Resolver:
         source_config: Optional[str],
         canonical_id: str,
         matched_entity: Optional[dict],
-    ) -> tuple[Optional[str], Optional[int]]:
-        """`(effort tier, thinking-token budget)` of the run `raw_value`
-        names, each None when absent.
+    ) -> tuple[Optional[str], Optional[int], Optional[dict[str, str]]]:
+        """`(effort tier, thinking-token budget, evaluation setup)` of the run
+        `raw_value` names, each None when absent.
 
         How a run was configured and which model ran are separate facts, and
         a trailing `-low` / `-max` can be either. Two rules, in this order:
@@ -1017,7 +1017,14 @@ class Resolver:
            one it is a variant of. `mistral-medium` and `mistral` are two
            models. It is not read at all on a model the registry knows
            produces no text: nothing reasons there, so the tier word is part
-           of the product name (Stable Diffusion 3 Medium)."""
+           of the product name (Stable Diffusion 3 Medium).
+
+        An id that states a setup (`-with-tools`) is proved stricter: the id
+        without its conditions must name the model by an alias or a lossless
+        rewrite, so no other word of the id (`-fp8`, a date) is dropped. The
+        id without the setup alone is tried first (`qwen3-max-no-tools`
+        names `qwen3-max`, and `-max` is then no tier), and a tier on a mode
+        word names only the mode leaf, as in `fuzzy_match`."""
         cs = self.canonical_store
         parents = decode_parents((matched_entity or {}).get("parents"))
         leaf = mode_leaf_run_condition(canonical_id, parents)
@@ -1025,19 +1032,51 @@ class Resolver:
 
         stated = reasoning_run_condition_of(raw_value)
         if stated is None or cs.model_generates_text(matched_entity) is False:
-            return effort, tokens
-        if (effort or not stated.effort) and (tokens or not stated.reasoning_tokens):
-            return effort, tokens
+            return effort, tokens, None
+        if (
+            (effort or not stated.effort)
+            and (tokens or not stated.reasoning_tokens)
+            and not stated.setup
+        ):
+            return effort, tokens, None
         same_model = {canonical_id, cs.parent_canonical_id("model", matched_entity)}
         same_model.discard(None)
-        for stem in stated.stems:
+
+        def named(stem: str) -> Optional[str]:
             # The stem is synthesized here, not asked about by the caller, so
             # it draws no live HF lookup, and an HF repo that happens to carry
             # its name cannot stand in for what the aliases say it names.
-            named = self.resolve(stem, "model", source_config, check_hf=False)
-            if named.canonical_id in same_model:
-                return effort or stated.effort, tokens or stated.reasoning_tokens
-        return effort, tokens
+            if not stated.setup:
+                return self.resolve(stem, "model", source_config, check_hf=False).canonical_id
+            return self._strip_free_canonical(stem, source_config)
+
+        if any(named(stem) in same_model for stem in stated.setup_stems):
+            return effort, tokens, stated.setup
+        stems = stated.kept_mode_stems() if stated.setup else stated.stems
+        if any(named(stem) in same_model for stem in stems):
+            return (
+                effort or stated.effort,
+                tokens or stated.reasoning_tokens,
+                stated.setup or None,
+            )
+        return effort, tokens, None
+
+    def _strip_free_canonical(self, value: str, source_config: Optional[str]) -> Optional[str]:
+        """The canonical `value` names by an exact or normalized alias or a
+        lossless fuzzy rewrite, or None: no suffix strip or date peel."""
+        matched = exact_match(value, "model", source_config, self.store) or normalized_match(
+            value, "model", self.store, source_config
+        )
+        if matched is None:
+            matched, _ = fuzzy_match(
+                value, "model", self.config.threshold, self.store, source_config,
+                org_dev_map=self._org_fold_map(), known_orgs=self._known_orgs(),
+                strip_free=True,
+            )
+        if matched is None:
+            return None
+        cs = self.canonical_store
+        return cs.model_metadata_fields(matched, cs.lookup("model", matched))["canonical_id"]
 
     def _keeps_stated_condition(
         self,
@@ -1046,27 +1085,37 @@ class Resolver:
         candidate: str,
         canonical_id: str,
     ) -> bool:
-        """False when the fuzzy `candidate` dropped the run condition
+        """False when the fuzzy `candidate` dropped a run condition
         `raw_value` states and the match to `canonical_id` cannot report it
         (`gpt-image-2_medium` on an image model): the result would pool that
-        run with the unconditioned one."""
+        run with the unconditioned one. The effort and budget count as one
+        condition, each setup kind as one more; a condition the candidate
+        still carries in its name was not dropped."""
         stated = reasoning_run_condition_of(raw_value)
         if stated is None or self.canonical_store is None:
             return True
         kept = reasoning_run_condition_of(candidate)
-        if kept is not None and (kept.effort, kept.reasoning_tokens) == (
-            stated.effort, stated.reasoning_tokens
-        ):
+        kept_setup = kept.setup if kept is not None else {}
+        reasoning_kept = (kept.effort, kept.reasoning_tokens) if kept else (None, None)
+        reasoning_dropped = reasoning_kept != (stated.effort, stated.reasoning_tokens)
+        setup_dropped = {
+            kind: value for kind, value in stated.setup.items()
+            if kept_setup.get(kind) != value
+        }
+        if not reasoning_dropped and not setup_dropped:
             return True
         cs = self.canonical_store
         entity = cs.lookup("model", canonical_id)
         fields = cs.model_metadata_fields(canonical_id, entity)
-        effort, tokens = self._reasoning_run_condition(
+        effort, tokens, setup = self._reasoning_run_condition(
             raw_value, source_config, fields["canonical_id"], entity
         )
-        return (stated.effort is None or effort == stated.effort) and (
-            stated.reasoning_tokens is None or tokens == stated.reasoning_tokens
-        )
+        if reasoning_dropped and not (
+            (stated.effort is None or effort == stated.effort)
+            and (stated.reasoning_tokens is None or tokens == stated.reasoning_tokens)
+        ):
+            return False
+        return all((setup or {}).get(kind) == value for kind, value in setup_dropped.items())
 
     def _enrich(
         self,
@@ -1095,7 +1144,7 @@ class Resolver:
 
         if entity_type == "model":
             fields = cs.model_metadata_fields(matched_canonical_id, matched_entity)
-            effort, reasoning_tokens = self._reasoning_run_condition(
+            effort, reasoning_tokens, run_setup = self._reasoning_run_condition(
                 raw_value, source_config, fields["canonical_id"], matched_entity
             )
             # review_status must describe the canonical the response names.
@@ -1123,6 +1172,7 @@ class Resolver:
                 inference_platform=self._host_platform(raw_value, fields["canonical_id"]),
                 reasoning_effort=effort,
                 reasoning_tokens=reasoning_tokens,
+                run_setup=run_setup,
                 resolution_source=fields.get("resolution_source"),
                 resolution_granularity=fields.get("resolution_granularity"),
                 parents=fields["parents"],
