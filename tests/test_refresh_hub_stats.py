@@ -863,6 +863,15 @@ def test_enrichment_alias_matches_only_as_written(mod):
     assert e is not None
     assert "parents" not in e
 
+    # Nor through the slugified second chance, which is not as written.
+    underscored = dict(row, baseModels={
+        "relation": "finetune",
+        "models": [{"id": "nvidia/nvidia.nemotron_nano_12b_v2"}],
+    })
+    e = mod.build_entry(underscored, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
     k2 = dict(row, id="IFM/K2-V2-Instruct", baseModels=None)
     e = mod.build_entry(k2, ORG_ALIAS_MAP, index)
     assert e is not None and e["id"] == "LLM360/K2-V2-Instruct"

@@ -510,8 +510,10 @@ def enrich_draft_from_row(
         parent_canonical = lookup_canonical(aliases_to_canonical, base_hf)
         if parent_canonical is None:
             # Second chance for an HF id not yet aliased but whose org is known.
+            # The rewritten id is not as written, so enrichment aliases (matched
+            # only as written) are not consulted for it.
             slugified, _ = hf_id_to_canonical(base_hf, org_alias_map)
-            parent_canonical = lookup_canonical(aliases_to_canonical, slugified)
+            parent_canonical = aliases_to_canonical.get(normalize(slugified))
         if parent_canonical:
             parents.append({"id": parent_canonical, "relationship": edge["relationship"]})
             # First resolved non-variant edge sets the origin, as in
