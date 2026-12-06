@@ -212,6 +212,36 @@ skip_source_ids:
 - unknown/smollm2-135m
 - unknown/smollm2-360m
 - unknown/zephyr-7b-beta
+# The same model minted under a second spelling of its developer's name; each
+# id is an alias of the surviving row (enrichments/upstream_corrections.yaml).
+- ai21-labs/jamba-1-5-large
+- ai21-labs/jamba-1-5-mini
+- ai21-labs/jamba-1-6-large
+- ai21-labs/jamba-1-6-mini
+- ai21-labs/jamba-1-7-mini
+- ai21-labs/jamba-reasoning-3b
+- ai21labs/jamba-1.5-large
+- ai21labs/jamba-1.5-mini
+- inceptionlabs/mercury-2
+- shanghai-ai-lab/internlm3-8b-instruct
+- kuaishou/kat-coder-pro
+- lg-ai/exaone-3.5-2.4b-instruct
+- lg-ai/exaone-3.5-32b-instruct
+- lg-ai/exaone-3.5-7.8b-instruct
+- longcat/longcat-flash-lite
+- spacexai/grok-4-20-multi-agent-beta
+- spacexai/grok-4-20-non
+- spacexai/grok-4-20-non-reasoning-beta
+- spacexai/grok-4-20-reasoning-beta
+- spacexai/grok-imagine-image
+- spacexai/grok-imagine-image-2-0
+- spacexai/grok-imagine-video
+- spacexai/grok-imagine-video-1-5
+- spacexai/grok-imagine-video-1-5-preview
+- spacexai/grok-stt
+- spacexai/grok-tts
+- spacexai/grok-voice-think-fast-1-0
+- spacexai/grok-voice-think-fast-2-0
 # Invented Apertus ids (HF API 401 for all four); the real repos are
 # swiss-ai/Apertus-{8B,70B}[-Instruct]-2509, curated below with these
 # spellings kept as aliases. Drops the models.dev weak stubs and the tier3
@@ -8613,7 +8643,7 @@ entries:
   - unknown/kolors
 - id: kwaikat/kat-coder-pro
   display_name: KAT Coder Pro
-  org_id: kwaikat
+  org_id: kuaishou
   family: kat-coder-pro
   architecture: null
   params_billions: null
@@ -8671,7 +8701,7 @@ entries:
   - unknown/uniworld-v2
 - id: lg/exaone-3.0
   display_name: EXAONE 3.0
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-3.0
   architecture: null
   params_billions: null
@@ -8690,7 +8720,7 @@ entries:
   - exaone-3.0
 - id: lg/exaone-3.5
   display_name: EXAONE 3.5
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-3.5
   architecture: null
   params_billions: null
@@ -8711,7 +8741,7 @@ entries:
   - unknown/exaone-3-5-2-4b
 - id: lg/exaone-deep
   display_name: EXAONE Deep
-  org_id: lg
+  org_id: LGAI-EXAONE
   family: exaone-deep
   architecture: null
   params_billions: null
@@ -13194,7 +13224,7 @@ entries:
   - unknown/Lingma Agent + Lingma SWE-GPT 7b (v0925)
 - id: meituan-longcat/LongCat-Flash-Omni
   display_name: LongCat-Flash-Omni
-  org_id: meituan-longcat
+  org_id: meituan
   open_weights: true
   aliases:
   - unknown/longcat-flash-omni

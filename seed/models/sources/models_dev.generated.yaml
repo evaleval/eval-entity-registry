@@ -23,7 +23,6 @@
 # `weak:` scalar map donated from the suppressed/folded mint; the seed
 # loader applies those only to fields every full entry left empty and
 # core.yaml does not explicitly carry.
-
 - id: Aleph-Alpha/Kolibri-1
   display_name: kolibri-1
   org_id: AlephAlpha
@@ -3101,7 +3100,7 @@
   resolution_source: models_dev
 - id: ai21-labs/ai21-jamba-1-5-large
   display_name: AI21 Jamba 1.5 Large
-  org_id: ai21-labs
+  org_id: ai21
   family: ai21-jamba-1-5-large
   architecture: null
   params_billions: null
@@ -3119,7 +3118,7 @@
   resolution_source: models_dev
 - id: ai21-labs/ai21-jamba-1-5-mini
   display_name: AI21 Jamba 1.5 Mini
-  org_id: ai21-labs
+  org_id: ai21
   family: ai21-jamba-1-5-mini
   architecture: null
   params_billions: null
@@ -19680,7 +19679,7 @@
   resolution_source: models_dev
 - id: meituan-longcat/LongCat-2.0
   display_name: LongCat-2.0
-  org_id: meituan-longcat
+  org_id: meituan
   family: null
   architecture: null
   params_billions: null
@@ -33594,7 +33593,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-4-20-multi-agent-beta
   display_name: spacexai/grok-4-20-multi-agent-beta
-  org_id: spacexai
+  org_id: xai
   family: grok-4-20-multi-agent-beta
   architecture: null
   params_billions: null
@@ -33610,7 +33609,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-4-20-non
   display_name: spacexai/grok-4-20-non
-  org_id: spacexai
+  org_id: xai
   family: grok-4-20-non
   architecture: null
   params_billions: null
@@ -33626,7 +33625,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-4-20-non-reasoning-beta
   display_name: spacexai/grok-4-20-non-reasoning-beta
-  org_id: spacexai
+  org_id: xai
   family: grok-4-20-non-reasoning-beta
   architecture: null
   params_billions: null
@@ -33642,7 +33641,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-4-20-reasoning-beta
   display_name: spacexai/grok-4-20-reasoning-beta
-  org_id: spacexai
+  org_id: xai
   family: grok-4-20-reasoning-beta
   architecture: null
   params_billions: null
@@ -33658,7 +33657,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-image
   display_name: spacexai/grok-imagine-image
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-image
   architecture: null
   params_billions: null
@@ -33674,7 +33673,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-image-2-0
   display_name: spacexai/grok-imagine-image-2-0
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-image-2-0
   architecture: null
   params_billions: null
@@ -33690,7 +33689,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-video
   display_name: spacexai/grok-imagine-video
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-video
   architecture: null
   params_billions: null
@@ -33706,7 +33705,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-video-1-5
   display_name: spacexai/grok-imagine-video-1-5
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-video-1-5
   architecture: null
   params_billions: null
@@ -33722,7 +33721,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-video-1-5-lite
   display_name: Grok Imagine Video 1.5 Lite
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-video-1-5-lite
   architecture: null
   params_billions: null
@@ -33740,7 +33739,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-imagine-video-1-5-preview
   display_name: spacexai/grok-imagine-video-1-5-preview
-  org_id: spacexai
+  org_id: xai
   family: grok-imagine-video-1-5-preview
   architecture: null
   params_billions: null
@@ -33756,7 +33755,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-stt
   display_name: spacexai/grok-stt
-  org_id: spacexai
+  org_id: xai
   family: grok-stt
   architecture: null
   params_billions: null
@@ -33772,7 +33771,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-tts
   display_name: spacexai/grok-tts
-  org_id: spacexai
+  org_id: xai
   family: grok-tts
   architecture: null
   params_billions: null
@@ -33788,7 +33787,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-voice-think-fast-1-0
   display_name: spacexai/grok-voice-think-fast-1-0
-  org_id: spacexai
+  org_id: xai
   family: grok-voice-think-fast-1-0
   architecture: null
   params_billions: null
@@ -33804,7 +33803,7 @@
   resolution_source: models_dev
 - id: spacexai/grok-voice-think-fast-2-0
   display_name: spacexai/grok-voice-think-fast-2-0
-  org_id: spacexai
+  org_id: xai
   family: grok-voice-think-fast-2-0
   architecture: null
   params_billions: null

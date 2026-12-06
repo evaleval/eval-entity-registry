@@ -123,7 +123,7 @@
 - id: stanford/Alpaca-7B
   aliases: ["tatsu-lab/alpaca-7b", "lmsys/alpaca-7b", "lmsys/alpaca_7b"]
 - id: inception/mercury-2
-  aliases: ["inception-ai/mercury-2"]
+  aliases: ["inception-ai/mercury-2", "inceptionlabs/mercury-2"]
 - id: inception/mercury-3
   aliases: ["inceptionlabs/mercury-3"]
 - id: LLM360/K2
@@ -160,3 +160,55 @@
   aliases: ["lmsys/alpaca-13b"]
 - id: LiquidAI/d1
   aliases: ["decision/d1"]
+# Twin rows under a second spelling of the developer's name, merged into the
+# developer's row (core.yaml skip_source_ids drops the twin).
+- id: ai21-labs/ai21-jamba-1-5-large
+  aliases: ["ai21-labs/jamba-1-5-large", "ai21labs/jamba-1.5-large"]
+- id: ai21-labs/ai21-jamba-1-5-mini
+  aliases: ["ai21-labs/jamba-1-5-mini", "ai21labs/jamba-1.5-mini"]
+- id: ai21/jamba-1.6-large
+  aliases: ["ai21-labs/jamba-1-6-large"]
+- id: ai21/jamba-1.6-mini
+  aliases: ["ai21-labs/jamba-1-6-mini"]
+- id: ai21/jamba-1.7-mini
+  aliases: ["ai21-labs/jamba-1-7-mini"]
+- id: ai21/jamba-reasoning-3b
+  aliases: ["ai21-labs/jamba-reasoning-3b"]
+- id: internlm/internlm3-8b-instruct
+  aliases: ["shanghai-ai-lab/internlm3-8b-instruct"]
+- id: kwaikat/kat-coder-pro
+  aliases: ["kuaishou/kat-coder-pro"]
+- id: LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct
+  aliases: ["lg-ai/exaone-3.5-2.4b-instruct"]
+- id: LGAI-EXAONE/EXAONE-3.5-32B-Instruct
+  aliases: ["lg-ai/exaone-3.5-32b-instruct"]
+- id: LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct
+  aliases: ["lg-ai/exaone-3.5-7.8b-instruct"]
+- id: meituan/longcat-flash-lite
+  aliases: ["longcat/longcat-flash-lite"]
+- id: xai/grok-4-20-multi-agent-beta
+  aliases: ["spacexai/grok-4-20-multi-agent-beta"]
+- id: xai/grok-4.20-non-reasoning
+  aliases: ["spacexai/grok-4-20-non"]
+- id: xai/grok-4-20-non-reasoning-beta
+  aliases: ["spacexai/grok-4-20-non-reasoning-beta"]
+- id: xai/grok-4-20-reasoning-beta
+  aliases: ["spacexai/grok-4-20-reasoning-beta"]
+- id: xai/grok-imagine-image
+  aliases: ["spacexai/grok-imagine-image"]
+- id: xai/grok-imagine-image-2-0
+  aliases: ["spacexai/grok-imagine-image-2-0"]
+- id: xai/grok-imagine-video
+  aliases: ["spacexai/grok-imagine-video"]
+- id: xai/grok-imagine-video-1.5
+  aliases: ["spacexai/grok-imagine-video-1-5"]
+- id: xai/grok-imagine-video-1-5-preview
+  aliases: ["spacexai/grok-imagine-video-1-5-preview"]
+- id: xai/grok-stt
+  aliases: ["spacexai/grok-stt"]
+- id: xai/grok-tts
+  aliases: ["spacexai/grok-tts"]
+- id: xai/grok-voice-think-fast-1-0
+  aliases: ["spacexai/grok-voice-think-fast-1-0"]
+- id: xai/grok-voice-think-fast-2-0
+  aliases: ["spacexai/grok-voice-think-fast-2-0"]

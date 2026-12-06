@@ -60,7 +60,7 @@
   display_name: xAI
   website: https://x.ai
   hf_org: xai-org
-  aliases: ["X AI", "x.ai", "X.AI", "x-ai", "xai-org"]
+  aliases: ["X AI", "x.ai", "X.AI", "x-ai", "xai-org", "spacexai"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -270,7 +270,7 @@
   display_name: Inception Labs
   website: https://www.inceptionlabs.ai
   hf_org: inception-ai
-  aliases: ["Inception", "inception-ai"]
+  aliases: ["Inception", "inception-ai", "inceptionlabs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -553,7 +553,7 @@
   display_name: Shanghai AI Laboratory
   website: https://www.shlab.org.cn
   hf_org: internlm
-  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory", "OpenGVLab"]
+  aliases: ["InternLM", "Shanghai AI Lab", "Shanghai AI Laboratory", "OpenGVLab", "shanghai-ai-lab"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -563,7 +563,7 @@
   display_name: LG AI Research
   website: https://www.lgresearch.ai
   hf_org: LGAI-EXAONE
-  aliases: ["LG AI Research", "LG AI", "EXAONE"]
+  aliases: ["LG AI Research", "LG AI", "EXAONE", "lg", "lg-ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -715,7 +715,7 @@
   display_name: AI21 Labs
   website: https://www.ai21.com
   hf_org: ai21labs
-  aliases: ["AI21", "AI21labs", "ai21labs"]
+  aliases: ["AI21", "AI21labs", "ai21labs", "ai21-labs"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -799,7 +799,7 @@
 - id: kuaishou
   display_name: Kuaishou
   website: https://www.kuaishou.com
-  aliases: ["Kling AI", "klingai", "KlingAI", "Kwai-Keye"]
+  aliases: ["Kling AI", "klingai", "KlingAI", "Kwai-Keye", "kwaikat"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -1026,7 +1026,7 @@
   display_name: Arcee AI
   website: https://www.arcee.ai
   hf_org: arcee-ai
-  aliases: ["Arcee AI"]
+  aliases: ["Arcee AI", "arcee"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -1045,7 +1045,7 @@
 - id: meituan
   display_name: Meituan
   website: https://www.meituan.com
-  aliases: ["Meituan"]
+  aliases: ["Meituan", "meituan-longcat", "longcat"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
