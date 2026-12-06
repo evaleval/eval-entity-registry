@@ -16,7 +16,6 @@
 # Lineage descendant pre-load (community quants/finetunes of our covered
 # models) is not done here. EEE drafts get on-demand enrichment via the
 # live hub-stats lookup at draft creation.
-
 - id: 0-hero/Matter-0.1-7B-DPO-preview
   release_date: '2024-03-19'
   tags:
@@ -7624,7 +7623,7 @@
   parents:
   - id: mistral-community/Mixtral-8x22B-v0.1
     relationship: finetune
-  lineage_origin_model_org_id: mistral-community
+  lineage_origin_model_org_id: mistralai
 - id: HuggingFaceM4/idefics-80b-instruct
   release_date: '2023-07-25'
   tags:
@@ -42450,7 +42449,7 @@
   parents:
   - id: mistral-community/Mistral-7B-v0.2
     relationship: finetune
-  lineage_origin_model_org_id: mistral-community
+  lineage_origin_model_org_id: mistralai
 - id: kaist-ai/janus-dpo-7b
   release_date: '2024-04-25'
   tags:

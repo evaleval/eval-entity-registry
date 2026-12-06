@@ -67,6 +67,10 @@ def resolver():
         ("SpaceXAI", "xai"),
         # llm-stats organisation id `inceptionlabs` (Inception).
         ("inceptionlabs", "inception"),
+        # Hub namespaces that only re-upload one lab's releases:
+        # `openai-community/gpt2`, `mistral-community/Mistral-7B-v0.2`.
+        ("openai-community", "openai"),
+        ("mistral-community", "mistralai"),
     ],
 )
 def test_observed_developer_spelling_resolves(resolver, observed, expected):
@@ -145,3 +149,46 @@ def test_one_model_row_per_model_under_a_folded_developer_spelling(
     assert resolver.resolve(raw_model, "model", source_config).canonical_id == expected
     models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
     assert raw_model == expected or raw_model not in models.index
+
+
+@pytest.mark.parametrize(
+    "raw_model,source_config,expected",
+    [
+        # GPT-2 XL (1.5B): the hub repo and the earlier curated id are one model.
+        ("openai-community/gpt2-xl", "hfopenllm_v2", "openai-community/gpt2-xl"),
+        ("openai/gpt2-xl", "epoch-ai-benchmarking", "openai-community/gpt2-xl"),
+        ("openai/gpt-2-xl", None, "openai-community/gpt2-xl"),
+        # Papers with Code's "GPT-2" records state 1,542M parameters.
+        ("openai/gpt-2", "paperswithcode", "openai-community/gpt2-xl"),
+        # GPT-2 (124M): the hub repo and the earlier curated id are one model.
+        ("openai-community/gpt2", "aixamine_hallucination", "openai-community/gpt2"),
+        ("openai/gpt2", "mmlu-winogrande-afr", "openai-community/gpt2"),
+        ("openai/gpt-2", None, "openai-community/gpt2"),
+        ("gpt2", None, "openai-community/gpt2"),
+        # Mixtral 8x22B v0.1: the community repo and Mistral AI's repo are one model.
+        ("mistral-community/Mixtral-8x22B-v0.1", "hfopenllm_v2", "mistralai/Mixtral-8x22B-v0.1"),
+        ("mistralai/Mixtral-8x22B-v0.1", "epoch-ai-benchmarking", "mistralai/Mixtral-8x22B-v0.1"),
+        ("Mixtral-8x22B-v0.1", None, "mistralai/Mixtral-8x22B-v0.1"),
+    ],
+)
+def test_reupload_and_lab_id_resolve_to_one_model(resolver, raw_model, source_config, expected):
+    assert resolver.resolve(raw_model, "model", source_config).canonical_id == expected
+
+
+# "medium" in a GPT-2 name is the model's size, not an effort tier on the 124M
+# model.
+@pytest.mark.parametrize(
+    "raw_model,expected",
+    [
+        ("openai/gpt2-medium", "openai-community/gpt2-medium"),
+        ("openai/gpt-2-medium", "openai-community/gpt2-medium"),
+        ("gpt-2-medium", "openai-community/gpt2-medium"),
+        ("together/openai-community/gpt-2-medium", "openai-community/gpt2-medium"),
+        ("openai/gpt-2-medium-high", "openai-community/gpt2-medium"),
+        ("openai/gpt2-large", "openai-community/gpt2-large"),
+        ("openai/gpt-2-large", "openai-community/gpt2-large"),
+    ],
+)
+def test_sized_gpt2_name_resolves_to_its_own_size(resolver, raw_model, expected):
+    assert resolver.resolve(raw_model, "model").canonical_id == expected
+

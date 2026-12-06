@@ -3256,13 +3256,6 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
-- id: mistral-community
-  display_name: mistral-community
-  hf_org: mistral-community
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
 - id: mixtao
   display_name: mixtao
   hf_org: mixtao
@@ -3525,13 +3518,6 @@
 - id: open-thoughts
   display_name: open-thoughts
   hf_org: open-thoughts
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: openai-community
-  display_name: openai-community
-  hf_org: openai-community
   kind: community
   tags: '[]'
   metadata: '{}'

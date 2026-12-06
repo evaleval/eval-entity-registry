@@ -34,3 +34,10 @@ prefer:
 # fake/underspecified-model handling — expand deliberately.)
 non_lineage_bases:
 - deepseek/deepseek
+# merge: {loser id: winner id} for the same model under two ids the automatic
+# fold cannot key together. The loser's id, display name and aliases move onto
+# the winner and parent edges naming the loser are repointed at seed time.
+merge:
+  # Both hub repos hold 140,620,634,112 parameters, and the community card says
+  # Mistral AI uploaded the weights to its own organisation (the mistralai repo).
+  mistral-community/Mixtral-8x22B-v0.1: mistralai/Mixtral-8x22B-v0.1

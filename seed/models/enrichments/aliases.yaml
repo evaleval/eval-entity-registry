@@ -3582,3 +3582,16 @@
 - id: bytedance/seed-2.0-pro
   aliases:
   - unknown/seed2.0-pro
+# MMLU-Pro "Mistral-7B-v0.2", reported under mistralai: the v0.2 base model.
+# Mistral AI published those weights outside the hub and the community
+# conversion is the base model's only hub repo.
+- id: mistral-community/Mistral-7B-v0.2
+  aliases:
+  - mistralai/mistral-7b-v0.2
+# "medium" is part of this model's name (GPT-2 Medium, 355M), not an effort tier.
+# Without these the matcher strips it and lands on the 124M GPT-2.
+- id: openai-community/gpt2-medium
+  aliases:
+  - openai/gpt2-medium
+  - openai/gpt-2-medium
+  - gpt-2-medium

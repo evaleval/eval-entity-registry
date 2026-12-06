@@ -26,11 +26,14 @@
   metadata: '{}'
   review_status: reviewed
 
+# `openai-community` is the Hugging Face namespace that hosts OpenAI's own
+# releases (GPT, the four GPT-2 sizes, the two GPT-2 output detectors) and
+# nothing else, so it is an alias.
 - id: openai
   display_name: OpenAI
   website: https://openai.com
   hf_org: openai
-  aliases: ["OpenAI, Inc.", "Open AI"]
+  aliases: ["OpenAI, Inc.", "Open AI", "openai-community"]
   tags: '["lab", "closed-source"]'
   kind: lab
   metadata: '{}'
@@ -98,11 +101,13 @@
   metadata: '{}'
   review_status: reviewed
 
+# `mistral-community` is a Hugging Face namespace that holds only copies of
+# Mistral AI's weights (13 repos), so it is an alias.
 - id: mistralai
   display_name: Mistral AI
   website: https://mistral.ai
   hf_org: mistralai
-  aliases: ["Mistral", "mistral-ai", "Mistral.AI"]
+  aliases: ["Mistral", "mistral-ai", "Mistral.AI", "mistral-community"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'

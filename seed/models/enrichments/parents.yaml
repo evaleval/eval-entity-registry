@@ -12127,7 +12127,7 @@
   - id: mistralai/ministral-8b
     relationship: variant
     axis: training_stage
-- id: mistralai/mistral-7b-v0.2
+- id: mistral-community/Mistral-7B-v0.2
   parents:
   - id: mistralai/mistral-7b
     relationship: finetune

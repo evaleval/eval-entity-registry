@@ -392,7 +392,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("google-deepmind/gemini-3.1-pro-preview", "google/gemini-3.1-pro-preview"),
         ("google-deepmind/gemma-4-31b-it", "google/gemma-4-31B-it"),
         # Letter-digit boundary splitting & org-verified bare-body fallback
-        ("openai/gpt2-xl", "openai/gpt-2-xl"),
+        ("openai/gpt2-xl", "openai-community/gpt2-xl"),
         ("upstage/solar-pro4", "upstage/solar-pro-4"),
         ("allen-institute-for-ai/olmo-3-1-32b-instruct", "allenai/Olmo-3.1-32B-Instruct"),
         ("thinking-machines/inkling-small", "thinkingmachines/Inkling-Small"),

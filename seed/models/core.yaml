@@ -259,6 +259,11 @@ skip_source_ids:
 - spacexai/grok-tts
 - spacexai/grok-voice-think-fast-1-0
 - spacexai/grok-voice-think-fast-2-0
+# An inferred draft for the MMLU-Pro leaderboard's "Mistral-7B-v0.2" (the
+# leaderboard lists the Instruct model as a separate entry). It is the v0.2 base
+# model, whose only hub repo is mistral-community/Mistral-7B-v0.2; the draft id
+# is an alias of that row.
+- mistralai/mistral-7b-v0.2
 # Invented Apertus ids (HF API 401 for all four); the real repos are
 # swiss-ai/Apertus-{8B,70B}[-Instruct]-2509, curated below with these
 # spellings kept as aliases. Drops the models.dev weak stubs and the tier3
@@ -11282,25 +11287,32 @@ entries:
   - unknown/gpt-3-text-davinci-001
   - unknown/gpt-3-davinci-v1
   - unknown/text-davinci-001
-- id: openai/gpt-2
+# OpenAI's 124M GPT-2, keyed by the hub repo that hosts OpenAI's weights (card:
+# "the smallest version of GPT-2, with 124M parameters"; `gpt2` is that repo's
+# short hub id). The earlier curated id openai/gpt-2 is an alias.
+- id: openai-community/gpt2
+  resolution_source: hf
   display_name: GPT-2
   org_id: openai
   family: gpt-2
   architecture: null
-  params_billions: null
   parents: []
   open_weights: true
-  release_date: null
   input_modalities: null
   output_modalities: null
   tags:
   - open-weight
-  metadata: '{}'
+  metadata: '{"hf_id": "openai-community/gpt2"}'
   review_status: reviewed
   aliases:
+  - openai/gpt-2
   - unknown/gpt-2-0-1b
   - gpt2
-- id: openai/gpt-2-xl
+# OpenAI's 1.5B GPT-2 XL, keyed by its hub repo (card: "the 1.5B parameter
+# version of GPT-2 ... Developed by: OpenAI"). The earlier curated id
+# openai/gpt-2-xl is an alias.
+- id: openai-community/gpt2-xl
+  resolution_source: hf
   display_name: GPT-2 XL
   org_id: openai
   family: gpt-2-xl
@@ -11308,18 +11320,25 @@ entries:
   params_billions: 1.5
   parents: []
   open_weights: true
-  release_date: null
   input_modalities: null
   output_modalities: null
   tags:
   - open-weight
-  metadata: '{}'
+  metadata: '{"hf_id": "openai-community/gpt2-xl"}'
   review_status: reviewed
   aliases:
+  - openai/gpt-2-xl
+  - openai/gpt2-xl
   - unknown/gpt-2-1-5b
   - unknown/gpt-2-xl
   - gpt2-xl
   - gpt-2-xl
+  scoped_aliases:
+    # Papers with Code files the GPT-2 paper's results under the name "GPT-2"
+    # with num_parameters 1542000000, the 1.5B model (LAMBADA perplexity 8.63,
+    # WikiText-2 18.34).
+    paperswithcode:
+    - openai/gpt-2
 - id: openai/gpt-3
   display_name: openai/gpt-3
   org_id: null
