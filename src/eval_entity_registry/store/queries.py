@@ -125,18 +125,6 @@ def decode_parents(value) -> list[dict]:
     return []
 
 
-def is_identity_edge(p: dict) -> bool:
-    """A parent edge a model group follows: the child is the same model."""
-    rel = p.get("relationship")
-    if rel == "quantized":
-        return True
-    # `version` = dated snapshot of the pointer; `mode` = runtime reasoning
-    # toggle of the same weights. chat/instruct carry `training_stage`.
-    if rel == "variant" and p.get("axis") in ("version", "mode"):
-        return True
-    return False
-
-
 def derive_model_lineage_fields(store: RegistryStore) -> dict[str, int]:
     """Populate the denormalized lineage columns from `canonical_models.parents`
     (caches recomputed on every seed/refresh; returns counts for logging).
@@ -235,8 +223,18 @@ def derive_model_lineage_fields(store: RegistryStore) -> dict[str, int]:
             visited.add(next_id)
             current = next_id
 
+    def _is_identity_edge(p: dict) -> bool:
+        rel = p.get("relationship")
+        if rel == "quantized":
+            return True
+        # `version` = dated snapshot of the pointer; `mode` = runtime reasoning
+        # toggle of the same weights. chat/instruct carry `training_stage`.
+        if rel == "variant" and p.get("axis") in ("version", "mode"):
+            return True
+        return False
+
     def _walk_group(start: str) -> str:
-        """`_walk(is_identity_edge)` restricted to same-org edges: a community
+        """`_walk(_is_identity_edge)` restricted to same-org edges: a community
         quant (`unsloth/...-bnb-4bit` of `microsoft/phi-4`) keeps its own group
         so its scores never merge into the base lab's model; the edge still
         feeds `lineage_origin_model_id`."""
@@ -247,7 +245,7 @@ def derive_model_lineage_fields(store: RegistryStore) -> dict[str, int]:
             edges = parents_by_id.get(current, []) or []
             candidate_ids = [
                 p["id"] for p in edges
-                if isinstance(p, dict) and is_identity_edge(p) and p.get("id")
+                if isinstance(p, dict) and _is_identity_edge(p) and p.get("id")
                 and cur_org is not None
                 and org_by_id.get(p["id"]) == cur_org
             ]

@@ -503,34 +503,72 @@ def test_core_explicit_null_blocks_weak_fill(fresh_seed_env):
     assert row["release_date"] == "2025-12-01", "absent core key must accept weak fill"
 
 
-def test_generated_identity_edge_does_not_cross_curated_training_stage(fresh_seed_env):
-    """A generated `quantized` edge to the base cannot put a model whose
-    curated edge is `training_stage` into the base's group; a generated
-    edge beside a curated version edge is kept."""
+def test_curated_relation_for_a_pair_replaces_the_generated_one(fresh_seed_env):
+    """A generated `quantized` edge and a curated `training_stage` edge for the
+    same parent: the curated relation stands whole (no stale axis), so the
+    model stays out of the base's group."""
     import json as _json
     seed_dir, fixtures_dir = fresh_seed_env
     (seed_dir / "models" / "sources" / "hub.generated.yaml").write_text(yaml.safe_dump([
         {"id": "lab/m-base", "display_name": "M Base", "org_id": "lab"},
-        {"id": "lab/m", "display_name": "M", "org_id": "lab"},
         {"id": "lab/m-instruct", "display_name": "M Instruct", "org_id": "lab",
          "parents": [{"id": "lab/m-base", "relationship": "quantized"}]},
-        {"id": "lab/m-instruct-0905", "display_name": "M Instruct 0905", "org_id": "lab",
-         "parents": [{"id": "lab/m-instruct", "relationship": "variant", "axis": "version"}]},
+        {"id": "lab/m-0905", "display_name": "M 0905", "org_id": "lab",
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "version"}]},
     ]))
     (seed_dir / "models" / "enrichments" / "parents.yaml").write_text(yaml.safe_dump([
         {"id": "lab/m-instruct",
-         "parents": [{"id": "lab/m", "relationship": "variant", "axis": "training_stage"}]},
-        {"id": "lab/m-instruct-0905",
-         "parents": [{"id": "lab/m", "relationship": "variant", "axis": "version"}]},
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}]},
+        {"id": "lab/m-0905", "parents": [{"id": "lab/m-base", "relationship": "finetune"}]},
     ]))
     _seed(seed_dir)
 
     df = _read_models(fixtures_dir).set_index("id")
-    instruct = _json.loads(df.loc["lab/m-instruct", "parents"])
-    assert [p["id"] for p in instruct] == ["lab/m"]
+    assert _json.loads(df.loc["lab/m-instruct", "parents"]) == [
+        {"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}
+    ]
     assert df.loc["lab/m-instruct", "model_group_id"] == "lab/m-instruct"
-    dated = {p["id"] for p in _json.loads(df.loc["lab/m-instruct-0905", "parents"])}
-    assert dated == {"lab/m-instruct", "lab/m"}
+    assert _json.loads(df.loc["lab/m-0905", "parents"]) == [
+        {"id": "lab/m-base", "relationship": "finetune"}
+    ]
+
+
+@pytest.mark.parametrize("layout", ["split", "all-curated"])
+def test_edges_to_different_parents_group_the_same_in_any_layer(fresh_seed_env, layout):
+    """Typed edges to two different parents mean the same whichever seed layer
+    holds each: a dated instruct with a training-stage parent and a version
+    parent, and a community quant with a finetune and a quantized parent."""
+    seed_dir, fixtures_dir = fresh_seed_env
+    generated = [
+        {"id": "lab/m-base", "display_name": "M Base", "org_id": "lab"},
+        {"id": "lab/m-instruct", "display_name": "M Instruct", "org_id": "lab"},
+        {"id": "lab/m-instruct-1201", "display_name": "M Instruct 1201", "org_id": "lab"},
+        {"id": "community/m-4bit", "display_name": "M 4bit", "org_id": "community"},
+    ]
+    identity = {
+        "lab/m-instruct-1201": {"id": "lab/m-instruct", "relationship": "variant", "axis": "version"},
+        "community/m-4bit": {"id": "lab/m-instruct", "relationship": "quantized"},
+    }
+    curated = [
+        {"id": "lab/m-instruct-1201",
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}]},
+        {"id": "community/m-4bit", "parents": [{"id": "lab/m-base", "relationship": "finetune"}]},
+    ]
+    if layout == "split":
+        for e in generated:
+            if e["id"] in identity:
+                e["parents"] = [identity[e["id"]]]
+    else:
+        for e in curated:
+            e["parents"].append(identity[e["id"]])
+    (seed_dir / "models" / "sources" / "hub.generated.yaml").write_text(yaml.safe_dump(generated))
+    (seed_dir / "models" / "enrichments" / "parents.yaml").write_text(yaml.safe_dump(curated))
+    _seed(seed_dir)
+
+    df = _read_models(fixtures_dir).set_index("id")
+    assert df.loc["lab/m-instruct-1201", "model_group_id"] == "lab/m-instruct"
+    assert df.loc["community/m-4bit", "model_group_id"] == "community/m-4bit"
+    assert df.loc["community/m-4bit", "lineage_origin_model_id"] == "lab/m-base"
 
 
 def test_two_weak_values_tiebreak_first_file_first_record(fresh_seed_env):

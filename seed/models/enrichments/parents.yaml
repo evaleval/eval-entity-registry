@@ -12096,6 +12096,11 @@
   - id: mistralai/ministral-3-8b
     relationship: variant
     axis: training_stage
+  # The card: "the instruct post-trained version in FP8" of the Base; the hub
+  # tags that base_model as quantized.
+  - id: mistral/ministral-3-8b-base-2512
+    relationship: variant
+    axis: training_stage
 - id: mistralai/ministral-3b-2410
   parents:
   - id: mistralai/ministral-3b
