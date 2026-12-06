@@ -480,8 +480,6 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
         # Artificial Analysis's two creator slugs are one source model (one
         # model and creator UUID, "K2-V2 (High)"): the Instruct model.
         ("ifm/k2-v2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
-        ("IFM/K2-V2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
-        ("Ifm/K2-v2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
         ("mbzuai/k2-v2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
         # Elsewhere the string is the base checkpoint's repo id.
         ("ifm/k2-v2", None, "IFM/K2-V2"),

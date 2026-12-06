@@ -41,13 +41,11 @@ class AliasStore:
         self._normalized_cache: dict[tuple[str, Optional[str]], dict[str, str]] = {}
         self._candidates_cache: dict[tuple[str, Optional[str]], list[tuple[str, str]]] = {}
         self._lookup_index: dict[tuple[str, str, Optional[str]], str] | None = None
-        self._scoped_casefold_index: dict[tuple[str, str, str], str] = {}
 
     def _ensure_lookup_index(self) -> None:
         if self._lookup_index is not None:
             return
         self._lookup_index = {}
-        self._scoped_casefold_index = {}
         df = self._df[self._df["status"] != "rejected"]
         for _, row in df.iterrows():
             # NaN != None as a dict key: global aliases must be keyed by None
@@ -57,8 +55,6 @@ class AliasStore:
                 sc = None
             key = (row["raw_value"], row["entity_type"], sc)
             self._lookup_index[key] = row["canonical_id"]
-            if sc is not None:
-                self._scoped_casefold_index[(row["raw_value"].lower(), row["entity_type"], sc)] = row["canonical_id"]
 
     def _invalidate_caches(self) -> None:
         self._normalized_cache.clear()
@@ -150,27 +146,12 @@ class AliasStore:
         source_config: Optional[str],
     ) -> Optional[str]:
         """canonical_id of the first non-rejected match, config-scoped before global."""
-        result = self.lookup_scoped(raw_value, entity_type, source_config)
-        if result is not None:
-            return result
-        return self._lookup_index.get((raw_value, entity_type, None))
-
-    def lookup_scoped(
-        self,
-        raw_value: str,
-        entity_type: str,
-        source_config: Optional[str],
-        case_aside: bool = False,
-    ) -> Optional[str]:
-        """canonical_id of a non-rejected alias scoped to ``source_config``, or
-        None. ``case_aside`` also matches an alias equal apart from case."""
         self._ensure_lookup_index()
-        if not source_config:
-            return None
-        hit = self._lookup_index.get((raw_value, entity_type, source_config))
-        if hit is None and case_aside:
-            hit = self._scoped_casefold_index.get((raw_value.lower(), entity_type, source_config))
-        return hit
+        if source_config:
+            result = self._lookup_index.get((raw_value, entity_type, source_config))
+            if result is not None:
+                return result
+        return self._lookup_index.get((raw_value, entity_type, None))
 
     # ------------------------------------------------------------------
     # Writes (in-memory only; caller is responsible for persistence)

@@ -83,24 +83,6 @@ def test_verbatim_hit_beats_disagreeing_exact_alias():
         "granularity": None, "hf_repo_id": "acme/Widget-7B-FP8"}
 
 
-def test_alias_scoped_to_the_source_beats_a_verbatim_hit():
-    # A source-scoped alias states what the string means in that source; the
-    # same string elsewhere is still the HF repo.
-    store = _store_with_aliases(
-        ("acme/widget-7b", "model", "acme/Widget-7B-Instruct", "board", "confirmed"))
-    checker = CountingChecker({
-        "acme/widget-7b": HfIdHit(
-            hf_id="acme/Widget-7B", verbatim=True, source="hub_stats_index"),
-        "ACME/Widget-7b": HfIdHit(
-            hf_id="acme/Widget-7B", verbatim=True, source="hub_stats_index"),
-    })
-    resolver = Resolver(store, hf_id_checker=checker)
-    assert resolver.resolve("acme/widget-7b", "model", "board").canonical_id == "acme/Widget-7B-Instruct"
-    assert resolver.resolve("ACME/Widget-7b", "model", "board").canonical_id == "acme/Widget-7B-Instruct"
-    assert resolver.resolve("acme/widget-7b", "model", "other").canonical_id == "acme/Widget-7B"
-    assert resolver.resolve("acme/widget-7b", "model").canonical_id == "acme/Widget-7B"
-
-
 def test_verbatim_hit_recovers_true_casing_over_byte_equal_alias():
     # A lowercased draft alias exists byte-equal to the raw value, but the
     # row is NOT HF-attested (no canonical_store at all here), so the
