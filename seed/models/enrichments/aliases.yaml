@@ -2306,10 +2306,6 @@
 - id: meta/llama-3.3-70b-instruct-turbo
   aliases:
   - Llama 3.3 70B Instruct Turbo
-- id: meta/muse-glimmer-30b
-  aliases:
-  # AA drops the size token; nothing normalizes muse-glimmer to the 30B leaf.
-  - meta/muse-glimmer
 - id: meta/muse-spark
   aliases:
   - Muse Spark
@@ -2707,7 +2703,6 @@
 - id: openai/codex
   aliases:
   - Codex
-  - code-davinci-002
   - unknown/codex-code-davinci-002
   - unknown/davinci-codex-long-prompt
   - unknown/davinci-codex-medium-prompt
@@ -3557,9 +3552,11 @@
 - id: ByteDance-Seed/seed-oss-36b-base-w-syn.
   aliases:
   - Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
-- id: bytedance/doubao-seed-2-1-pro
+# HELM's "gpt2" deployment loads openai-community/gpt2 (helm model_deployments:
+# huggingface/gpt2, pretrained_model_name_or_path openai-community/gpt2).
+- id: openai-community/gpt2
   aliases:
-  - bytedance/doubao-seed-2.1-pro-260628
+  - openai/gpt2
 - id: openai/o4-mini-2025-04-16
   aliases:
   - unknown/o4-mini-2025-04-16
