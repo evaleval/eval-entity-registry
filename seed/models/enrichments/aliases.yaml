@@ -228,6 +228,7 @@
     # string is the base checkpoint's repo id.
     artificial-analysis-llms:
     - ifm/k2-v2
+    - IFM/K2-V2
 - id: MarinaraSpaghetti/NemoMix-Unleashed-12B
   aliases:
   - mistralai/nemomix-unleashed-12b
