@@ -163,9 +163,10 @@ def test_an_unresolved_name_reports_no_effort(resolver):
     [
         # The registry holds a thinking-mode model: the budget is run on it.
         ("anthropic/claude-opus-4-thinking-16k", "anthropic/claude-opus-4-thinking", None, 16000),
-        # A tier after the budget: the fuzzy step lands on the plain model,
-        # and both conditions are still reported.
-        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4", "high", 120000),
+        # A tier after the budget reaches what the budget alone does, with
+        # both conditions reported.
+        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4-thinking", "high", 120000),
+        ("anthropic/claude-opus-4-thinking-120k-bedrock", "anthropic/claude-opus-4-thinking", None, 120000),
         # No thinking-mode model: the budget is run on the plain model.
         ("anthropic/claude-sonnet-5-thinking-8k", "anthropic/claude-sonnet-5", None, 8000),
     ],
