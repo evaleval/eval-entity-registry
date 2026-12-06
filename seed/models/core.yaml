@@ -305,6 +305,20 @@ skip_source_ids:
 - openai/gpt-6.2-sol-healthcare                   # distinct model vs configuration of the base model is not settled
 - scaledown/toolcall                              # developer not confirmed from its own site
 entries:
+# IFM's K2-V2 base checkpoint (HF IFM/K2-V2, created 2025-12-01; LLM360/K2-V2
+# redirects to it and its card loads it under that name). K2-V2-Instruct is a
+# separate model.
+- id: IFM/K2-V2
+  display_name: K2-V2
+  org_id: IFM
+  open_weights: true
+  release_date: '2025-12-01'
+  aliases:
+  - LLM360/K2-V2
+  - K2-V2
+  metadata: '{"hf_id": "IFM/K2-V2"}'
+  resolution_source: hf
+  review_status: reviewed
 - id: meta-models/Muse-Glimmer-30B
   display_name: Muse Glimmer 30B
   org_id: meta

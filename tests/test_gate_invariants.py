@@ -779,6 +779,10 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     # Sao10K's model mis-attributed to `meta/`; the corrected id also moves the
     # size token -> sao10k/l3-lunaris-8b.
     "meta/l3-8b-lunaris",
+    # Artificial Analysis's unsuffixed "K2-V2 (high)" run is K2-V2-Instruct at
+    # high effort (IFM's card: one checkpoint, effort set in the chat template)
+    # -> LLM360/K2-V2-Instruct.
+    "mbzuai/k2-v2",
 }) | _INVENTED_WRONG_ORG_IDS
 
 # Snapshot aliases whose attribution was itself wrong. Keyed by bare raw_value
@@ -1706,6 +1710,12 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     # now reach the v0.1 preview entities.
     "redpajama-incite-base-7b",
     "redpajama-incite-instruct-7b",
+    # The K2-V2 base checkpoint (IFM/K2-V2; LLM360/K2-V2 redirects there) is not
+    # Artificial Analysis's K2-V2 run, which is K2-V2-Instruct.
+    "K2-V2",
+    "LLM360/K2-V2",
+    # One OpenAI API model; openai/codex also holds the 2025 Codex agent.
+    "code-davinci-002",
 }) | _INVENTED_WRONG_ORG_IDS
 
 
