@@ -1,18 +1,15 @@
-# Curated total parameter counts (billions) for open-weight canonicals whose
-# Hugging Face weights lack hub-stats safetensors metadata or live on a leaf
-# checkpoint. Verified against official Hugging Face model cards and safetensors.
+# Curated total parameter counts (billions) for canonicals that the hub-stats
+# refresh leaves without one. One definition, the one the refresh publishes
+# (scripts/refresh_from_hub_stats.py, services/hub_stats.approx_params_billions):
+# the stored parameter count of the model's own Hugging Face safetensors
+# weights, `safetensors.total` or the sum over dtypes, in billions to 2 decimals.
+# A card or paper figure is a different count and is not used. An API id carries
+# a repo's count only when a saved source names that exact release; an id whose
+# facts span releases gets none.
 # Never mints canonicals; merges onto existing entries via cli.py _merge_into.
 
-- id: LLM360/K2-Chat
-  params_billions: 65.0
-- id: LLM360/K2-V2-Instruct
-  params_billions: 70.0
-- id: TinyLlama/TinyLlama_v1.1
-  params_billions: 1.1
 - id: XiaomiMiMo/MiMo-V2.5-Pro
-  params_billions: 1020.0
-- id: alibaba/qwen3-next
-  params_billions: 80.0
+  params_billions: 1023.18
 - id: alpindale/WizardLM-2-8x22B
   params_billions: 140.62
 - id: cohere/cohere-command-r-plus-08-2024
@@ -25,50 +22,30 @@
   params_billions: 111.06
 - id: cohere/command-a-vision
   params_billions: 111.87
-- id: cohere/command-r
-  params_billions: 34.98
 - id: cohere/command-r7b
   params_billions: 8.03
 - id: deepcogito/cogito-v2.1
-  params_billions: 671.0
+  params_billions: 671.02
 - id: deepseek-ai/DeepSeek-V4-Flash
-  params_billions: 284.0
+  params_billions: 290.94
 - id: deepseek-ai/DeepSeek-V4-Flash-0731
-  params_billions: 284.0
+  params_billions: 304.18
 - id: deepseek-ai/DeepSeek-V4-Pro-0813
-  params_billions: 1598.84
+  params_billions: 1650.5
 - id: deepseek-ai/DeepSeek-V4.1-Flash-1017
   params_billions: 763.21
 - id: deepseek/deepseek-chat-v3-0324
   params_billions: 684.49
 - id: deepseek/deepseek-chat-v3.1
-  params_billions: 671.0
-- id: google/flan-ul2
-  params_billions: 20.0
-- id: google/mt5-base
-  params_billions: 0.58
-- id: google/mt5-small
-  params_billions: 0.3
-- id: google/mt5-xl
-  params_billions: 3.7
-- id: google/mt5-xxl
-  params_billions: 13.0
+  params_billions: 684.49
 - id: internlm/intern-s1
-  params_billions: 241.0
-- id: internlm/internlm2-1_8b
-  params_billions: 1.8
-- id: meta/muse-glimmer-30b
-  params_billions: 30.0
+  params_billions: 240.71
+- id: meta-models/Muse-Glimmer-30B
+  params_billions: 29.78
 - id: microsoft/Phi-3-mini-4k-instruct
   params_billions: 3.82
-- id: microsoft/WizardLM-2-8x22B
-  params_billions: 140.62
 - id: microsoft/phi-4
   params_billions: 14.66
-- id: minimax/minimax-m2-5-lightning
-  params_billions: 228.69
-- id: minimax/minimax-m2.7-highspeed
-  params_billions: 228.69
 - id: minimax/minimax-m2p7
   params_billions: 228.69
 - id: mistral-community/Mixtral-8x22B-v0.1
@@ -79,61 +56,37 @@
   params_billions: 125.03
 - id: mistralai/devstral-2512
   params_billions: 125.03
-- id: mistralai/devstral-small
-  params_billions: 23.57
-- id: mistralai/magistral-small
-  params_billions: 24.01
-- id: mistralai/mistral-large
-  params_billions: 123.0
-- id: mistralai/mistral-large-3
-  params_billions: 675.0
 - id: mistralai/mistral-nemo
   params_billions: 12.25
-- id: mistralai/mixtral-8x22b
-  params_billions: 140.62
 - id: mistralai/mixtral-8x22b-instruct
-  params_billions: 140.62
+  params_billions: 140.63
 - id: mistralai/mixtral-8x7b
   params_billions: 46.7
 - id: mistralai/mixtral-8x7b-instruct
   params_billions: 46.7
 - id: mistralai/open-mistral-nemo
   params_billions: 12.25
-- id: mistralai/pixtral-large
-  params_billions: 124.0
-- id: moonshotai/kimi-k2
-  params_billions: 1026.41
 - id: moonshotai/kimi-k2-thinking-turbo
   params_billions: 1026.41
-- id: moonshotai/kimi-vl-a3b
-  params_billions: 16.0
 - id: moonshotai/kimi-vl-a3b-instruct
-  params_billions: 16.0
+  params_billions: 16.41
 - id: nvidia/nemotron-3-super
   params_billions: 123.61
-- id: openai/gpt-2
-  params_billions: 0.14
-- id: openchat/openchat_3.5
-  params_billions: 7.24
-- id: stabilityai/StableBeluga2
-  params_billions: 70.0
 - id: unsloth/Phi-3-mini-4k-instruct
   params_billions: 3.82
 - id: unsloth/phi-4
   params_billions: 14.66
-- id: xai-org/grok-1
-  params_billions: 314.0
 - id: xiaomi/mimo-v2.6-flash
   params_billions: 310.76
 - id: xiaomi/mimo-v2.6-pro
   params_billions: 1024.22
 - id: zai-org/GLM-5.2
-  params_billions: 744.0
+  params_billions: 753.33
 - id: zai-org/GLM-5.3
-  params_billions: 744.0
+  params_billions: 753.33
 - id: zai-org/GLM-5.3-Flash
-  params_billions: 320.0
+  params_billions: 321.32
 - id: zai/z-ai-glm-5-3-flash
-  params_billions: 320.0
+  params_billions: 321.32
 - id: zai/zai-org-glm-5-2
-  params_billions: 744.0
+  params_billions: 753.33
