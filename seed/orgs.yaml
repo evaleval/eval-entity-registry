@@ -1076,3 +1076,15 @@
   kind: lab
   metadata: '{}'
   review_status: reviewed
+
+# The WizardLM team's Hugging Face organisation is `WizardLMTeam` ("WizardLM
+# Team"); the old `WizardLM/*` repo ids redirect there, and sources still
+# report the old namespace.
+- id: WizardLMTeam
+  display_name: WizardLM Team
+  hf_org: WizardLMTeam
+  aliases: ["wizardlm"]
+  tags: '[]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed

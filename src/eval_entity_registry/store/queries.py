@@ -371,12 +371,16 @@ def derive_model_lineage_fields(store: RegistryStore) -> dict[str, int]:
     store.set_table("canonical_models", df)
 
     # Every org the prefix rule derived must exist in canonical_orgs; an
-    # uncatalogued uploader gets a community row (as in `_ensure_hf_org`).
+    # uncatalogued uploader gets a community row (as in `_ensure_hf_org`),
+    # named in the namespace casing its HF-sourced models show.
     if org_prefix_updates:
         odf = store.table("canonical_orgs")
         have = set(odf["id"])
         missing = sorted({o for o in org_prefix_updates.values() if o not in have})
         if missing:
+            from eval_entity_registry.lib.seed_io import apply_namespace_casing, hf_namespace_casing
+
+            casing = hf_namespace_casing(df.loc[df["resolution_source"] == "hf", "id"])
             cols = list(odf.columns)
             new_rows = []
             for o in missing:
@@ -385,6 +389,7 @@ def derive_model_lineage_fields(store: RegistryStore) -> dict[str, int]:
                 for c, v in (("tags", "[]"), ("metadata", "{}"), ("review_status", "reviewed")):
                     if c in r:
                         r[c] = v
+                apply_namespace_casing(r, casing)
                 new_rows.append(r)
             store.set_table(
                 "canonical_orgs", pd.concat([odf, pd.DataFrame(new_rows)], ignore_index=True)

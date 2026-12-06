@@ -13779,7 +13779,7 @@ entries:
   - unknown/vpgtrans
 - id: wizardlm/wizardcoder-python-7b
   display_name: WizardCoder Python 7B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardcoder-python-7b
   architecture: null
   params_billions: 7.0
@@ -13800,7 +13800,7 @@ entries:
   - unknown/wizardcoder-7b
 - id: wizardlm/wizardlm-2-7b
   display_name: WizardLM-2 7B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardlm-2-7b
   architecture: null
   params_billions: 7.0
@@ -13819,7 +13819,7 @@ entries:
   - unknown/wizardlm-2-7b
 - id: wizardlm/wizardmath-13b
   display_name: WizardMath 13B
-  org_id: wizardlm
+  org_id: WizardLMTeam
   family: wizardmath-13b
   architecture: null
   params_billions: 13.0

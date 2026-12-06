@@ -17389,7 +17389,7 @@
   metadata: '{}'
   aliases:
   - together/RedPajama-INCITE-Base-v1-3B
-  org_id: together
+  org_id: togethercomputer
 - id: together/RedPajama-INCITE-Instruct-v1-3B
   display_name: together/RedPajama-INCITE-Instruct-v1-3B
   resolution_source: inferred
@@ -17398,7 +17398,7 @@
   metadata: '{}'
   aliases:
   - together/RedPajama-INCITE-Instruct-v1-3B
-  org_id: together
+  org_id: togethercomputer
 - id: together/redpajama-incite-3b-chat
   display_name: together/redpajama-incite-3b-chat
   resolution_source: inferred
@@ -17407,7 +17407,7 @@
   metadata: '{}'
   aliases:
   - together/redpajama-incite-3b-chat
-  org_id: together
+  org_id: togethercomputer
 - id: together/redpajama-incite-3b-instruct
   display_name: together/redpajama-incite-3b-instruct
   resolution_source: inferred
@@ -17416,7 +17416,7 @@
   metadata: '{}'
   aliases:
   - together/redpajama-incite-3b-instruct
-  org_id: together
+  org_id: togethercomputer
 - id: togethercomputer/falcon-40b
   display_name: togethercomputer/falcon-40b
   resolution_source: inferred
@@ -18338,7 +18338,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-13b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-2-8x22b
   display_name: wizardlm/wizardlm-2-8x22b
   resolution_source: inferred
@@ -18347,7 +18347,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-2-8x22b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-30b
   display_name: wizardlm/wizardlm-30b
   resolution_source: inferred
@@ -18356,7 +18356,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-30b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: writer/InstructPalmyra-30B
   display_name: writer/InstructPalmyra-30B
   resolution_source: inferred

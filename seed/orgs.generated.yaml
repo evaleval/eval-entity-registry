@@ -5063,8 +5063,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: alpha-vllm
-  display_name: alpha-vllm
-  hf_org: alpha-vllm
+  display_name: Alpha-VLLM
+  hf_org: Alpha-VLLM
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5126,8 +5126,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: c10x
-  display_name: c10x
-  hf_org: c10x
+  display_name: C10X
+  hf_org: C10X
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5189,8 +5189,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: deepfloyd
-  display_name: deepfloyd
-  hf_org: deepfloyd
+  display_name: DeepFloyd
+  hf_org: DeepFloyd
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5231,8 +5231,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: efficient-large-model
-  display_name: efficient-large-model
-  hf_org: efficient-large-model
+  display_name: Efficient-Large-Model
+  hf_org: Efficient-Large-Model
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5252,8 +5252,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: essentialai
-  display_name: essentialai
-  hf_org: essentialai
+  display_name: EssentialAI
+  hf_org: EssentialAI
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5371,8 +5371,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: interfaze
-  display_name: interfaze
-  hf_org: interfaze
+  display_name: InterFaze
+  hf_org: InterFaze
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5434,8 +5434,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: languagebind
-  display_name: languagebind
-  hf_org: languagebind
+  display_name: LanguageBind
+  hf_org: LanguageBind
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5455,8 +5455,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: lin-chen
-  display_name: lin-chen
-  hf_org: lin-chen
+  display_name: Lin-Chen
+  hf_org: Lin-Chen
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5518,8 +5518,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: mbzuai
-  display_name: mbzuai
-  hf_org: mbzuai
+  display_name: MBZUAI
+  hf_org: MBZUAI
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5581,15 +5581,15 @@
   metadata: '{}'
   review_status: reviewed
 - id: motif-technologies
-  display_name: motif-technologies
-  hf_org: motif-technologies
+  display_name: Motif-Technologies
+  hf_org: Motif-Technologies
   kind: community
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
 - id: mplug
-  display_name: mplug
-  hf_org: mplug
+  display_name: mPLUG
+  hf_org: mPLUG
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5609,8 +5609,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: nanbeige
-  display_name: nanbeige
-  hf_org: nanbeige
+  display_name: Nanbeige
+  hf_org: Nanbeige
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5742,8 +5742,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: phind
-  display_name: phind
-  hf_org: phind
+  display_name: Phind
+  hf_org: Phind
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5770,8 +5770,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: pixart-alpha
-  display_name: pixart-alpha
-  hf_org: pixart-alpha
+  display_name: PixArt-alpha
+  hf_org: PixArt-alpha
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5826,8 +5826,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: raifle
-  display_name: raifle
-  hf_org: raifle
+  display_name: rAIfle
+  hf_org: rAIfle
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -5889,8 +5889,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: servicenow
-  display_name: servicenow
-  hf_org: servicenow
+  display_name: ServiceNow
+  hf_org: ServiceNow
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6015,15 +6015,15 @@
   metadata: '{}'
   review_status: reviewed
 - id: vision-cair
-  display_name: vision-cair
-  hf_org: vision-cair
+  display_name: Vision-CAIR
+  hf_org: Vision-CAIR
   kind: community
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
 - id: vita-mllm
-  display_name: vita-mllm
-  hf_org: vita-mllm
+  display_name: VITA-MLLM
+  hf_org: VITA-MLLM
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6052,13 +6052,6 @@
 - id: wannaphong
   display_name: wannaphong
   hf_org: wannaphong
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: wizardlm
-  display_name: wizardlm
-  hf_org: wizardlm
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6281,8 +6274,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: mindai
-  display_name: mindai
-  hf_org: mindai
+  display_name: MindAI
+  hf_org: MindAI
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6316,8 +6309,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: xingchen-agi
-  display_name: xingchen-agi
-  hf_org: xingchen-agi
+  display_name: XingChen-AGI
+  hf_org: XingChen-AGI
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6351,8 +6344,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: ricursiveai
-  display_name: ricursiveai
-  hf_org: ricursiveai
+  display_name: ricursiveAI
+  hf_org: ricursiveAI
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6400,8 +6393,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: jiunsong
-  display_name: jiunsong
-  hf_org: jiunsong
+  display_name: Jiunsong
+  hf_org: Jiunsong
   kind: community
   tags: '[]'
   metadata: '{}'
@@ -6414,8 +6407,8 @@
   metadata: '{}'
   review_status: reviewed
 - id: radixark
-  display_name: radixark
-  hf_org: radixark
+  display_name: RadixArk
+  hf_org: RadixArk
   kind: community
   tags: '[]'
   metadata: '{}'

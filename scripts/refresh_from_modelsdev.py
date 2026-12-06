@@ -48,6 +48,9 @@ class UnionFind:
 from eval_entity_registry.lib.collision_fold import _bsizes, collision_key
 from eval_entity_registry.lib.seed_io import (
     WEAK_SCALAR_FIELDS,
+    apply_namespace_casing,
+    hf_namespace_casing,
+    load_hub_stats_index,
     resolve_oracle_path,
     safe_load_yaml,
 )
@@ -1193,8 +1196,6 @@ HF_ORACLE_JSON = resolve_oracle_path()
 # The published HF id index (local fixture, else the dataset copy) is the
 # generator's only HF knowledge: no per-model HF API calls.
 HUB_STATS_INDEX_PATH = REPO_ROOT / "fixtures" / "hub_stats_index.parquet"
-HF_DATASET_REPO = "evaleval/entity-registry-data"
-HUB_STATS_INDEX_TABLE = "hub_stats_index"
 
 _HF_AUTHORITY: dict[str, dict[str, str]] | None = None
 _INDEX_AUTHORITY: dict[str, dict[str, str]] | None = None
@@ -1319,27 +1320,7 @@ def _build_hf_authority(
 
 
 def _load_hub_stats_index(path: Path = HUB_STATS_INDEX_PATH):
-    """The published HF id index as a DataFrame (`id`, `downloads`): local
-    fixture, else the dataset copy; neither fails loudly so the cron never
-    silently mints what is on HF."""
-    import pandas as pd
-
-    if path.exists():
-        return pd.read_parquet(path, columns=["id", "downloads"])
-    try:
-        from huggingface_hub import hf_hub_download
-
-        local = hf_hub_download(
-            repo_id=HF_DATASET_REPO,
-            filename=f"{HUB_STATS_INDEX_TABLE}/part-0.parquet",
-            repo_type="dataset",
-        )
-    except Exception as exc:
-        raise RuntimeError(
-            f"hub_stats_index unavailable: no {path} and the dataset copy "
-            f"({HF_DATASET_REPO}) could not be fetched: {exc}"
-        ) from exc
-    return pd.read_parquet(local, columns=["id", "downloads"])
+    return load_hub_stats_index(path)
 
 
 def _build_index_authority(
@@ -1382,6 +1363,18 @@ def _index_ids() -> dict[str, str]:
     if _INDEX_IDS is None:
         _index_authority()
     return _INDEX_IDS or {}
+
+
+_NAMESPACE_CASING: dict[str, str] | None = None
+
+
+def _namespace_casing() -> dict[str, str]:
+    """{lowercased HF namespace: its casing} over the hub index, for the
+    `display_name` / `hf_org` of community org rows."""
+    global _NAMESPACE_CASING
+    if _NAMESPACE_CASING is None:
+        _NAMESPACE_CASING = hf_namespace_casing(_load_hub_stats_index()["id"].tolist())
+    return _NAMESPACE_CASING
 
 
 def _merge_authorities(
@@ -3373,12 +3366,15 @@ def regenerate_catalog(full: list[dict], adopt_migration: bool = False) -> None:
     }
     missing = sorted(referenced - curated_org_ids - gen_org_ids)
     if missing:
+        casing = _namespace_casing()
         for oid in missing:
-            gen_orgs.append({
+            row = {
                 "id": oid, "display_name": oid, "hf_org": oid,
                 "kind": "community", "tags": "[]", "metadata": "{}",
                 "review_status": "reviewed",
-            })
+            }
+            apply_namespace_casing(row, casing)
+            gen_orgs.append(row)
         gen_header = (
             ORGS_GENERATED_PATH.read_text().split("\n- ", 1)[0].rstrip()
             if ORGS_GENERATED_PATH.exists() else ""
@@ -3555,7 +3551,12 @@ def reconcile_all_orgs(write_core: bool = False) -> None:
             "kind": "community", "tags": "[]", "metadata": "{}",
             "review_status": "reviewed",
         })
-    if not missing and not pruned:
+    # Every generated row, new or committed, takes the namespace casing the
+    # hub attests (a row minted from a lowercase org_id would otherwise
+    # publish `mplug` for HF's `mPLUG`).
+    casing = _namespace_casing()
+    recased = [e["id"] for e in gen_orgs if apply_namespace_casing(e, casing)]
+    if not missing and not pruned and not recased:
         print("[refresh] org-reconcile: no dangling org_ids", file=sys.stderr)
         return
     gen_header = (
@@ -3568,7 +3569,8 @@ def reconcile_all_orgs(write_core: bool = False) -> None:
         gen_header + "\n" + yaml.safe_dump(gen_orgs, sort_keys=False, allow_unicode=True, width=200)
     )
     print(f"[refresh] org-reconcile: minted {len(missing)} community org(s), pruned "
-          f"{len(pruned)} stale twin(s) (e.g. mint {missing[:4]}, prune {pruned[:4]})", file=sys.stderr)
+          f"{len(pruned)} stale twin(s), recased {len(recased)} "
+          f"(e.g. mint {missing[:4]}, prune {pruned[:4]}, recase {recased[:4]})", file=sys.stderr)
 
 
 def main() -> int:
