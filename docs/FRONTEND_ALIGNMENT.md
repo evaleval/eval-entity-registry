@@ -44,10 +44,10 @@ via `parent_org_id`:
 ### Official Lab Set (`kind: lab`)
 The frontend's `OFFICIAL_DEVELOPER_NAMES` (`lib/known-developers.ts`) mirrors
 `canonical_orgs.kind == 'lab'`. Promoting research labs and open consortia
-(`Swiss AI Initiative`, `QCRI`, `Thinking Machines`, `EuroLLM`, `Inception42`,
+(`Swiss AI Initiative`, `QCRI`, `Thinking Machines Lab`, `UTTER Project`, `Inception42`,
 `Ant Group`, `Institute of Foundation Models`, `HUMAIN`, `Together AI`, `Arcee AI`, `OpenBMB`,
 `Shanghai AI Laboratory`, `Essential AI`, `Poolside`, `Salesforce`, `BAAI`,
-`Meituan`, `Contextual AI`, `Huawei`, `Intel`, `Zyphra`, `Prime Intellect`,
+`Meituan`, `Contextual AI`, `Huawei Noah & USTC`, `Intel`, `Zyphra`, `Prime Intellect`,
 `Princeton NLP`, `LMSYS`, `TIGER-Lab`, `Fireworks AI`, `Kuaishou`) in
 `seed/orgs.yaml` keeps the registry as the single source of truth so future
 snapshots emit clean display names and `kind = 'lab'` directly.
@@ -62,14 +62,20 @@ snapshots emit clean display names and `kind = 'lab'` directly.
   `google/palmyra-x5-v1-bedrock` reaches `writer/palmyra-x5` with
   `inference_platform` `amazon-bedrock`.
 - **Evaluation scaffold / mode suffixes** (`strategies/fuzzy.py`):
-  Harness suffixes (`-provider-adapter`, `-w-tools`, `-with-tools`,
-  `-no-tools`, `-agent-swarm`, `-claude-code`, etc.) peel in up to 2 fuzzy
-  passes without touching genuine product tiers (`gpt-5-mini`, `qwen3-max`,
-  `mistral-medium`). Thinking-off suffixes (`-no-thinking`, `-non-thinking`)
-  are not peeled: thinking off is a mode leaf in the base model's group, so
-  such a raw resolves through the leaf's aliases and stays unresolved where no
-  leaf is registered. A peel that drops an effort or budget the result cannot
-  report is vetoed.
+  The fuzzy pass peels the suffixes in `_STRIP_SUFFIXES` (BFCL `-fc` and
+  `-prompt`, reasoning effort, `-hf`, quantization) in up to 2 passes without
+  touching genuine product tiers (`gpt-5-mini`, `qwen3-max`,
+  `mistral-medium`). Harness, tools and scaffold suffixes (`-provider-adapter`,
+  `-w-tools`, `-with-tools`, `-no-tools`, `-agent-swarm`, `-claude-code`,
+  etc.) are not peeled: the resolution result has no field for those run
+  conditions, so peeling them would pool conditioned runs with the base
+  model's runs. Such a raw resolves only through a registered alias.
+  Thinking-off suffixes (`-no-thinking`, `-non-thinking`) are not peeled
+  either: thinking off is a mode leaf in the base model's group, so such a raw
+  resolves through the leaf's aliases and stays unresolved where no leaf is
+  registered. The spellings `-nothinking`, `-nothink` and `-thinking-none`
+  are still in the list, unchanged from before this work. A peel that drops
+  an effort or budget the result cannot report is vetoed.
 - **Most specific entity**: every rewrite (the `google-deepmind` parent
   rewrite, the letter-digit split, the bare-body fallback) returns the most
   specific registered entity: the dated version, mode or quantized leaf. The
