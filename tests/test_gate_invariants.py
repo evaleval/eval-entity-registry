@@ -784,6 +784,9 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
 # Snapshot aliases whose attribution was itself wrong. Keyed by bare raw_value
 # or (entity_type, raw_value).
 _ORACLE_ALIAS_EXEMPT: frozenset = frozenset({
+    # A grounded (search tool) run of Gemini 2.5 Pro is a different run from the
+    # base model; the resolver result has no field for tools, so no_match.
+    ("model", "gemini-2.5-pro-grounding"),
     # `vercel` is an inference platform (seed/inference_platforms.yaml), not a
     # developer; the host prefix is stripped, so no_match is correct.
     ("org", "vercel"),
@@ -1682,6 +1685,7 @@ def test_canonical_id_prefix_is_external_or_folds_to_org(models_df, hf_to_dev):
 # Curated corrections: raws whose pre-migration resolution was itself a
 # mis-attribution. Reviewed exceptions only.
 _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
+    "gemini-2.5-pro-grounding",  # grounded run, not the base model (no tools field)
     "z-ai-glm-5-turbo",     # turbo is a sibling product, not the GLM-5 base
     "z-ai-glm-5v-turbo",    # same correction for 5V
     # Raw now reaches the true product entity; the old home was a near-miss.
