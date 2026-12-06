@@ -138,6 +138,8 @@
   aliases: ["muse/muse-spark-1.3"]
 - id: meta/muse-wonder-1-0
   aliases: ["muse/muse-wonder-1.0"]
+- id: xai/grok-2-1212
+  aliases: ["grok/grok-2-1212"]
 - id: openai/gpt-4o-search
   aliases: ["openai/api-gpt-4o-search"]
 - id: aws/nova-2-0-lite-reasoning

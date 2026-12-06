@@ -73,6 +73,14 @@ def test_observed_developer_spelling_resolves(resolver, observed, expected):
     assert resolver.resolve(observed, "org").canonical_id == expected
 
 
+def test_family_name_prefix_resolves_to_the_labs_model(resolver):
+    # Inspect logs write the xAI API prefix `grok/` where the organisation goes.
+    assert resolver.resolve("grok/grok-2-1212", "model", "GAIA").canonical_id == "xai/grok-2-1212"
+    assert resolver.resolve("grok", "org").canonical_id != "xai"
+    models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
+    assert "grok/grok-2-1212" not in models.index
+
+
 @pytest.mark.parametrize(
     "raw_model,source_config,expected",
     [

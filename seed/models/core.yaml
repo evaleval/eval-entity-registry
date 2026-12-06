@@ -212,6 +212,10 @@ skip_source_ids:
 - unknown/smollm2-135m
 - unknown/smollm2-360m
 - unknown/zephyr-7b-beta
+# Inspect's provider prefix for the xAI API written as the organisation
+# (`grok/grok-2-1212`); the raw id is an alias of xai/grok-2-1212
+# (enrichments/upstream_corrections.yaml).
+- grok/grok-2-1212
 # The same model minted under a second spelling of its developer's name; each
 # id is an alias of the surviving row (enrichments/upstream_corrections.yaml).
 - ai21-labs/jamba-1-5-large
