@@ -149,13 +149,16 @@ def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, bas
 @pytest.mark.parametrize(
     "raw,canonical_id,effort",
     [
-        # A mode+effort tail resolves only with the tier reported.
-        ("google/gemini-3.1-flash-live-preview-thinking-high", "google/gemini-3.1-flash-live-preview", "high"),
-        ("google/gemini-3.1-flash-live-preview-thinking-minimal", "google/gemini-3.1-flash-live-preview", "minimal"),
-        ("google/gemini-3-flash_thinking-minimal", "google/gemini-3-flash", "minimal"),
-        ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7", "max"),
-        # The registered mode leaf wins over the base.
-        ("amazon/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning", "low"),
+        # A tier on a mode word with no mode leaf registered stays unresolved,
+        # as the mode word alone does: the tier does not say the run thought.
+        ("google/gemini-3.1-flash-live-preview-thinking-high", None, None),
+        ("google/gemini-3-flash_thinking-minimal", None, None),
+        ("anthropic/claude-opus-4-7-thinking-max", None, None),
+        ("anthropic/claude-opus-4-7-thinking", None, None),
+        # The registered effort leaf, whichever org spelling names it.
+        ("amazon/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning-low", "low"),
+        ("aws/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning-low", "low"),
+        ("amazon/nova-2-0-omni-reasoning-medium", "aws/nova-2-0-omni-reasoning-medium", "medium"),
         # Thinking off reaches the mode leaf.
         ("Qwen/Qwen3.6-35B-A3B_no_thinking", "alibaba/qwen3.6-35b-a3b-non-thinking", None),
         ("alibaba/qwen3-6-35b-a3b-non-reasoning", "alibaba/qwen3.6-35b-a3b-non-thinking", None),

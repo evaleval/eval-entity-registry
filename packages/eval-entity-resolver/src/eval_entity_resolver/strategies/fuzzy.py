@@ -85,17 +85,14 @@ _STRIP_SUFFIXES = [
 # Tail patterns applied after the literal suffixes; each must anchor on `$`.
 _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
     # Drops the whole thinking-budget tail (`-thinking-16k` → base); the
-    # `_THINKING_BUDGET_PRESERVE_RE` candidate is tried first so an aliased
-    # thinking-mode canonical wins when it exists.
+    # mode-leaf stem (`-thinking`) is tried first so an aliased thinking-mode
+    # canonical wins when it exists.
     re.compile(r"[-_]thinking[-_]\d+k$", re.IGNORECASE),
     # A trailing packed date (`-20251101`) is deliberately NOT stripped: that
     # always lands on the bare family and loses the snapshot's identity and
     # `release_date`. Snapshots are minted as their own canonicals with a
     # version edge instead, and an aliased snapshot wins before fuzzy runs.
 ]
-
-# Keeps `-thinking`, drops only the `-Nk` budget.
-_THINKING_BUDGET_PRESERVE_RE = re.compile(r"(.*[-_]thinking)[-_]\d+k$", re.IGNORECASE)
 
 # ---------------------------------------------------------------------------
 # Benchmark run-configuration vocabulary
@@ -442,7 +439,14 @@ def _strip_loss(value: str, stripped: str) -> int:
     mode token as well (`-thinking-16k` to the base) is lossy, so a registered
     mode leaf is tried first."""
     stated = reasoning_run_condition_of(value)
-    return 0 if stated is not None and stripped == stated.stems[0] else 1
+    if stated is None:
+        return 1
+    if stripped == stated.stems[0]:
+        return 0
+    # `-thinking-32k-high` to `-thinking-32k`: the tier went, the rest of the
+    # condition stays in the name.
+    kept = reasoning_run_condition_of(stripped)
+    return 0 if kept is not None and kept.stems[0] == stated.stems[0] else 1
 
 
 # ``qwen-2-72b`` ↔ ``qwen2-72b``. Safe because distinguishing tokens sit on the
@@ -595,19 +599,6 @@ def fuzzy_match(
         steps = lossy[parent] + lossy_step
         lossy[candidate] = min(lossy.get(candidate, steps), steps)
 
-    # Tried before the generic strip so an aliased thinking-mode canonical
-    # (`model-thinking`) wins over the drop-thinking stem (`model`).
-    preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
-    if preserve_match:
-        add(preserve_match.group(1), raw_value, _strip_loss(raw_value, preserve_match.group(1)))
-    # `model-thinking-high`: the peel below reaches `model-thinking`; the
-    # model itself is the other name `reasoning_run_condition_of` reads the
-    # tier off, so the match reports it.
-    stated = reasoning_run_condition_of(raw_value)
-    if stated is not None and stated.reasoning_tokens is None:
-        for stem in stated.stems[1:]:
-            add(stem, raw_value, _strip_loss(raw_value, stem))
-
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
     suffix_capture = _strip_host_suffix(raw_value)
@@ -626,6 +617,21 @@ def fuzzy_match(
             break
         add(stripped, cur, _strip_loss(cur, stripped))
         cur = stripped
+
+    # A thinking-budget tail stacked with a tier or a host
+    # (`model-thinking-120k-high`, `model-thinking-16k-bedrock`) reaches what
+    # the single budget suffix does: a budget leaf the peel reached
+    # (`model-thinking-32k`), then the mode leaf `model-thinking`, else the
+    # model, whose budget says it thought; tier, budget and host are reported.
+    # A tier on a mode word (`model-thinking-high`) reaches the mode leaf by the
+    # peel and nothing broader: the tier alone does not say the run thought.
+    stated = reasoning_run_condition_of(raw_value)
+    if stated is not None and stated.reasoning_tokens is not None:
+        for stem in stated.stems:
+            add(stem, raw_value, _strip_loss(raw_value, stem))
+            host_stem = _strip_host_suffix(stem)
+            if host_stem:
+                add(host_stem[0], stem, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
         unsplit = _drop_bogus_hyphen_split_org(val)

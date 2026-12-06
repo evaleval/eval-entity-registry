@@ -146,6 +146,14 @@
   aliases: ["amazon/nova-2-0-lite-reasoning-low"]
 - id: aws/nova-2-0-lite-reasoning-medium
   aliases: ["amazon/nova-2-0-lite-reasoning-medium"]
+- id: aws/nova-2-0-omni-reasoning-low
+  aliases: ["amazon/nova-2-0-omni-reasoning-low"]
+- id: aws/nova-2-0-omni-reasoning-medium
+  aliases: ["amazon/nova-2-0-omni-reasoning-medium"]
+- id: aws/nova-2-0-pro-reasoning-low
+  aliases: ["amazon/nova-2-0-pro-reasoning-low"]
+- id: aws/nova-2-0-pro-reasoning-medium
+  aliases: ["amazon/nova-2-0-pro-reasoning-medium"]
 - id: trillionlabs/tri-21b-think-v0-5
   aliases: ["trillion-labs/tri-21b-think-v0-5"]
 - id: stanford/alpaca-13b
