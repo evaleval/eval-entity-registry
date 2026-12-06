@@ -13101,7 +13101,7 @@ entries:
   resolution_source: hf
   review_status: reviewed
 - id: mbzuai/k2-v2
-  display_name: K2-V2 (high)
+  display_name: K2-V2
   org_id: IFM
   aliases:
   - ifm/k2-v2
