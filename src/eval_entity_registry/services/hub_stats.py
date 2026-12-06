@@ -45,6 +45,26 @@ def normalize(s: str) -> str:
     return re.sub(r"[/_.:\-]+", "-", s.lower()).strip("-")
 
 
+class AliasIndex(dict):
+    """`normalize(form) -> canonical id` for registry ids and source aliases,
+    plus `cased`: aliases that match only as written, case aside. Enrichment
+    aliases go there: the normaliser folds `.`, `_` and `/` together, so a
+    hand-written alias like `nvidia/nvidia.nemotron-nano-12b-v2` would claim
+    the different HF repo `nvidia/NVIDIA-Nemotron-Nano-12B-v2`."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cased: dict[str, str] = {}
+
+
+def lookup_canonical(index: dict[str, str], form: str) -> Optional[str]:
+    """Canonical id for `form` in an alias index (normalized forms first)."""
+    hit = index.get(normalize(form))
+    if hit is None and isinstance(index, AliasIndex):
+        hit = index.cased.get(form.lower())
+    return hit
+
+
 def slugify(value: str) -> str:
     """Lowercase, drop display-only punctuation, collapse whitespace and
     underscores to dashes. Preserves dots so canonical ids like
@@ -290,7 +310,7 @@ def infer_family_parent_edge(
         candidates.append(m.group(1))
 
     for cand in candidates:
-        canonical = aliases_to_canonical.get(normalize(cand))
+        canonical = lookup_canonical(aliases_to_canonical, cand)
         if not canonical:
             continue
         if target_canonical is not None and canonical == target_canonical:
@@ -487,12 +507,11 @@ def enrich_draft_from_row(
     lineage_origin_org_id: Optional[str] = None
     for edge in extract_base_models(row.get("baseModels")):
         base_hf = edge["id"]
-        n = normalize(base_hf)
-        parent_canonical = aliases_to_canonical.get(n)
+        parent_canonical = lookup_canonical(aliases_to_canonical, base_hf)
         if parent_canonical is None:
             # Second chance for an HF id not yet aliased but whose org is known.
             slugified, _ = hf_id_to_canonical(base_hf, org_alias_map)
-            parent_canonical = aliases_to_canonical.get(normalize(slugified))
+            parent_canonical = lookup_canonical(aliases_to_canonical, slugified)
         if parent_canonical:
             parents.append({"id": parent_canonical, "relationship": edge["relationship"]})
             # First resolved non-variant edge sets the origin, as in

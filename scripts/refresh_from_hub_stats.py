@@ -49,6 +49,7 @@ import yaml
 from eval_entity_registry.lib.seed_io import build_hf_to_dev_from_orgs_yaml, load_entries_from_yaml
 
 from eval_entity_registry.services.hub_stats import (
+    AliasIndex,
     HUB_STATS_LOCAL_PARQUET_ENV,
     QUERY_COLUMNS,
     approx_params_billions as _approx_params_billions,
@@ -57,6 +58,7 @@ from eval_entity_registry.services.hub_stats import (
     extract_license as _extract_license,
     filter_useful_tags as _filter_useful_tags,
     hf_id_to_canonical_cased,
+    lookup_canonical,
     normalize as _normalize,
     slugify as _slugify,
 )
@@ -164,10 +166,11 @@ def load_org_alias_to_canonical() -> dict[str, str]:
     return out
 
 
-def load_existing_canonical_aliases() -> dict[str, str]:
+def load_existing_canonical_aliases() -> AliasIndex:
     """{normalized HF-shaped surface form -> canonical id} over every model
-    source's ids and `/`-containing aliases."""
-    out: dict[str, str] = {}
+    source's ids and `/`-containing aliases; enrichment aliases match only as
+    written, case aside (`AliasIndex.cased`)."""
+    out = AliasIndex()
 
     # A canonical's own id outranks another canonical's alias for the same
     # normalized form, so ids are registered first.
@@ -176,7 +179,7 @@ def load_existing_canonical_aliases() -> dict[str, str]:
             cid = e.get("id")
             if cid:
                 out.setdefault(_normalize(cid), cid)
-    for path in (*_MODEL_SOURCES, *_ALIAS_ENRICHMENTS):
+    for path in _MODEL_SOURCES:
         for e in load_entries_from_yaml(path):
             cid = e.get("id")
             if not cid:
@@ -184,6 +187,14 @@ def load_existing_canonical_aliases() -> dict[str, str]:
             for a in (e.get("aliases") or []):
                 if isinstance(a, str) and "/" in a:
                     out.setdefault(_normalize(a), cid)
+    for path in _ALIAS_ENRICHMENTS:
+        for e in load_entries_from_yaml(path):
+            cid = e.get("id")
+            if not cid:
+                continue
+            for a in (e.get("aliases") or []):
+                if isinstance(a, str) and "/" in a:
+                    out.cased.setdefault(a.lower(), cid)
     return out
 
 
@@ -372,11 +383,11 @@ def build_entry(
     if hf_to_dev is None:
         hf_to_dev = build_hf_to_dev()
     canonical_id, _ = hf_id_to_canonical_cased(hf_id, hf_to_dev)
-    norm_canon = _normalize(canonical_id)
-    if norm_canon not in aliases_to_canonical:
-        return None
     # The registry's own spelling of the canonical id.
-    canonical_id = aliases_to_canonical[norm_canon]
+    found = lookup_canonical(aliases_to_canonical, canonical_id)
+    if found is None:
+        return None
+    canonical_id = found
 
     if ambiguous_canonicals and canonical_id in ambiguous_canonicals:
         return None
@@ -391,7 +402,7 @@ def build_entry(
         if a == canonical_id:
             return False
         n = _normalize(a)
-        if aliases_to_canonical.get(n, canonical_id) != canonical_id:
+        if (lookup_canonical(aliases_to_canonical, a) or canonical_id) != canonical_id:
             return False
         if cid_norms.get(n, canonical_id) != canonical_id:
             return False
@@ -419,7 +430,7 @@ def build_entry(
     # not itself a canonical, the claim would trip the canonical-id-equals-hf-id
     # gate; the alias still resolves, so drop only the claim.
     if "metadata" in enrichment and hf_id != canonical_id:
-        if aliases_to_canonical.get(_normalize(hf_id)) != hf_id:
+        if lookup_canonical(aliases_to_canonical, hf_id) != hf_id:
             try:
                 meta = json.loads(enrichment["metadata"])
             except (ValueError, TypeError):

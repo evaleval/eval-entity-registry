@@ -831,3 +831,38 @@ def test_no_hf_api_request_without_fallback_flag(mod, live_env, monkeypatch):
         ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"])],
     )
     assert mod.main() == 0
+
+
+def test_enrichment_alias_matches_only_as_written(mod):
+    """A hand-written enrichment alias matches a hub id only as written, case
+    aside: the Bedrock-style `nvidia/nvidia.nemotron-nano-12b-v2` must not
+    claim the different repo `nvidia/NVIDIA-Nemotron-Nano-12B-v2`, which the
+    normaliser folds to the same form."""
+    index = mod.AliasIndex({
+        "nvidia-nvidia-nemotron-nano-9b-v2": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+    })
+    index.cased["nvidia/nvidia.nemotron-nano-12b-v2"] = "nvidia.nemotron-nano-12b-v2"
+    index.cased["ifm/k2-v2-instruct"] = "LLM360/K2-V2-Instruct"
+    row = {
+        "id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+        "author": "nvidia",
+        "createdAt": datetime(2025, 8, 18),
+        "tags": ["safetensors"],
+        "cardData": None,
+        "safetensors": {"total": 8_888_000_000},
+        "baseModels": {
+            "relation": "finetune",
+            "models": [{"id": "nvidia/NVIDIA-Nemotron-Nano-12B-v2"}],
+        },
+        "library_name": "transformers",
+        "pipeline_tag": "text-generation",
+        "downloadsAllTime": 1000,
+        "likes": 50,
+    }
+    e = mod.build_entry(row, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
+    k2 = dict(row, id="IFM/K2-V2-Instruct", baseModels=None)
+    e = mod.build_entry(k2, ORG_ALIAS_MAP, index)
+    assert e is not None and e["id"] == "LLM360/K2-V2-Instruct"
