@@ -7,7 +7,10 @@ auto-create), so every EEE id that still returns no_match after the Tier-1/2
 sources + curation must be seeded.
 
 1. Resolves every EEE id (the keys of `hf_model_id_resolution.json`) against
-   the current fixtures + seed YAML and collects the no_match residual.
+   the current fixtures + seed YAML and collects the residual: no_match, or a
+   committed draft whose forms do not name exactly one same model
+   (`same_identity_target`). Every form of a draft that does is folded onto
+   that model.
 2. Mints a stable canonical for each residual id, with the raw EEE id as an
    exact alias:
    - org present (`org/name`): canonical id `{org}/{name}` verbatim, org_id
@@ -38,6 +41,7 @@ from typing import Optional
 
 import yaml
 
+from eval_entity_registry.lib.model_identity import retirement_keys
 from eval_entity_registry.lib.seed_io import (
     build_hf_to_dev_from_orgs_yaml,
     resolve_oracle_path,
@@ -149,6 +153,21 @@ def _non_tier3_defining_ids() -> set[str]:
     return ids
 
 
+def _non_tier3_record_ids() -> set[str]:
+    """Ids keyed by any record (full entry or enrich record) of a non-tier3
+    generated source."""
+    ids: set[str] = set()
+    for n in ("hf_oracle", "models_dev", "hub_stats", "models_dev_catalog"):
+        p = SOURCES_DIR / f"{n}.generated.yaml"
+        if not p.exists():
+            continue
+        d = yaml.safe_load(p.read_text())
+        for e in (d.get("entries") if isinstance(d, dict) else d) or []:
+            if isinstance(e, dict) and e.get("id"):
+                ids.add(e["id"])
+    return ids
+
+
 def _clean_resolver() -> Resolver:
     """Resolver from fixtures with this generator's own prior output
     (`resolution_source == 'inferred'` rows and their alias rows) filtered
@@ -160,7 +179,7 @@ def _clean_resolver() -> Resolver:
     models = cs._tables.get("model")
     inferred_ids: set[str] = set()
     if models is not None and not models.empty and "resolution_source" in models:
-        mask = models["resolution_source"] == "inferred"
+        mask = (models["resolution_source"] == "inferred").fillna(False).astype(bool)
         inferred_ids = set(models.loc[mask, "id"].astype(str))
         cs._tables["model"] = models.loc[~mask].reset_index(drop=True)
         cs._index.clear()
@@ -195,6 +214,40 @@ def _clean_resolver() -> Resolver:
             aliases_df = aliases_df.loc[keep].reset_index(drop=True)
     alias_store = AliasStore(aliases_df, read_only=True)
     return Resolver(alias_store, canonical_store=cs)
+
+
+def identity_index(resolver: Resolver, hf_to_dev: dict[str, str]) -> dict[tuple, set[str]]:
+    """{retirement key -> canonical ids} over every model canonical of
+    `resolver` and every alias form the resolver honours for an unscoped
+    lookup (no rejected or config-scoped rows)."""
+    models = resolver.canonical_store._tables.get("model")
+    live = set(models["id"].astype(str)) if models is not None and not models.empty else set()
+    idx: dict[tuple, set[str]] = {}
+
+    def add(form: str, cid: str) -> None:
+        for k in retirement_keys(form, hf_to_dev):
+            idx.setdefault(k, set()).add(cid)
+
+    for cid in live:
+        add(cid, cid)
+    for form, cid in resolver.store.get_all_for_type("model", None):
+        if str(cid) in live:
+            add(str(form), str(cid))
+    return idx
+
+
+def same_identity_target(
+    raw: str, hit: Optional[str], idx: dict[tuple, set[str]], hf_to_dev: dict[str, str]
+) -> Optional[str]:
+    """The canonical that states `raw`'s retirement key on its id or a declared
+    alias form: the resolver's `hit` when it is one of them, else the only
+    one. None when none or several (other than `hit`) do."""
+    owners: set[str] = set()
+    for k in retirement_keys(raw, hf_to_dev):
+        owners |= idx.get(k, set())
+    if hit in owners:
+        return hit
+    return next(iter(owners)) if len(owners) == 1 else None
 
 
 def _load_curated_orgs() -> list[dict]:
@@ -272,7 +325,7 @@ def mint_collision_decision(
                    models sharing a slug); suffix-disambiguate.
     - 'mint'     — no collision.
 
-    `resolver_hit` is `resolver.resolve(cid, "model").canonical_id is not None`,
+    `resolver_hit` is an exact or normalized `resolver.resolve(cid, "model")` hit,
     passed in so the policy is testable without a resolver."""
     from eval_entity_resolver.normalization import normalize as _rnz
 
@@ -569,6 +622,7 @@ def main() -> None:
     core_norm_index = build_core_norm_index(core_doc)
 
     r = _clean_resolver()
+    same_idx = identity_index(r, hf_to_dev)
 
     # A residual that is the same model as a real HF repo under a
     # dev-org-decoupled id (`cohere/c4ai...` vs `CohereLabs/c4ai...`) defers to
@@ -692,13 +746,16 @@ def main() -> None:
     # double-claim the raw at seed time.
     curated_claims = _curated_claim_forms()
 
-    # --- curated-keyed entity retention --------------------------------------
-    # A prior full entry whose id a curated record keys is an entity by
-    # curation's declaration (enrich records never materialize a canonical),
-    # so it is retained unless another source now defines the id. Registered
-    # up front so the residual pass folds respelled raws onto it.
+    # --- keyed entity retention ----------------------------------------------
+    # A prior full entry whose id a curated record or another source's enrich
+    # record keys stays an entity: the seed materializes a canonical from any
+    # record keyed by an id, so dropping the full entry leaves that record as a
+    # bare canonical and the raw's floor alias collides with it. Retained unless
+    # another source now defines the id. Registered up front so the residual
+    # pass folds respelled raws onto it.
     other_defined = _non_tier3_defining_ids()
     claim_owner = _non_tier3_claim_owners()
+    keyed_ids = curated_record_ids | _non_tier3_record_ids()
     core_dropped_ids: set[str] = set(core_skip_ids)
     if isinstance(core_doc, dict):
         core_dropped_ids |= set(core_doc.get("skip_source_ids") or [])
@@ -706,7 +763,7 @@ def main() -> None:
         if "display_name" not in rec:
             continue
         rid = rec["id"]
-        if rid not in curated_record_ids or rid in other_defined:
+        if rid not in keyed_ids or rid in other_defined:
             continue
         if rid in core_dropped_ids or rid.lower() in minted_by_id:
             continue
@@ -727,16 +784,57 @@ def main() -> None:
         minted_by_devkey.setdefault(_dev_key(rid), entry)
         buckets["retained-curated-keyed"] += 1
 
+    retained_forms = {a for e in minted for a in e.get("aliases") or []}
+    draft_home: dict[str, str] = {}
+    for rec in prior_records:
+        if "display_name" in rec:
+            for f in [rec["id"], *(rec.get("aliases") or [])]:
+                if f:
+                    draft_home.setdefault(f, rec["id"])
+    # {committed draft id -> canonical it was retired onto}; the floor moves
+    # every form of the draft there.
+    retired_to: dict[str, str] = {}
+    # {fuzzy-resolving committed form -> (its draft, the same model it names)}
+    votes: dict[str, tuple[str, str]] = {}
     residual: list[str] = []
     for raw in oracle:
+        if raw.lower() in minted_by_id or raw in retained_forms:
+            continue  # a retained entity already carries the raw
         if "/" in raw and raw.split("/", 1)[0].strip().lower() in SENTINEL_ORGS:
             sres = r.resolve(raw.split("/", 1)[1], "model")
             if sres.canonical_id and sres.strategy in ("exact", "normalized"):
                 fold_enrich.setdefault(sres.canonical_id, set()).add(raw)
                 buckets["folded-sentinel-org"] += 1
                 continue
-        if r.resolve(raw, "model").canonical_id is None:
+        res = r.resolve(raw, "model")
+        if res.canonical_id is None:
             residual.append(raw)
+            continue
+        if res.strategy in ("exact", "normalized") or raw not in draft_home:
+            continue
+        # A committed draft is retired only onto the same model; a fuzzy hit
+        # that drops or adds a token names no model.
+        same = same_identity_target(raw, res.canonical_id, same_idx, hf_to_dev)
+        if same is not None:
+            votes[raw] = (draft_home[raw], same)
+        residual.append(raw)
+
+    # Retirement is decided per committed draft, whatever the oracle order: a
+    # draft whose forms name exactly one same model retires onto it, and
+    # every residual form of that draft (no-match aliases included) goes there.
+    named: dict[str, set[str]] = {}
+    for home, same in votes.values():
+        named.setdefault(home, set()).add(same)
+    retired_to.update({home: next(iter(t)) for home, t in named.items() if len(t) == 1})
+    kept_residual: list[str] = []
+    for raw in residual:
+        home = votes[raw][0] if raw in votes else draft_home.get(raw)
+        if home in retired_to and raw not in curated_claims:
+            fold_enrich.setdefault(retired_to[home], set()).add(raw)
+            buckets["folded-same-identity"] += 1
+        else:
+            kept_residual.append(raw)
+    residual = kept_residual
 
     for raw in residual:
         if raw in curated_claims:
@@ -884,11 +982,13 @@ def main() -> None:
                 twin["parents"] = [parent_edge]
             buckets["folded-same-run-twin"] += 1
             continue
+        cid_hit = r.resolve(cid, "model")
         decision = mint_collision_decision(
             cid,
             core_skip_ids,
             core_norm_index,
-            resolver_hit=r.resolve(cid, "model").canonical_id is not None,
+            resolver_hit=cid_hit.canonical_id is not None
+            and cid_hit.strategy in ("exact", "normalized"),
         )
         if decision == "skip":
             # A raw whose normalized form does not collapse onto the owner
@@ -950,11 +1050,11 @@ def main() -> None:
     resolve_mode_edges(pending_mode_edges, minted_by_id, _confirm_base)
 
     # --- carry-forward floor ("nothing is removed") --------------------------
-    # A draft whose raw now resolves only fuzzily would be dropped, degrading
-    # the raw from an exact hit and deleting its other surface forms. Every
-    # form the committed file carried must resolve exact/normalized, be
+    # Every form the committed file carried must resolve exact/normalized, be
     # re-emitted, be claimed by a curated layer, or be carried as an enrich
-    # alias onto the entity its raw now resolves to.
+    # alias: a retired draft's forms onto the canonical it was retired onto,
+    # another dropped draft's form only onto the same model, an enrich
+    # record's form onto its record's canonical. Anything else fails the run.
     emitted: set[str] = set()
     for e in minted:
         emitted.add(e["id"])
@@ -968,7 +1068,7 @@ def main() -> None:
         home = rec["id"]
         if home in core_dropped_ids:
             continue  # removed by curation on purpose
-        forms = ([home] if "display_name" in rec else []) + list(rec.get("aliases") or [])
+        forms = dict.fromkeys(([home] if "display_name" in rec else []) + list(rec.get("aliases") or []))
         for form in forms:
             if not isinstance(form, str) or not form or form in emitted:
                 continue
@@ -985,11 +1085,14 @@ def main() -> None:
             res = r.resolve(form, "model")
             if res.canonical_id and res.strategy in ("exact", "normalized"):
                 continue  # handed off to another source's claim
-            if res.canonical_id:
-                target = res.canonical_id  # fuzzy-only: pin the form as an alias
-            elif home in carried_home:
+            target = retired_to.get(home)
+            if target is None and res.canonical_id and "display_name" in rec:
+                # A dropped draft's form moves only onto the same model; an
+                # enrich record's form stays on its record's canonical.
+                target = same_identity_target(form, res.canonical_id, same_idx, hf_to_dev)
+            if target is None and home in carried_home:
                 target = carried_home[home]  # keep the record's forms together
-            else:
+            if target is None:
                 hres = r.resolve(home, "model")
                 if hres.canonical_id and hres.strategy in ("exact", "normalized"):
                     target = hres.canonical_id
@@ -1009,11 +1112,9 @@ def main() -> None:
             emitted.add(form)
             buckets["carried-committed-floor"] += 1
     if lost_forms:
-        print(
-            f"WARNING: {len(lost_forms)} previously-committed form(s) have no "
-            f"surviving owner and were NOT carried (floor violation — fix the "
-            f"drop): {lost_forms[:10]}",
-            file=sys.stderr,
+        sys.exit(
+            f"ERROR: {len(lost_forms)} previously-committed form(s) have no "
+            f"surviving owner (floor violation, nothing written): {lost_forms[:10]}"
         )
 
     # --- write outputs -------------------------------------------------------

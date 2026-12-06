@@ -1171,6 +1171,8 @@
   - Claude Sonnet 4.5 (2025-09-29)
 - id: anthropic/claude-sonnet-4.5-thinking
   aliases:
+  - anthropic/claude-4-5-sonnet-thinking
+  - anthropic/claude-4.5-sonnet-thinking
   - claude-4-5-sonnet-thinking
 - id: anthropic/claude-sonnet-4.6
   aliases:

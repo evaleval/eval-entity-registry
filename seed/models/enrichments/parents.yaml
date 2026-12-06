@@ -6338,6 +6338,11 @@
   - id: amazon/nova-micro
     relationship: variant
     axis: version
+- id: amazon/nova-premier-v1
+  parents:
+  - id: amazon/nova-premier
+    relationship: variant
+    axis: version
 - id: amazon/nova-pro-v1
   parents:
   - id: amazon/nova-pro
@@ -6637,7 +6642,7 @@
     relationship: finetune
 - id: aws/nova-2-0-lite-reasoning
   parents:
-  - id: aws/nova-2-0-lite
+  - id: amazon/nova-2-lite
     relationship: variant
     axis: mode
 - id: aws/nova-2-0-lite-reasoning-low

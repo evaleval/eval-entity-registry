@@ -103,14 +103,13 @@ def promotion_map() -> dict[str, str]:
         for m in re.finditer(r"(?m)^- id: (\S+)$", path.read_text())
     }
     sys.path.insert(0, str(REPO_ROOT / "src"))
-    from eval_entity_registry.lib.collision_fold import _bsizes
+    from eval_entity_registry.lib.model_identity import identity_key
     from eval_entity_registry.lib.seed_io import build_hf_to_dev_from_orgs_yaml
 
     hf_to_dev = build_hf_to_dev_from_orgs_yaml(REPO_ROOT / "seed" / "orgs.yaml")
 
     def _key(cid: str):
-        org, name = cid.split("/", 1) if "/" in cid else ("", cid)
-        return (hf_to_dev.get(org.lower(), org.lower()), rfm._identity_sig(name), _bsizes(name))
+        return identity_key(cid, hf_to_dev)
 
     out: dict[str, str] = {}
     # Aliases on an HF-true entry that are themselves ids: `org/...`-shaped,

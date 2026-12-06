@@ -421,7 +421,7 @@ entries:
   architecture: null
   params_billions: null
   parents:
-  - id: aws/nova-2-0-omni
+  - id: amazon/nova-2-omni
     relationship: variant
     axis: mode
   review_status: draft
@@ -433,7 +433,7 @@ entries:
   architecture: null
   params_billions: null
   parents:
-  - id: aws/nova-2-0-pro
+  - id: amazon/nova-2-pro
     relationship: variant
     axis: mode
   review_status: draft
