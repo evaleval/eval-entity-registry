@@ -358,6 +358,7 @@ entries:
   open_weights: false
   aliases:
   - code-davinci-002
+  - unknown/code-davinci-002
   review_status: reviewed
 # HF-true canonical; the lowercase models.dev spelling folds in via
 # collision_overrides.yaml `prefer:`.
@@ -13017,23 +13018,6 @@ entries:
   review_status: reviewed
   aliases:
   - tri-21b
-- id: unknown/code-davinci-002
-  display_name: unknown/code-davinci-002
-  org_id: null
-  family: null
-  architecture: null
-  params_billions: null
-  parents: []
-  open_weights: null
-  release_date: null
-  input_modalities: null
-  output_modalities: null
-  tags:
-  - org-unknown
-  aliases: []
-  metadata: '{}'
-  resolution_source: inferred
-  review_status: draft
 - id: unknown/code-llama-python-34b
   display_name: code-llama-python-34b
   org_id: null
