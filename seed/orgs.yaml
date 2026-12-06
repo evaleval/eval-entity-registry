@@ -1050,10 +1050,10 @@
   review_status: reviewed
 
 - id: huawei-noah-ustc
-  display_name: Huawei
-  website: https://www.huawei.com
+  # Joint namespace: BFCL's record credits "Huawei Noah & USTC".
+  display_name: Huawei Noah & USTC
   hf_org: huawei-noah-ustc
-  aliases: ["Huawei", "Huawei Noah's Ark Lab"]
+  aliases: ["Huawei Noah & USTC"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'

@@ -11563,11 +11563,6 @@
   - id: LLM360/K2-V2-Instruct
     relationship: variant
     axis: mode
-- id: mbzuai/k2-v2-high
-  parents:
-  - id: LLM360/K2-V2-Instruct
-    relationship: variant
-    axis: mode
 - id: meditsolutions/Llama-3.1-MedIT-SUN-8B
   parents:
   - id: arcee-ai/Llama-3.1-SuperNova-Lite

@@ -312,13 +312,20 @@ def test_vals_ai_versions_do_not_fold_onto_prior_version(resolver, source_config
         ("Arcee AI", "arcee-ai"),
         ("Essential AI", "essentialai"),
         ("Fireworks AI", "fireworks"),
-        ("Huawei", "huawei-noah-ustc"),
+        ("Huawei Noah & USTC", "huawei-noah-ustc"),
         ("HUMAIN", "humain"),
         ("Zyphra", "zyphra"),
     ],
 )
 def test_promoted_labs_resolve_cleanly(resolver, raw_org, expected):
     assert resolver.resolve(raw_org, "org").canonical_id == expected
+
+
+def test_joint_namespace_is_not_either_party(resolver):
+    # `huawei-noah-ustc` is Huawei Noah's Ark Lab and USTC together; neither
+    # party's own name is an alias of it.
+    for raw in ("Huawei", "Huawei Noah's Ark Lab", "USTC"):
+        assert resolver.resolve(raw, "org").canonical_id != "huawei-noah-ustc"
 
 
 def test_inception_labs_and_inception_ai_remain_distinct(resolver):
@@ -352,7 +359,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("essentialai", "Essential AI"),
         ("arcee-ai", "Arcee AI"),
         ("meituan", "Meituan"),
-        ("huawei-noah-ustc", "Huawei"),
+        ("huawei-noah-ustc", "Huawei Noah & USTC"),
         ("humain", "HUMAIN"),
         ("zyphra", "Zyphra"),
     ]:
@@ -462,11 +469,19 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
     assert models.loc["mistralai/mixtral-8x22b-instruct", "params_billions"] == 140.63
 
 
-@pytest.mark.parametrize("raw", ["ifm/k2-v2", "IFM/K2-V2", "Ifm/K2-V2", "mbzuai/k2-v2"])
-def test_k2_v2_reading_is_scoped_to_artificial_analysis(resolver, raw):
-    """Artificial Analysis's unsuffixed K2-V2 rows are "K2-V2 (High)": the
-    Instruct model at its default effort, in every casing."""
-    res = resolver.resolve(raw, "model", "artificial-analysis-llms")
-    assert (res.canonical_id, res.model_group_id, res.reasoning_effort) == (
-        "mbzuai/k2-v2-high", "LLM360/K2-V2-Instruct", "high"
-    )
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("ifm/k2-v2", "IFM/K2-V2"),
+        ("IFM/K2-V2", "IFM/K2-V2"),
+        ("Ifm/K2-V2", "IFM/K2-V2"),
+        ("mbzuai/k2-v2", "LLM360/K2-V2-Instruct"),
+    ],
+)
+@pytest.mark.parametrize("source", ["artificial-analysis-llms", None])
+def test_k2_v2_ids_resolve_the_same_in_every_source(resolver, raw, expected, source):
+    """A string that is a real repo id is that repo in every source, as the
+    live repo-id check reads it; Artificial Analysis's old creator slug is the
+    Instruct model. Effort is a run attribute, never an entity."""
+    res = resolver.resolve(raw, "model", source)
+    assert (res.canonical_id, res.reasoning_effort) == (expected, None)

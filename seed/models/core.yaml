@@ -13227,18 +13227,6 @@ entries:
   aliases:
   - ifm/k2-v2-medium
   review_status: draft
-- id: mbzuai/k2-v2-high
-  display_name: K2-V2 (high)
-  org_id: IFM
-  scoped_aliases:
-    # Artificial Analysis's unsuffixed `k2-v2` rows are "K2-V2 (High)", the
-    # Instruct model's default tier; elsewhere `IFM/K2-V2` is the base
-    # checkpoint.
-    artificial-analysis-llms:
-    - mbzuai/k2-v2
-    - ifm/k2-v2
-    - IFM/K2-V2
-  review_status: draft
 - id: openai/gpt-6-luna-decisions
   display_name: GPT-6 Luna Decisions
   org_id: openai
