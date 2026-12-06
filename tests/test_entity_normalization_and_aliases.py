@@ -71,6 +71,7 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
         "amazon/nova-2-0-lite-reasoning",
         "togethercomputer/redpajama-incite-instruct-7b",
         "deep-cogito/cogito-v2-1-reasoning",
+        "google/gemini-2_5-pro-grounding",
     ],
 )
 def test_runs_that_would_pool_with_sibling_versions_stay_unresolved(resolver, raw_model):
