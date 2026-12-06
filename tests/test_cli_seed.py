@@ -1324,3 +1324,23 @@ def test_metric_folds_benchmark_direction(fresh_seed_env):
     ]))
     out = _seed_expect_fail(seed_dir)
     assert "self-fold" in out
+
+
+@pytest.mark.parametrize(
+    "entry, aliases, expected",
+    [
+        # The slug spells LiquidAI's decimal size as a separator; the alias says it.
+        ({"id": "liquidai/lfm2-1-2b", "display_name": "liquidai/lfm2-1-2b"}, ["LFM2 1.2B"], "LFM2 1.2B"),
+        # The id states the point that a generated slug display lost.
+        ({"id": "nvidia/Riva-Translate-4B-Instruct-v1.1", "display_name": "riva-translate-4b-instruct-v1_1"},
+         [], "Riva Translate 4B Instruct V1.1"),
+        # A label for other tokens is not used.
+        ({"id": "Qwen/Qwen3-32B", "display_name": "Qwen/Qwen3-32B"}, ["Qwen 3.32B"], "Qwen3 32B"),
+        # Nothing states a point: the humanized slug stays.
+        ({"id": "nanbeige/nanbeige4-1-3b", "display_name": "nanbeige/nanbeige4-1-3b"}, [], "Nanbeige4 1 3B"),
+    ],
+)
+def test_display_name_keeps_a_decimal_point_an_alias_or_the_id_states(entry, aliases, expected):
+    from eval_entity_registry.cli import _humanized_display
+
+    assert _humanized_display(entry, aliases) == expected
