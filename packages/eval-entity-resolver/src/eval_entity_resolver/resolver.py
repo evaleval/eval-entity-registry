@@ -192,13 +192,9 @@ class Resolver:
         source_config: Optional[str] = None,
         mode: str = "resolve",
         check_hf: bool = True,
-        keep_runs_apart: bool = True,
     ) -> ResolutionResult:
         """`check_hf=False` disables the injected HF id check for this call, so
-        internal candidate probing never draws live-lookup budget.
-        `keep_runs_apart=False` lets a fuzzy hit land on a version or mode leaf
-        that would publish pooled with its group: for probes that ask which
-        model a string names."""
+        internal candidate probing never draws live-lookup budget."""
         canonical_id = exact_match(raw_value, entity_type, source_config, self.store)
 
         hf_hit = (
@@ -259,10 +255,7 @@ class Resolver:
             accept=lambda candidate, cid: self._keeps_stated_condition(
                 raw_value, source_config, candidate, cid
             ),
-            in_larger_group=(
-                (lambda cid: self._pools_in_group(raw_value, source_config, cid))
-                if keep_runs_apart else None
-            ),
+            in_larger_group=self._in_larger_group,
         )
         if canonical_id is not None:
             return self._enrich(
@@ -925,23 +918,14 @@ class Resolver:
                 result.resolution_detail["hf_repo_id"] = hit.hf_id
         return result
 
-    def _pools_in_group(
-        self, raw_value: str, source_config: Optional[str], canonical_id: str
-    ) -> bool:
+    def _in_larger_group(self, canonical_id: str) -> bool:
         """True when `canonical_id` is a version or mode leaf whose scores
-        publish under a different model group id and the result reports no
-        effort or thinking budget to keep the run apart."""
+        publish under a different model group id."""
         cs = self.canonical_store
         if cs is None:
             return False
-        entity = cs.lookup("model", canonical_id)
-        fields = cs.model_metadata_fields(canonical_id, entity)
-        if fields["model_group_id"] in (None, fields["canonical_id"]):
-            return False
-        effort, tokens = self._reasoning_run_condition(
-            raw_value, source_config, fields["canonical_id"], entity
-        )
-        return effort is None and tokens is None
+        fields = cs.model_metadata_fields(canonical_id, cs.lookup("model", canonical_id))
+        return fields["model_group_id"] not in (None, fields["canonical_id"])
 
     def _org_fold_map(self) -> dict:
         """Org-fold map for the fuzzy org-agreement guard: `org_dev_map` plus the
@@ -1060,9 +1044,7 @@ class Resolver:
             # The stem is synthesized here, not asked about by the caller, so
             # it draws no live HF lookup, and an HF repo that happens to carry
             # its name cannot stand in for what the aliases say it names.
-            named = self.resolve(
-                stem, "model", source_config, check_hf=False, keep_runs_apart=False
-            )
+            named = self.resolve(stem, "model", source_config, check_hf=False)
             if named.canonical_id in same_model:
                 return effort or stated.effort, tokens or stated.reasoning_tokens
         return effort, tokens

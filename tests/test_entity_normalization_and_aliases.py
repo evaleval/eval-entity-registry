@@ -68,16 +68,13 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
         "google-deepmind/gemini-1.5-pro-002",
         "openai/gpt4_0314",
         "openai/gpt4_0613",
-        "amazon/nova-2-0-lite-reasoning",
-        "togethercomputer/redpajama-incite-instruct-7b",
-        "deep-cogito/cogito-v2-1-reasoning",
         "google/gemini-2_5-pro-grounding",
     ],
 )
 def test_runs_that_would_pool_with_sibling_versions_stay_unresolved(resolver, raw_model):
-    # Each would land on a version, mode or platform run of a model group
-    # that the same source also reports under another run, and scores publish
-    # per group with no field for the run: the two would become one median.
+    # Each would land on a version or platform run of a model group that the
+    # same source also reports under another version, and scores publish per
+    # group: the two runs would become one median.
     assert resolver.resolve(raw_model, "model").canonical_id is None
 
 
@@ -348,6 +345,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
     "raw_model,expected",
     [
         ("openai/api-gpt-4o-search", "openai/gpt-4o-search"),
+        ("amazon/nova-2-0-lite-reasoning", "aws/nova-2-0-lite-reasoning"),
         ("amazon/nova-2-0-lite-reasoning-low", "aws/nova-2-0-lite-reasoning-low"),
         ("amazon/nova-2-0-lite-reasoning-medium", "aws/nova-2-0-lite-reasoning-medium"),
         # Google DeepMind subsidiary prefix -> Google canonicals

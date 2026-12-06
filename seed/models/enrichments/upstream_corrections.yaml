@@ -134,6 +134,8 @@
   aliases: ["muse/muse-wonder-1.0"]
 - id: openai/gpt-4o-search
   aliases: ["openai/api-gpt-4o-search"]
+- id: aws/nova-2-0-lite-reasoning
+  aliases: ["amazon/nova-2-0-lite-reasoning"]
 - id: aws/nova-2-0-lite-reasoning-low
   aliases: ["amazon/nova-2-0-lite-reasoning-low"]
 - id: aws/nova-2-0-lite-reasoning-medium
