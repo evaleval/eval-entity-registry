@@ -395,8 +395,10 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("tatsu-lab/alpaca-7b", "stanford/Alpaca-7B"),
         # HELM's gpt2 deployment loads openai-community/gpt2 (124M)
         ("openai/gpt2", "openai-community/gpt2"),
-        # AA's unsuffixed K2-V2 run is K2-V2-Instruct
-        ("ifm/k2-v2", "LLM360/K2-V2-Instruct"),
+        # Every casing of IFM's K2-V2 id is the base checkpoint outside
+        # Artificial Analysis (test_k2_v2_reading_is_scoped_to_artificial_analysis)
+        ("ifm/k2-v2", "IFM/K2-V2"),
+        ("Ifm/K2-V2", "IFM/K2-V2"),
         ("meta/muse-glimmer-30b", "meta-models/Muse-Glimmer-30B"),
         ("meta-models/Muse-Glimmer-30B", "meta-models/Muse-Glimmer-30B"),
         ("bfl/flux-1-dev-fp8", "black-forest-labs/FLUX.1-dev-FP8"),
@@ -458,3 +460,13 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
     assert models.loc["cohere/command-a", "params_billions"] == 111.06
     assert pd.isna(models.loc["mistralai/mixtral-8x22b", "params_billions"])
     assert models.loc["mistralai/mixtral-8x22b-instruct", "params_billions"] == 140.63
+
+
+@pytest.mark.parametrize("raw", ["ifm/k2-v2", "IFM/K2-V2", "Ifm/K2-V2", "mbzuai/k2-v2"])
+def test_k2_v2_reading_is_scoped_to_artificial_analysis(resolver, raw):
+    """Artificial Analysis's unsuffixed K2-V2 rows are "K2-V2 (High)": the
+    Instruct model at its default effort, in every casing."""
+    res = resolver.resolve(raw, "model", "artificial-analysis-llms")
+    assert (res.canonical_id, res.model_group_id, res.reasoning_effort) == (
+        "mbzuai/k2-v2-high", "LLM360/K2-V2-Instruct", "high"
+    )

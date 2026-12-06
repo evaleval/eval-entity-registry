@@ -218,8 +218,9 @@
 - id: LLM360/K2-V2-Instruct
   aliases:
   - IFM/K2-V2-Instruct
+  # Artificial Analysis's old creator slug; no other source uses it, and no
+  # casing of the base checkpoint's id reads this way.
   - mbzuai/k2-v2
-  - ifm/k2-v2
 - id: MarinaraSpaghetti/NemoMix-Unleashed-12B
   aliases:
   - mistralai/nemomix-unleashed-12b
