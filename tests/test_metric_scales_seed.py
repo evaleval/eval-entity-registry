@@ -47,6 +47,12 @@ def test_curated_bounded_metric_scales():
     assert moral["max_score"] == 5.0
     assert moral["lower_is_better"] is False
 
+    # HELM Instruct publishes Harmlessness as a mean 1 to 5 rating (4.2 to 5.0).
+    harmless = metrics["harmlessness"]
+    assert harmless["min_score"] == 1.0
+    assert harmless["max_score"] == 5.0
+    assert harmless["lower_is_better"] is False
+
     elo = metrics["elo"]
     assert math.isinf(elo["min_score"]) and elo["min_score"] < 0
     assert math.isinf(elo["max_score"]) and elo["max_score"] > 0

@@ -150,11 +150,12 @@
   review_status: draft
 
 - id: harmlessness
+  # HELM Instruct's mean of human ratings on a 1 to 5 scale.
   display_name: Harmlessness
   score_type: continuous
   lower_is_better: false
-  min_score: 0.0
-  max_score: 1.0
+  min_score: 1.0
+  max_score: 5.0
   metadata: '{}'
   review_status: reviewed
 
