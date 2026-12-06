@@ -240,7 +240,7 @@
   display_name: StepFun
   website: https://www.stepfun.com
   hf_org: stepfun-ai
-  aliases: ["Step", "Step-Star"]
+  aliases: ["Step", "Step-Star", "stepfun-ai"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -623,7 +623,7 @@
   display_name: Salesforce
   website: https://www.salesforceairesearch.com
   hf_org: Salesforce
-  aliases: ["Salesforce AI Research", "Salesforce Research"]
+  aliases: ["Salesforce AI Research", "Salesforce Research", "salesforce-sovereign-intelligence"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -705,7 +705,7 @@
   display_name: Databricks
   website: https://www.databricks.com
   hf_org: databricks
-  aliases: ["Databricks Inc.", "Databricks Mosaic"]
+  aliases: ["Databricks Inc.", "Databricks Mosaic", "mosaicml"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -919,7 +919,7 @@
   display_name: Ant Group
   website: https://www.antgroup.com
   hf_org: inclusionAI
-  aliases: ["Ant Group", "ant-group", "antgroup", "InclusionAI"]
+  aliases: ["Ant Group", "ant-group", "antgroup", "InclusionAI", "ant"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -1088,5 +1088,58 @@
   aliases: ["wizardlm"]
   tags: '[]'
   kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+# --- Organisations that sources name under a spelling no row carried ---
+# Each id, hf_org and alias below is a developer value or a model id namespace
+# observed in the EEE records.
+
+- id: huawei
+  # WeatherBench 2 states `Huawei` for Pangu-Weather. No Hugging Face
+  # namespace `huawei` exists; `huawei-bayerlab` is "HUAWEI Bayer Lab", whose
+  # org card points to github.com/huawei for the company's projects.
+  display_name: Huawei
+  website: https://www.huawei.com
+  aliases: ["huawei-bayerlab"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: servicenow
+  # `ServiceNow` is the company's verified namespace; `ServiceNow-AI` holds
+  # its Apriel models ("built by ServiceNow Language Models (SLAM) lab").
+  # Replaces the generated community row of the same id.
+  display_name: ServiceNow
+  website: https://www.servicenow.com
+  hf_org: ServiceNow
+  aliases: ["ServiceNow-AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: Reson8
+  # Voice AI company (Rumble speech models). Vals states provider `Reson8`
+  # for `reson8/resonant-1` on its voice benchmark.
+  display_name: Reson8
+  website: https://reson8.dev
+  hf_org: Reson8
+  aliases: []
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: OpenMOSS-Team
+  # Research group under the Shanghai Innovation Institution with Fudan
+  # University and MOSS-AI (its Hugging Face org card).
+  display_name: OpenMOSS
+  website: http://openmoss.sii.edu.cn
+  hf_org: OpenMOSS-Team
+  aliases: []
+  tags: '["lab"]'
+  kind: lab
   metadata: '{}'
   review_status: reviewed
