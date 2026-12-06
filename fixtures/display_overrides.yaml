@@ -55,6 +55,16 @@ acronyms:
   - scicode
   - hal
   - usaco
+  - bbeh
+  - cwe
+  - mmmu
+  - hlab
+  - emb
+  - usamo
+  - ioi
+  - ipho
+  - mcp
+  - cua
 
 # Benchmark display names: curated human-readable names for benchmarks
 # whose slug doesn't title-case cleanly. Keyed by the benchmark slug
@@ -85,3 +95,31 @@ benchmark_display_names:
   theory-of-mind: "Theory of Mind"
   fibble-arena: "Fibble Arena"
   wordle-arena: "Wordle Arena"
+  critpt: "CritPt"
+  claw-eval: "Claw-Eval"
+  fabv2: "FABv2"
+  livecodebench: "LiveCodeBench"
+  healthbench: "HealthBench"
+  browsecomp: "BrowseComp"
+  frontiermath: "FrontierMath"
+  frontierswe: "FrontierSWE"
+  osworld: "OSWorld"
+  webarena: "WebArena"
+  androidworld: "AndroidWorld"
+  longmemeval: "LongMemEval"
+  bigcodebench: "BigCodeBench"
+  humaneval: "HumanEval"
+  evalplus: "EvalPlus"
+  omnidocbench: "OmniDocBench"
+  omnidocbench-1-5: "OmniDocBench v1.5"
+  aixamine: "aiXamine"
+  aixamine-adversarial-robustness: "aiXamine Adversarial Robustness"
+  aixamine-code-security: "aiXamine Code Security"
+  aixamine-cybersecurity-knowledge: "aiXamine Cybersecurity Knowledge"
+  aixamine-fairness-bias: "aiXamine Fairness & Bias"
+  aixamine-hallucination: "aiXamine Hallucination"
+  aixamine-jailbreak: "aiXamine Jailbreak"
+  aixamine-model-data-privacy: "aiXamine Model & Data Privacy"
+  aixamine-ood-robustness: "aiXamine OOD Robustness"
+  aixamine-over-refusal: "aiXamine Over-Refusal"
+  aixamine-safety-alignment: "aiXamine Safety & Alignment"
