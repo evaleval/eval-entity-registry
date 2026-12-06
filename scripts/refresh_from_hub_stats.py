@@ -762,7 +762,8 @@ def main() -> int:
         missing_open = {
             cid: candidates_by_cid[cid]
             for cid in open_weight_ids
-            if cid not in has_params and cid not in curated_params_ids and candidates_by_cid.get(cid)
+            if cid not in has_params and cid not in curated_params_ids
+            and cid not in ambiguous_canonicals and candidates_by_cid.get(cid)
         }
         api_entries = backfill_params_via_hf_api(
             missing_open,

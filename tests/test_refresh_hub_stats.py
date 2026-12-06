@@ -772,6 +772,42 @@ def test_fallback_api_values_stay_weak_and_skip_curated_null(mod, live_env, monk
     assert out["acme/open-model"]["weak"] == {"params_billions": 7.24}
 
 
+def test_fallback_api_skips_ambiguous_canonicals(mod, live_env, monkeypatch):
+    """--fallback-api skips a canonical whose normalized form another canonical
+    also claims, as the hub-stats pass does: a row for it would let the
+    models.dev reconciler strip the other canonical's alias."""
+    import yaml
+
+    core = live_env["tmp"] / "core.yaml"
+    core.write_text(yaml.safe_dump({"entries": [
+        {"id": "acme/Model-1", "open_weights": True},
+        {"id": "acme/acme-model-1", "open_weights": False, "aliases": ["acme-model-1"]},
+    ]}))
+    missing = live_env["tmp"] / "missing.yaml"
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_MODEL_SOURCES", (core,))
+    monkeypatch.setattr(mod, "_ALIAS_ENRICHMENTS", ())
+    monkeypatch.setattr(mod, "ENRICH_PARAMS_PATH", missing)
+    monkeypatch.setattr(mod, "ENRICH_UPSTREAM_PATH", missing)
+    monkeypatch.setattr(mod, "query_hub_stats", lambda con, ids, source: [])
+    assert "acme/Model-1" in mod.load_ambiguous_canonicals()
+    queried: list[str] = []
+
+    def fake_fetch(repo_id, token=None):
+        queried.append(repo_id)
+        return 7.24
+
+    monkeypatch.setattr(mod, "fetch_hf_api_safetensors", fake_fetch)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"]), "--fallback-api"],
+    )
+    assert mod.main() == 0
+    out = yaml.safe_load(mod.MODELS_OUT_PATH.read_text()) or []
+    assert queried == []
+    assert "acme/Model-1" not in {e["id"] for e in out}
+
+
 def test_parquet_path_cli_reads_custom_local_parquet(mod, live_env, monkeypatch):
     """--parquet-path reads the specified local parquet without hitting live HF."""
     monkeypatch.setattr(
