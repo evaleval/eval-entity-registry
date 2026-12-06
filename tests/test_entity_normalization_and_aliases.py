@@ -300,7 +300,7 @@ def test_vals_ai_versions_do_not_fold_onto_prior_version(resolver, source_config
         ("Qatar Computing Research Institute", "qcri"),
         ("Thinking Machines", "thinkingmachines"),
         ("Thinking Machines Lab", "thinkingmachines"),
-        ("EuroLLM", "utter-project"),
+        ("UTTER Project", "utter-project"),
         ("Ant Group", "inclusionAI"),
         ("inceptionai", "inception42"),
         ("Core42", "core42"),
@@ -328,6 +328,11 @@ def test_joint_namespace_is_not_either_party(resolver):
         assert resolver.resolve(raw, "org").canonical_id != "huawei-noah-ustc"
 
 
+def test_model_family_is_not_a_developer(resolver):
+    # EuroLLM is a model family of `utter-project`, not a developer name.
+    assert resolver.resolve("EuroLLM", "org").canonical_id != "utter-project"
+
+
 def test_inception_labs_and_inception_ai_remain_distinct(resolver):
     # Inception Labs (Mercury, HF `inception-ai`) and Inception42 (Jais, a G42
     # company, HF `inception42`) are different developers.
@@ -345,7 +350,7 @@ def test_promoted_labs_have_kind_lab_and_parent_hierarchy():
         ("swiss-ai-initiative", "Swiss AI Initiative"),
         ("qcri", "QCRI"),
         ("thinkingmachines", "Thinking Machines Lab"),
-        ("utter-project", "EuroLLM"),
+        ("utter-project", "UTTER Project"),
         ("inclusionAI", "Ant Group"),
         ("inception42", "Inception42"),
         ("lmsys", "LMSYS"),

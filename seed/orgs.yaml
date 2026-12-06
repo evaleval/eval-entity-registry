@@ -904,10 +904,12 @@
 # (zero canonical renames) so existing model org_id FKs stay valid.
 
 - id: utter-project
-  display_name: EuroLLM
-  website: https://eurollm.io
+  # The Hugging Face org is "UTTER - Unified Transcription and Translation for
+  # Extended Reality"; it publishes the EuroLLM models.
+  display_name: UTTER Project
+  website: https://he-utter.eu/
   hf_org: utter-project
-  aliases: ["EuroLLM", "eurollm", "UTTER Project"]
+  aliases: ["UTTER Project"]
   tags: '["lab", "academic"]'
   kind: lab
   metadata: '{}'
