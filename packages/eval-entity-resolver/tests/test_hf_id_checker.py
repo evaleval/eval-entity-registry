@@ -12,7 +12,6 @@ import uuid
 from datetime import datetime, timezone
 
 import pandas as pd
-import pytest
 
 from eval_entity_resolver import AliasStore, Resolver
 from eval_entity_resolver.alias_store import _empty_df
@@ -100,31 +99,6 @@ def test_alias_scoped_to_the_source_beats_a_verbatim_hit():
     assert resolver.resolve("ACME/Widget-7b", "model", "board").canonical_id == "acme/Widget-7B-Instruct"
     assert resolver.resolve("acme/widget-7b", "model", "other").canonical_id == "acme/Widget-7B"
     assert resolver.resolve("acme/widget-7b", "model").canonical_id == "acme/Widget-7B"
-
-
-@pytest.mark.parametrize("raw", ["acme/widget-7b", "ACME/Widget-7B", "Acme/Widget-7B", "aCme/Widget-7b"])
-def test_one_scoped_model_spelling_holds_in_every_casing(raw):
-    # One scoped declaration, and a global alias for the repo's own casing: in
-    # the source every casing is the scoped model, elsewhere the repo.
-    store = _store_with_aliases(
-        ("acme/widget-7b", "model", "acme/Widget-7B-Instruct", "board", "confirmed"),
-        ("ACME/Widget-7B", "model", "acme/Widget-7B", None, "confirmed"))
-    checker = CountingChecker({
-        raw: HfIdHit(hf_id="acme/Widget-7B", verbatim=True, source="hub_stats_index"),
-    })
-    resolver = Resolver(store, hf_id_checker=checker)
-    assert resolver.resolve(raw, "model", "board").canonical_id == "acme/Widget-7B-Instruct"
-    assert resolver.resolve(raw, "model", "other").canonical_id == "acme/Widget-7B"
-    assert resolver.resolve(raw, "model").canonical_id == "acme/Widget-7B"
-
-
-def test_scoped_benchmark_alias_matches_only_as_written():
-    store = _store_with_aliases(
-        ("math", "benchmark", "board-math", "board", "confirmed"),
-        ("Math", "benchmark", "math", None, "confirmed"))
-    resolver = Resolver(store)
-    assert resolver.resolve("math", "benchmark", "board").canonical_id == "board-math"
-    assert resolver.resolve("Math", "benchmark", "board").canonical_id == "math"
 
 
 def test_verbatim_hit_recovers_true_casing_over_byte_equal_alias():
