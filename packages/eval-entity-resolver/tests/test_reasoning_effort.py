@@ -272,6 +272,61 @@ def test_what_a_hub_pipeline_tag_says_about_text_output(pipeline_tag, generates_
     assert _row_generates_text(row) is generates_text
 
 
+@pytest.mark.parametrize(
+    "raw, canonical_id, effort, setup",
+    [
+        ("anthropic/claude-sonnet-5-with-tools", "anthropic/claude-sonnet-5", None, {"tools": "yes"}),
+        ("anthropic/claude-sonnet-5-no-tools", "anthropic/claude-sonnet-5", None, {"tools": "no"}),
+        # A setup and a tier come in either order.
+        ("anthropic/claude-sonnet-5-with-tools-max-effort", "anthropic/claude-sonnet-5", "max", {"tools": "yes"}),
+        ("anthropic/claude-sonnet-5-max-default-fallback", "anthropic/claude-sonnet-5", "max", {"fallback": "default"}),
+        ("anthropic/claude-sonnet-5-with-fallbacks", "anthropic/claude-sonnet-5", None, {"fallback": "yes"}),
+        # A split org is repaired before the setup is read.
+        ("o3-mini-high-w/o3-mini-high-w-tools", "openai/o3-mini-high", "high", {"tools": "yes"}),
+        # A tier on a mode word reaches the mode model, never the base.
+        (
+            "anthropic/claude-opus-4-thinking-high-with-tools",
+            "anthropic/claude-opus-4-thinking", "high", {"tools": "yes"},
+        ),
+        # The tier is part of the product name: only the setup is reported.
+        ("qwen/qwen3-max-no-tools", "qwen/qwen3-max", None, {"tools": "no"}),
+        # A mode leaf keeps its own tier; the setup is read off the raw id.
+        ("openai/o3-mini-high-with-tools", "openai/o3-mini-high", "high", {"tools": "yes"}),
+        # No setup in the name.
+        ("anthropic/claude-sonnet-5-high", "anthropic/claude-sonnet-5", "high", None),
+    ],
+)
+def test_evaluation_setup_is_reported_with_the_model_it_ran_on(
+    resolver, raw, canonical_id, effort, setup
+):
+    result = resolver.resolve(raw, "model")
+    assert (result.canonical_id, result.reasoning_effort, result.run_setup) == (
+        canonical_id, effort, setup
+    )
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "nobody/unknown-model-with-tools",
+        # Nothing is read on a model that produces no text, so the strip
+        # could not report the setup.
+        "acme/painter-with-tools",
+        # The rest of the id names the model only by dropping another word.
+        "anthropic/claude-sonnet-5-fp8-with-tools",
+        "anthropic/claude-sonnet-5-with-tools-fp8",
+        "anthropic/claude-sonnet-5-hf-with-tools",
+        # Repeated or conflicting conditions.
+        "anthropic/claude-sonnet-5-with-tools-no-tools",
+        "anthropic/claude-sonnet-5-high-with-tools-low",
+        "anthropic/claude-sonnet-5-thinking-high-with-tools",
+        "anthropic/claude-sonnet-5-reasoning-low-with-tools",
+    ],
+)
+def test_a_setup_the_match_cannot_report_does_not_match(resolver, raw):
+    assert resolver.resolve(raw, "model").canonical_id is None
+
+
 class _RecordingHfChecker:
     """An injected `hf_id_checker` that records each id it is asked about."""
 

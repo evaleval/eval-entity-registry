@@ -40,6 +40,21 @@ _EFFORT_SUFFIXES: dict[str, str] = {
     "-max": "max",
 }
 
+# Evaluation setups a source welds onto the model name, mapped to the kind
+# and value they state. Longer spellings first so `-default-fallback` is read
+# before `-fallback`. Deliberately absent from `_STRIP_SUFFIXES`: a setup word
+# is removed only as a condition `reasoning_run_condition_of` reads off the
+# end of the id, so one in the middle (`-with-tools-fp8`) is never dropped.
+_SETUP_SUFFIXES: dict[str, tuple[str, str]] = {
+    "-default-fallback": ("fallback", "default"),
+    "-with-fallbacks": ("fallback", "yes"),
+    "-with-fallback": ("fallback", "yes"),
+    "-fallback": ("fallback", "yes"),
+    "-with-tools": ("tools", "yes"),
+    "-w-tools": ("tools", "yes"),
+    "-no-tools": ("tools", "no"),
+}
+
 _STRIP_SUFFIXES = [
     # Evaluation-mode suffixes (BFCL).
     "-fc",
@@ -376,43 +391,82 @@ class RunCondition(NamedTuple):
     # The raw id without the condition (any host suffix put back): the names
     # of the model the condition was run on, most specific first.
     stems: tuple[str, ...]
+    # Evaluation setup the id states (`-with-tools` -> {"tools": "yes"}),
+    # keyed by kind; empty when it states none.
+    setup: dict[str, str]
+    # The raw id without the setup alone, when a tier sits right inside it
+    # (`qwen3-max-no-tools` -> `qwen3-max`): the tier word can be part of the
+    # model's name. Empty otherwise.
+    setup_stems: tuple[str, ...]
+
+    def kept_mode_stems(self) -> tuple[str, ...]:
+        """`stems` a stated budget or setup is tried on. Without a budget, a
+        tier on a mode word (`-thinking-high`) names only the mode leaf: the
+        tier alone does not say the run thought."""
+        return self.stems if self.reasoning_tokens is not None else self.stems[:1]
 
 
 _THINKING_BUDGET_RE = re.compile(r"^(.*)([-_]thinking)[-_](\d+)k$", re.IGNORECASE)
 _MODE_TAIL_RE = re.compile(r"^(.*)[-_](?:thinking|reasoning)$", re.IGNORECASE)
 
 
-def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
-    """The reasoning-effort tier and thinking-token budget a raw model id
-    ends in (`…-low`, `…-high-effort`, `…-thinking-16k`,
-    `…-thinking-120k-high`, `…-medium-bedrock`), or None. A function of the
-    raw id alone. A tier word can also be part of a product name
-    (`mistral-medium`), so the caller confirms the condition against the
-    model a stem resolves to (`Resolver._reasoning_run_condition`)."""
-    host = _strip_host_suffix(raw_value)
-    body, host_suffix = (host[0], raw_value[len(host[0]):]) if host else (raw_value, "")
-    effort = None
+def _ending(body: str, suffixes) -> Optional[str]:
+    """The first of `suffixes` that `body` ends in (`_` read as `-`), or None."""
     lower = body.lower().replace("_", "-")
-    for suffix, tier in _EFFORT_SUFFIXES.items():
-        if lower.endswith(suffix) and len(body) > len(suffix):
-            effort, body = tier, body[: len(body) - len(suffix)]
+    return next(
+        (s for s in suffixes if lower.endswith(s) and len(body) > len(s)), None
+    )
+
+
+def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
+    """The reasoning-effort tier, thinking-token budget and evaluation setup
+    a raw model id ends in (`…-low`, `…-high-effort`, `…-thinking-16k`,
+    `…-thinking-120k-high`, `…-medium-bedrock`, `…-with-tools-max-effort`,
+    `…-max-default-fallback`), or None. A tier and setup suffixes come in
+    either order; each kind is read once, so a repeated or conflicting word
+    (`-with-tools-no-tools`) stays in the stem. A function of the raw id
+    alone. A tier word can also be part of a product name (`mistral-medium`),
+    so the caller confirms the condition against the model a stem resolves to
+    (`Resolver._reasoning_run_condition`)."""
+    # A hyphen-split org (`kimi-k3-max-w/kimi-k3-max-w-tools`) is undone
+    # first, so a stem keeps the model's whole name.
+    value = _drop_bogus_hyphen_split_org(raw_value) or raw_value
+    host = _strip_host_suffix(value)
+    body, host_suffix = (host[0], value[len(host[0]):]) if host else (value, "")
+    effort = None
+    setup: dict[str, str] = {}
+    setup_stems: tuple[str, ...] = ()
+    while True:
+        suffix = _ending(body, [s for s, (kind, _) in _SETUP_SUFFIXES.items() if kind not in setup])
+        if suffix is not None:
+            setup[_SETUP_SUFFIXES[suffix][0]] = _SETUP_SUFFIXES[suffix][1]
+            setup_stems = ()
+        elif effort is None and (suffix := _ending(body, _EFFORT_SUFFIXES)) is not None:
+            effort = _EFFORT_SUFFIXES[suffix]
+            if setup:
+                setup_stems = (body + host_suffix,)
+        else:
             break
+        body = body[: len(body) - len(suffix)]
     budget = _THINKING_BUDGET_RE.match(body)
     if budget is None:
-        if effort is None:
+        if effort is None and not setup:
             return None
         # `-thinking-high`: the mode leaf first, then the model (the tier says
         # it reasoned).
-        mode = _MODE_TAIL_RE.match(body)
+        mode = _MODE_TAIL_RE.match(body) if effort is not None else None
         if mode:
-            return RunCondition(effort, None, (body + host_suffix, mode.group(1) + host_suffix))
-        return RunCondition(effort, None, (body + host_suffix,))
+            return RunCondition(
+                effort, None, (body + host_suffix, mode.group(1) + host_suffix),
+                setup, setup_stems,
+            )
+        return RunCondition(effort, None, (body + host_suffix,), setup, setup_stems)
     base, thinking, thousands = budget.groups()
     # A thinking-mode model (`…-thinking`) is the closer match when the
     # registry holds one; the plain model is the fallback.
     return RunCondition(
         effort, int(thousands) * 1000,
-        (base + thinking + host_suffix, base + host_suffix),
+        (base + thinking + host_suffix, base + host_suffix), setup, setup_stems,
     )
 
 
@@ -572,10 +626,14 @@ def fuzzy_match(
     org_dev_map: Optional[dict] = None,
     known_orgs: Optional[frozenset] = None,
     accept: Optional[Callable[[str, str], bool]] = None,
+    strip_free: bool = False,
 ) -> tuple[Optional[str], float]:
     """Returns ``(canonical_id, confidence)``; canonical_id is None on no
     match. ``accept(candidate, canonical_id)`` can veto a hit (the resolver
-    vetoes one that drops a run condition it cannot report)."""
+    vetoes one that drops a run condition it cannot report). ``strip_free``
+    counts every suffix strip and date peel as lossy and tries only the
+    lossless rewrites (developer spelling, separators, host token, split org
+    repair)."""
     if entity_type == "benchmark":
         return _benchmark_stem_match(raw_value, alias_store, source_config)
 
@@ -599,6 +657,9 @@ def fuzzy_match(
         steps = lossy[parent] + lossy_step
         lossy[candidate] = min(lossy.get(candidate, steps), steps)
 
+    def strip_loss(value: str, stripped: str) -> int:
+        return 1 if strip_free else _strip_loss(value, stripped)
+
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
     suffix_capture = _strip_host_suffix(raw_value)
@@ -607,7 +668,7 @@ def fuzzy_match(
         add(stem, raw_value, 0)
         stem_stripped = _strip_suffix(stem)
         if stem_stripped:
-            add(stem_stripped, stem, _strip_loss(stem, stem_stripped))
+            add(stem_stripped, stem, strip_loss(stem, stem_stripped))
 
     # Peel up to 2 stacked suffixes (`-high-fp8`).
     cur = raw_value
@@ -615,7 +676,7 @@ def fuzzy_match(
         stripped = _strip_suffix(cur)
         if not stripped:
             break
-        add(stripped, cur, _strip_loss(cur, stripped))
+        add(stripped, cur, strip_loss(cur, stripped))
         cur = stripped
 
     # A thinking-budget tail stacked with a tier or a host
@@ -625,10 +686,12 @@ def fuzzy_match(
     # model, whose budget says it thought; tier, budget and host are reported.
     # A tier on a mode word (`model-thinking-high`) reaches the mode leaf by the
     # peel and nothing broader: the tier alone does not say the run thought.
+    # A stated setup reaches its stems only here, the id without the setup
+    # alone first (`qwen3-max-no-tools` tries `qwen3-max` before `qwen3`).
     stated = reasoning_run_condition_of(raw_value)
-    if stated is not None and stated.reasoning_tokens is not None:
-        for stem in stated.stems:
-            add(stem, raw_value, _strip_loss(raw_value, stem))
+    if stated is not None and (stated.reasoning_tokens is not None or stated.setup):
+        for stem in stated.setup_stems + stated.kept_mode_stems():
+            add(stem, raw_value, strip_loss(raw_value, stem))
             host_stem = _strip_host_suffix(stem)
             if host_stem:
                 add(host_stem[0], stem, 0)
@@ -642,7 +705,7 @@ def fuzzy_match(
                 stripped_u = _strip_suffix(cur_u)
                 if not stripped_u:
                     break
-                add(stripped_u, cur_u, _strip_loss(cur_u, stripped_u))
+                add(stripped_u, cur_u, strip_loss(cur_u, stripped_u))
                 cur_u = stripped_u
 
     for val in [raw_value] + candidates_to_try[:]:
@@ -652,7 +715,7 @@ def fuzzy_match(
             add(bare, val, 0)
             stripped_bare = _strip_suffix(bare)
             if stripped_bare:
-                add(stripped_bare, bare, _strip_loss(bare, stripped_bare))
+                add(stripped_bare, bare, strip_loss(bare, stripped_bare))
 
     # Before org normalization so the collapsed string can still be rewritten.
     for val in [raw_value] + candidates_to_try[:]:
@@ -731,7 +794,7 @@ def fuzzy_match(
     # lossy steps it runs after the direct lookups and before the next step,
     # so `amazon/nova-2-0-pro-reasoning-low` reaches the `aws/` mode leaf
     # before the base `amazon/nova-2-0-pro` its mode-dropped stem names.
-    tiers = sorted({lossy[c] for c in candidates_to_try} | {0})
+    tiers = [0] if strip_free else sorted({lossy[c] for c in candidates_to_try} | {0})
     for tier in tiers:
         level = [c for c in candidates_to_try if lossy[c] == tier]
         for candidate in level:

@@ -110,17 +110,12 @@ def test_grounded_run_stays_unresolved(resolver):
 @pytest.mark.parametrize(
     "variant_raw,base_raw",
     [
-        ("openai/gpt-oss-120b-w-tools", "openai/gpt-oss-120b"),
-        ("google/gemini-3.1-pro-w-tools", "google/gemini-3.1-pro"),
-        ("moonshotai/kimi-k2.5-w-tools", "moonshotai/kimi-k2.5"),
         ("moonshotai/kimi-k2.5-agent-swarm", "moonshotai/kimi-k2.5"),
         ("moonshotai/kimi-k2.5-w-ctx-manage", "moonshotai/kimi-k2.5"),
         ("zai/glm-4.7-with-sam", "zai/glm-4.7"),
         ("openai/gpt-5.2-w-python", "openai/gpt-5.2"),
         ("openai/gpt-5-high-provider-adapter", "openai/gpt-5"),
         ("openai/gpt-5-none-provider-adapter", "openai/gpt-5"),
-        ("anthropic/claude-sonnet-4-5-with-tools-max-effort", "anthropic/claude-sonnet-4-5"),
-        ("anthropic/claude-sonnet-4-5-no-tools", "anthropic/claude-sonnet-4-5"),
         ("anthropic/claude-opus-4-5-claude-code", "anthropic/claude-opus-4-5"),
         ("anthropic/claude-sonnet-4-5-atria-evaluation", "anthropic/claude-sonnet-4-5"),
         ("deepseek-v3.2-w/deepseek-v3.2-w-context-management", "deepseek-ai/DeepSeek-V3.2"),
@@ -135,15 +130,130 @@ def test_grounded_run_stays_unresolved(resolver):
     ],
 )
 def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, base_raw):
-    # Tools, scaffolds, search, prompting and sampling are run conditions the
-    # result has no field for, so a string strip would pool them with the base
-    # model's runs.
+    # Scaffolds, provider adapters, search, prompting and sampling are run
+    # conditions the result has no field for, so a string strip would pool
+    # them with the base model's runs.
     base_res = resolver.resolve(base_raw, "model")
     assert base_res.canonical_id is not None, f"base {base_raw} did not resolve"
     var_res = resolver.resolve(variant_raw, "model")
     assert var_res.canonical_id != base_res.canonical_id, (
         f"{variant_raw} folded into {base_res.canonical_id}"
     )
+
+
+@pytest.mark.parametrize(
+    "raw,source_config,canonical_id,effort,setup",
+    [
+        ("openai/gpt-oss-120b-w-tools", None, "openai/gpt-oss-120b", None, {"tools": "yes"}),
+        ("google/gemini-3.1-pro-w-tools", None, "google/gemini-3.1-pro", None, {"tools": "yes"}),
+        ("moonshotai/kimi-k2.5-w-tools", None, "moonshotai/Kimi-K2.5", None, {"tools": "yes"}),
+        (
+            "anthropic/claude-sonnet-4-5-with-tools-max-effort", None,
+            "anthropic/claude-sonnet-4.5", "max", {"tools": "yes"},
+        ),
+        ("anthropic/claude-sonnet-4-5-no-tools", None, "anthropic/claude-sonnet-4.5", None, {"tools": "no"}),
+        ("anthropic/claude-fable-5.2-with-tools", "paperswithcode", "anthropic/claude-fable-5.2", None, {"tools": "yes"}),
+        ("anthropic/claude-fable-5.2-no-tools", "paperswithcode", "anthropic/claude-fable-5.2", None, {"tools": "no"}),
+        (
+            "anthropic/claude-fable-5.2-with-tools-max-effort", "paperswithcode",
+            "anthropic/claude-fable-5.2", "max", {"tools": "yes"},
+        ),
+        (
+            "anthropic/claude-fable-5.2-max-effort-with-fallbacks", "paperswithcode",
+            "anthropic/claude-fable-5.2", "max", {"fallback": "yes"},
+        ),
+        (
+            "anthropic/claude-fable-5.2-max-default-fallback", "paperswithcode",
+            "anthropic/claude-fable-5.2", "max", {"fallback": "default"},
+        ),
+        (
+            "anthropic/claude-fable-5-2-fallback", "epoch-ai-benchmarking",
+            "anthropic/claude-fable-5.2", None, {"fallback": "yes"},
+        ),
+        # A developer rewrite and a host token strip nothing.
+        ("qwen/qwen3.5-plus-no-tools", "paperswithcode", "alibaba/qwen3.5-plus", None, {"tools": "no"}),
+        ("together/anthropic/claude-fable-5.2-with-tools", None, "anthropic/claude-fable-5.2", None, {"tools": "yes"}),
+        ("anthropic/claude-fable-5.2-with-tools-bedrock", None, "anthropic/claude-fable-5.2", None, {"tools": "yes"}),
+        # The bogus hyphen-split org is undone before the setup is read.
+        (
+            "claude-fable-5.2-w/claude-fable-5.2-w-tools", "paperswithcode",
+            "anthropic/claude-fable-5.2", None, {"tools": "yes"},
+        ),
+        (
+            "kimi-k3.1-pro-max-w/kimi-k3.1-pro-max-w-tools", "paperswithcode",
+            "moonshotai/Kimi-K3.1-Pro", "max", {"tools": "yes"},
+        ),
+        # `-max` is part of the product name: only the setup is a condition.
+        ("qwen/qwen3.8-max-no-tools", "paperswithcode", "qwen/qwen3.8-max", None, {"tools": "no"}),
+    ],
+)
+def test_evaluation_setup_is_reported_on_the_base_model(
+    resolver, raw, source_config, canonical_id, effort, setup
+):
+    # Tools and a fallback model are the evaluation setup, reported in
+    # `run_setup` beside the effort tier.
+    res = resolver.resolve(raw, "model", source_config)
+    assert (res.canonical_id, res.reasoning_effort, res.run_setup) == (
+        canonical_id, effort, setup
+    )
+
+
+def test_thinking_budget_and_setup_are_both_reported(resolver):
+    res = resolver.resolve("anthropic/claude-fable-5.2-thinking-16k-with-tools", "model")
+    assert (res.canonical_id, res.reasoning_tokens, res.run_setup) == (
+        "anthropic/claude-fable-5.2", 16000, {"tools": "yes"}
+    )
+
+
+def test_tier_on_a_mode_word_with_a_setup_reaches_the_mode_leaf(resolver):
+    res = resolver.resolve("Qwen/Qwen3-32B-thinking-high-with-tools", "model")
+    assert (res.canonical_id, res.reasoning_effort, res.run_setup) == (
+        "alibaba/qwen3-32b-thinking", "high", {"tools": "yes"}
+    )
+
+
+def test_host_token_beside_a_setup_is_reported_as_the_platform(resolver):
+    res = resolver.resolve("together/anthropic/claude-fable-5.2-with-tools", "model")
+    assert (res.inference_platform, res.run_setup) == ("togetherai", {"tools": "yes"})
+
+
+@pytest.mark.parametrize(
+    "raw,source_config",
+    [
+        # The fallback names another model: free text, not a closed suffix.
+        ("anthropic/claude-fable-5-max-opus-4.8-fallback", "paperswithcode"),
+        ("videotir-w/videotir-w-tool-tagpo", "paperswithcode"),
+        # A provider adapter and the `none` tier are no conditions the result
+        # reports.
+        ("anthropic/claude-fable-5-2-high-provider-adapter", "arc-agi"),
+        ("inception/mercury-3-preview-high-provider-adapter", "arc-agi"),
+        ("openai/gpt-6-astra-none", "arc-agi"),
+        ("openai/gpt-6-astra-none-provider-adapter", "arc-agi"),
+        # A setup word is read only at the end, and the rest of the id must
+        # name the model with nothing else dropped (`-bf16`, `-fp8`, `-hf`).
+        ("anthropic/claude-fable-5.2-with-tools-fp8", None),
+        ("anthropic/claude-fable-5.2-with-tools-hf", None),
+        ("anthropic/claude-fable-5.2-with-tools-fc", None),
+        ("anthropic/claude-fable-5.2-with-tools-prompt", None),
+        ("anthropic/claude-fable-5.2-with-tools-non-reasoning", None),
+        ("anthropic/claude-fable-5.2-with-tools-thinking-16k", None),
+        ("anthropic/claude-fable-5.2-fp8-with-tools", None),
+        ("together/anthropic/claude-fable-5.2-fp8-with-tools", None),
+        (
+            "nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools",
+            "paperswithcode",
+        ),
+        # Repeated or conflicting conditions.
+        ("anthropic/claude-fable-5.2-with-tools-no-tools", None),
+        ("anthropic/claude-fable-5.2-with-tools-with-tools", None),
+        ("anthropic/claude-fable-5.2-high-with-tools-low", None),
+        # A tier on a mode word reaches only a registered mode leaf.
+        ("anthropic/claude-fable-5.2-thinking-high-with-tools", None),
+        ("anthropic/claude-fable-5.2-reasoning-low-with-tools", None),
+    ],
+)
+def test_a_setup_that_cannot_be_reported_whole_stays_unresolved(resolver, raw, source_config):
+    assert resolver.resolve(raw, "model", source_config).canonical_id is None
 
 
 @pytest.mark.parametrize(

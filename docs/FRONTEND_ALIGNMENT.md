@@ -65,17 +65,24 @@ snapshots emit clean display names and `kind = 'lab'` directly.
   The fuzzy pass peels the suffixes in `_STRIP_SUFFIXES` (BFCL `-fc` and
   `-prompt`, reasoning effort, `-hf`, quantization) in up to 2 passes without
   touching genuine product tiers (`gpt-5-mini`, `qwen3-max`,
-  `mistral-medium`). Harness, tools and scaffold suffixes (`-provider-adapter`,
-  `-w-tools`, `-with-tools`, `-no-tools`, `-agent-swarm`, `-claude-code`,
-  etc.) are not peeled: the resolution result has no field for those run
-  conditions, so peeling them would pool conditioned runs with the base
-  model's runs. Such a raw resolves only through a registered alias.
+  `mistral-medium`). The evaluation setup suffixes in `_SETUP_SUFFIXES`
+  (`-with-tools`, `-w-tools`, `-no-tools`, `-fallback`, `-with-fallback(s)`,
+  `-default-fallback`) are read only at the end of the id, in either order
+  with an effort tier, and reported in `run_setup` (`{"tools": "yes"}`).
+  The id without its conditions must then name the model by an alias or a
+  lossless rewrite: a setup id that reaches its model only by dropping
+  another word (`-fp8`, `-bf16`, a date) or that repeats a condition
+  (`-with-tools-no-tools`) stays unresolved. Other harness and scaffold
+  suffixes (`-provider-adapter`, `-agent-swarm`, `-claude-code`, `-search`,
+  `-w-python`, etc.) are not peeled: the resolution result has no field for
+  those run conditions, so peeling them would pool conditioned runs with the
+  base model's runs. Such a raw resolves only through a registered alias.
   Thinking-off suffixes (`-no-thinking`, `-non-thinking`) are not peeled
   either: thinking off is a mode leaf in the base model's group, so such a raw
   resolves through the leaf's aliases and stays unresolved where no leaf is
   registered. The spellings `-nothinking`, `-nothink` and `-thinking-none`
   are still in the list, unchanged from before this work. A peel that drops
-  an effort or budget the result cannot report is vetoed.
+  an effort, budget or setup the result cannot report is vetoed.
 - **Most specific entity**: every rewrite (the `google-deepmind` parent
   rewrite, the letter-digit split, the bare-body fallback) returns the most
   specific registered entity: the dated version, mode or quantized leaf. The
