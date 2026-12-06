@@ -475,18 +475,21 @@ def test_meta_models_org_and_open_model_params_backfill(resolver):
 
 
 @pytest.mark.parametrize(
-    ("raw", "expected"),
+    ("raw", "source", "expected"),
     [
-        ("ifm/k2-v2", "IFM/K2-V2"),
-        ("IFM/K2-V2", "IFM/K2-V2"),
-        ("Ifm/K2-V2", "IFM/K2-V2"),
-        ("mbzuai/k2-v2", "LLM360/K2-V2-Instruct"),
+        # Artificial Analysis's two creator slugs are one source model (one
+        # model and creator UUID, "K2-V2 (High)"): the Instruct model.
+        ("ifm/k2-v2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
+        ("mbzuai/k2-v2", "artificial-analysis-llms", "LLM360/K2-V2-Instruct"),
+        # Elsewhere the string is the base checkpoint's repo id.
+        ("ifm/k2-v2", None, "IFM/K2-V2"),
+        ("ifm/k2-v2", "openeval", "IFM/K2-V2"),
+        ("IFM/K2-V2", None, "IFM/K2-V2"),
+        ("Ifm/K2-V2", None, "IFM/K2-V2"),
+        ("mbzuai/k2-v2", None, "LLM360/K2-V2-Instruct"),
     ],
 )
-@pytest.mark.parametrize("source", ["artificial-analysis-llms", None])
-def test_k2_v2_ids_resolve_the_same_in_every_source(resolver, raw, expected, source):
-    """A string that is a real repo id is that repo in every source, as the
-    live repo-id check reads it; Artificial Analysis's old creator slug is the
-    Instruct model. Effort is a run attribute, never an entity."""
+def test_k2_v2_ids_resolve_by_source(resolver, raw, source, expected):
+    """Effort is a run attribute, never an entity."""
     res = resolver.resolve(raw, "model", source)
     assert (res.canonical_id, res.reasoning_effort) == (expected, None)

@@ -201,7 +201,13 @@ class Resolver:
             self._maybe_check_hf_id(raw_value, entity_type, canonical_id)
             if check_hf else None
         )
-        if hf_hit is not None and hf_hit.verbatim:
+        # An alias scoped to this source states what the string means there, so
+        # it outranks the repo-id rule below (both read case aside); a global
+        # alias does not.
+        scoped = self.store.lookup_scoped(
+            raw_value, entity_type, source_config, case_aside=True
+        ) is not None
+        if hf_hit is not None and hf_hit.verbatim and not scoped:
             if canonical_id is not None and canonical_id == hf_hit.hf_id:
                 result = self._enrich(
                     raw_value, entity_type, source_config, canonical_id, "exact", 1.0

@@ -221,6 +221,13 @@
   # Artificial Analysis's old creator slug; no other source uses it, and no
   # casing of the base checkpoint's id reads this way.
   - mbzuai/k2-v2
+  scoped_aliases:
+    # Artificial Analysis's `ifm/k2-v2` is the same source model as `mbzuai/k2-v2`
+    # (one model UUID and creator UUID, "K2-V2 (High)", released 2025-12-05);
+    # high is a reasoning_effort setting of the Instruct model. Elsewhere the
+    # string is the base checkpoint's repo id.
+    artificial-analysis-llms:
+    - ifm/k2-v2
 - id: MarinaraSpaghetti/NemoMix-Unleashed-12B
   aliases:
   - mistralai/nemomix-unleashed-12b
