@@ -15,8 +15,6 @@
   params_billions: 80.0
 - id: alpindale/WizardLM-2-8x22B
   params_billions: 140.62
-- id: baai/bge-m3
-  params_billions: 0.56
 - id: cohere/cohere-command-r-plus-08-2024
   params_billions: 103.81
 - id: cohere/command-a
@@ -55,20 +53,12 @@
   params_billions: 3.7
 - id: google/mt5-xxl
   params_billions: 13.0
-- id: google/switch-base-8
-  params_billions: 1.0
-- id: google/umt5-base
-  params_billions: 0.58
 - id: internlm/intern-s1
   params_billions: 241.0
 - id: internlm/internlm2-1_8b
   params_billions: 1.8
-- id: meituan/longcat-2-5
-  params_billions: 1600.0
 - id: meta/muse-glimmer-30b
   params_billions: 30.0
-- id: microsoft/DialoGPT-medium
-  params_billions: 0.355
 - id: microsoft/Phi-3-mini-4k-instruct
   params_billions: 3.82
 - id: microsoft/WizardLM-2-8x22B
@@ -91,22 +81,14 @@
   params_billions: 125.03
 - id: mistralai/devstral-small
   params_billions: 23.57
-- id: mistralai/devstral-small-2
-  params_billions: 24.0
 - id: mistralai/magistral-small
   params_billions: 24.01
 - id: mistralai/mistral-large
   params_billions: 123.0
 - id: mistralai/mistral-large-3
   params_billions: 675.0
-- id: mistralai/mistral-large-4
-  params_billions: 1050.0
-- id: mistralai/mistral-large-4-0
-  params_billions: 1050.0
 - id: mistralai/mistral-nemo
   params_billions: 12.25
-- id: mistralai/mistral-small-4
-  params_billions: 119.0
 - id: mistralai/mixtral-8x22b
   params_billions: 140.62
 - id: mistralai/mixtral-8x22b-instruct
@@ -129,10 +111,6 @@
   params_billions: 16.0
 - id: nvidia/nemotron-3-super
   params_billions: 123.61
-- id: nvidia/nemotron-3-ultra
-  params_billions: 550.0
-- id: openai/clip-vit-base-patch32
-  params_billions: 0.15
 - id: openai/gpt-2
   params_billions: 0.14
 - id: openchat/openchat_3.5
