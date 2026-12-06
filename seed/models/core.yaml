@@ -62,6 +62,11 @@ skip_source_ids:
 - together/redpajama-incite-3b-chat
 - together/redpajama-incite-3b-instruct
 - together/redpajama-incite-7b
+# OpenRouter's removed free-tier entry for Liquid's open model: models.dev names
+# it "LFM2.5-1.2B-Thinking (free)", open weights, released 2026-01-20, the name
+# and release date of the HF repo LiquidAI/LFM2.5-1.2B-Thinking. Its forms are
+# aliases of that repo in enrichments/aliases.yaml.
+- LiquidAI/lfm-2-5-1-2b
 # Stale tier3 name-inference twins of models.dev mistralai/* canonicals;
 # raw forms are bridged in enrichments/aliases.yaml.
 - mistral/mistral-large-2402

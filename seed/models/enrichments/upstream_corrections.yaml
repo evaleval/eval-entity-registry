@@ -151,12 +151,3 @@
   aliases: ["Qwen/Qwen-2.5-VL-72B"]
 - id: LiquidAI/d1
   aliases: ["decision/d1"]
-
-# (8) OpenRouter's removed free-tier catalog entry `LiquidAI/lfm-2-5-1-2b`
-#     carried display_name `LFM2.5-1.2B-Thinking (free)`, which after stripping
-#     `(free)` shadowed the real HF repo `LiquidAI/LFM2.5-1.2B-Thinking`. Give
-#     it the base display matching its id while preserving the legacy raw label
-#     as an explicit alias so resolution never regresses.
-- id: LiquidAI/lfm-2-5-1-2b
-  display_name: LFM2.5 1.2B
-  aliases: ["LFM2.5-1.2B-Thinking (free)"]

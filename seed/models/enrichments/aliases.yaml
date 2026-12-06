@@ -2004,10 +2004,6 @@
   aliases:
   - Kat Coder Pro V2
   - kwaipilot/kat-coder-pro-v2
-- id: LiquidAI/lfm-2-5-1-2b
-  aliases:
-  - lfm-2-5-1-2b
-  - liquid/lfm-2-5-1-2b
 - id: alibaba/qwen3-coder-480b
   aliases:
   - alibaba/qwen-3-coder-480b
@@ -3446,6 +3442,10 @@
   aliases:
   - lfm2.5-1.2b-thinking
   - liquidai/lfm2-5-1-2b-thinking
+  - LiquidAI/lfm-2-5-1-2b
+  - lfm-2-5-1-2b
+  - liquid/lfm-2-5-1-2b
+  - LFM2.5-1.2B-Thinking (free)
 - id: mistralai/Mistral-Large-Instruct-2407
   aliases:
   - mistral-large-2
