@@ -212,6 +212,19 @@ skip_source_ids:
 - unknown/smollm2-135m
 - unknown/smollm2-360m
 - unknown/zephyr-7b-beta
+# MMLU-Pro lists these self-reported models without an organisation. Each one's
+# score is the MMLU-Pro figure on its lab's own model card or paper, so the
+# raw id is an alias of the lab's model (enrichments/aliases.yaml, and the
+# Tencent and NVIDIA base checkpoints at the end of this file).
+- unknown/hunyuan-a13b
+- unknown/hunyuan-large
+- unknown/hunyuanturbos
+- unknown/nemotron-3-nano-30b-a3b-base
+- unknown/nemotron-h-56b-base
+- unknown/nemotron-h-8b-base
+- unknown/seed2.0-lite
+- unknown/seed2.0-mini
+- unknown/seed2.0-pro
 # Inspect's provider prefix for the xAI API written as the organisation
 # (`grok/grok-2-1212`); the raw id is an alias of xai/grok-2-1212
 # (enrichments/upstream_corrections.yaml).
@@ -14280,3 +14293,104 @@ entries:
   review_status: reviewed
   aliases:
   - clairic-flash
+# MMLU-Pro "Hunyuan-A13B" (80B, 67.3): the base-model column of Tencent's
+# Hunyuan-A13B card reports MMLU-Pro 67.23.
+- id: tencent/Hunyuan-A13B-Pretrain
+  resolution_source: hf
+  display_name: Hunyuan A13B Pretrain
+  org_id: tencent
+  family: null
+  architecture: null
+  params_billions: 80.39
+  parents: []
+  open_weights: true
+  release_date: '2025-06-27'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "tencent/Hunyuan-A13B-Pretrain"}'
+  review_status: reviewed
+  aliases:
+  - unknown/hunyuan-a13b
+  - tencent/hunyuan-a13b
+# MMLU-Pro "Hunyuan-Large" (389B, 60.2): the card reports MMLU-Pro 60.2.
+- id: tencent/Tencent-Hunyuan-Large
+  resolution_source: hf
+  display_name: Hunyuan Large
+  org_id: tencent
+  family: null
+  architecture: null
+  params_billions: 389.0
+  parents: []
+  open_weights: true
+  release_date: '2024-10-22'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "tencent/Tencent-Hunyuan-Large"}'
+  review_status: reviewed
+  aliases:
+  - unknown/hunyuan-large
+  - tencent/hunyuan-large
+# MMLU-Pro "Nemotron-H-56B-Base" (60.5): the card reports MMLU-Pro 60.51.
+- id: nvidia/Nemotron-H-56B-Base-8K
+  resolution_source: hf
+  display_name: Nemotron H 56B Base 8K
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 56.32
+  parents: []
+  open_weights: true
+  release_date: '2025-04-08'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/Nemotron-H-56B-Base-8K"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-h-56b-base
+  - nvidia/nemotron-h-56b-base
+# MMLU-Pro "Nemotron-H-8B-Base" (44.0): the card reports MMLU-Pro 44.01.
+- id: nvidia/Nemotron-H-8B-Base-8K
+  resolution_source: hf
+  display_name: Nemotron H 8B Base 8K
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 8.1
+  parents: []
+  open_weights: true
+  release_date: '2025-03-19'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/Nemotron-H-8B-Base-8K"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-h-8b-base
+  - nvidia/nemotron-h-8b-base
+# MMLU-Pro "Nemotron-3-Nano-30B-A3B-Base" (65.1): the card reports MMLU-Pro 65.05.
+- id: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16
+  resolution_source: hf
+  display_name: NVIDIA Nemotron 3 Nano 30B A3B Base BF16
+  org_id: nvidia
+  family: null
+  architecture: null
+  params_billions: 31.58
+  parents: []
+  open_weights: true
+  release_date: '2025-12-03'
+  input_modalities: null
+  output_modalities: null
+  tags:
+  - open-weight
+  metadata: '{"hf_id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16"}'
+  review_status: reviewed
+  aliases:
+  - unknown/nemotron-3-nano-30b-a3b-base
+  - nvidia/nemotron-3-nano-30b-a3b-base

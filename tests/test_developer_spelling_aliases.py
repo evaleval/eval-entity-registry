@@ -73,6 +73,47 @@ def test_observed_developer_spelling_resolves(resolver, observed, expected):
     assert resolver.resolve(observed, "org").canonical_id == expected
 
 
+@pytest.mark.parametrize(
+    "raw_model,expected,expected_org",
+    [
+        # MMLU-Pro lists these without an organisation; the lab's own model
+        # card or paper carries the same MMLU-Pro score.
+        ("unknown/hunyuan-a13b", "tencent/Hunyuan-A13B-Pretrain", "tencent"),
+        ("unknown/hunyuan-large", "tencent/Tencent-Hunyuan-Large", "tencent"),
+        ("unknown/hunyuanturbos", "tencent/hunyuan-turbos", "tencent"),
+        ("unknown/nemotron-h-56b-base", "nvidia/Nemotron-H-56B-Base-8K", "nvidia"),
+        ("unknown/nemotron-h-8b-base", "nvidia/Nemotron-H-8B-Base-8K", "nvidia"),
+        (
+            "unknown/nemotron-3-nano-30b-a3b-base",
+            "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+            "nvidia",
+        ),
+        ("unknown/seed2.0-lite", "bytedance-seed/seed-2.0-lite", "bytedance"),
+        ("unknown/seed2.0-mini", "bytedance-seed/seed-2.0-mini", "bytedance"),
+        ("unknown/seed2.0-pro", "bytedance/seed-2.0-pro", "bytedance"),
+        # The same leaderboard entries as recorded under the lab's namespace.
+        ("tencent/hunyuan-a13b", "tencent/Hunyuan-A13B-Pretrain", "tencent"),
+        ("tencent/hunyuan-large", "tencent/Tencent-Hunyuan-Large", "tencent"),
+        ("tencent/hunyuanturbos", "tencent/hunyuan-turbos", "tencent"),
+        ("nvidia/nemotron-h-56b-base", "nvidia/Nemotron-H-56B-Base-8K", "nvidia"),
+        ("nvidia/nemotron-h-8b-base", "nvidia/Nemotron-H-8B-Base-8K", "nvidia"),
+        (
+            "nvidia/nemotron-3-nano-30b-a3b-base",
+            "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+            "nvidia",
+        ),
+        ("bytedance/seed2.0-pro", "bytedance/seed-2.0-pro", "bytedance"),
+    ],
+)
+def test_unattributed_leaderboard_model_resolves_to_its_labs_model(
+    resolver, raw_model, expected, expected_org
+):
+    assert resolver.resolve(raw_model, "model", "mmlu-pro").canonical_id == expected
+    models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
+    assert models.loc[expected, "org_id"] == expected_org
+    assert not raw_model.startswith("unknown/") or raw_model not in models.index
+
+
 def test_family_name_prefix_resolves_to_the_labs_model(resolver):
     # Inspect logs write the xAI API prefix `grok/` where the organisation goes.
     assert resolver.resolve("grok/grok-2-1212", "model", "GAIA").canonical_id == "xai/grok-2-1212"

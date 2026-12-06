@@ -3069,6 +3069,9 @@
   aliases:
   - hunyuan-turbos-20250226
   - tencent/hunyuan-turbos-20250226
+  # MMLU-Pro "HunyuanTurboS" (560B): Tencent's Hunyuan-TurboS paper states 560B total.
+  - unknown/hunyuanturbos
+  - tencent/hunyuanturbos
 - id: thomas-yanxin/XinYuan-Qwen2-7B-0917
   aliases:
   - XinYuan-Qwen2-7B-0917
@@ -3568,3 +3571,14 @@
 - id: openai/o4-mini-2025-04-16
   aliases:
   - unknown/o4-mini-2025-04-16
+# MMLU-Pro "Seed2.0-Lite/Mini/Pro", listed without an organisation: the scores
+# (87.7, 83.6, 87.0) are the MMLU-Pro figures of ByteDance Seed's Seed2.0 model card.
+- id: bytedance-seed/seed-2.0-lite
+  aliases:
+  - unknown/seed2.0-lite
+- id: bytedance-seed/seed-2.0-mini
+  aliases:
+  - unknown/seed2.0-mini
+- id: bytedance/seed-2.0-pro
+  aliases:
+  - unknown/seed2.0-pro

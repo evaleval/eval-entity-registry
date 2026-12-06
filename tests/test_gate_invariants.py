@@ -770,6 +770,13 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     "unknown/perplexity-sonar-reasoning",  # `unknown/` placeholder host -> perplexity/sonar-reasoning
     "unknown/cohere-embed-v-4-0",          # `unknown/` placeholder host -> cohere/embed-v4-0 (collision fold)
     "unknown/writer.palmyra-x4",           # `unknown/` placeholder host, org in the leaf -> writer/palmyra-x4
+    # `unknown/` placeholder host; MMLU-Pro's short name for a base checkpoint
+    # whose hub repo name is longer (same MMLU-Pro score on the lab's card).
+    "unknown/hunyuan-a13b",                  # -> tencent/Hunyuan-A13B-Pretrain
+    "unknown/hunyuan-large",                 # -> tencent/Tencent-Hunyuan-Large
+    "unknown/nemotron-h-56b-base",           # -> nvidia/Nemotron-H-56B-Base-8K
+    "unknown/nemotron-h-8b-base",            # -> nvidia/Nemotron-H-8B-Base-8K
+    "unknown/nemotron-3-nano-30b-a3b-base",  # -> nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16
     # ai21 == ai21-labs; the real repo leaf gains an `ai21-` brand prefix.
     "ai21/jamba-1.5-large",
     "ai21/jamba-1.5-mini",
