@@ -4039,7 +4039,7 @@ entries:
   org_id: alibaba
   family: null
   architecture: null
-  params_billions: 35.0
+  params_billions: null
   parents:
   - id: Qwen/Qwen3.6-35B-A3B
     relationship: variant
@@ -4053,6 +4053,48 @@ entries:
   review_status: reviewed
   aliases:
   - Qwen/Qwen3.6-35B-A3B_no_thinking
+  # Artificial Analysis's non-reasoning run: thinking disabled.
+  - alibaba/qwen3-6-35b-a3b-non-reasoning
+# Gemini 2.5 Flash-Lite runs with thinking off by default and takes a thinking
+# level to turn it on; the thinking runs already have their own leaves.
+- id: google/gemini-2.5-flash-lite-preview-09-2025-non-thinking
+  display_name: Gemini 2.5 Flash-Lite Preview 09-2025 Non Thinking
+  org_id: google
+  family: null
+  architecture: null
+  params_billions: null
+  parents:
+  - id: google/gemini-2.5-flash-lite-preview-09-2025
+    relationship: variant
+    axis: mode
+  open_weights: false
+  release_date: null
+  input_modalities: null
+  output_modalities: null
+  tags: null
+  metadata: null
+  review_status: reviewed
+  aliases:
+  - google/gemini-2.5-flash-lite-preview-09-2025-no-thinking
+# MiMo-V2-Flash's chat template switches thinking with enable_thinking.
+- id: xiaomi/mimo-v2-flash-non-thinking
+  display_name: MiMo-V2-Flash Non Thinking
+  org_id: xiaomi
+  family: null
+  architecture: null
+  params_billions: null
+  parents:
+  - id: XiaomiMiMo/MiMo-V2-Flash
+    relationship: variant
+    axis: mode
+  open_weights: true
+  release_date: null
+  input_modalities: null
+  output_modalities: null
+  tags: null
+  metadata: null
+  review_status: reviewed
+  aliases: []
 - id: alibaba/qwen3-235b-a22b-reasoning
   display_name: Qwen3 235B A22B Reasoning
   org_id: alibaba

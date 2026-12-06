@@ -15525,6 +15525,11 @@
   - id: zai-org/GLM-4.6V
     relationship: variant
     axis: mode
+- id: zai/glm-4-7-flash-non-reasoning
+  parents:
+  - id: zai-org/GLM-4.7-Flash
+    relationship: variant
+    axis: mode
 - id: zai/glm-4-7-non-reasoning
   parents:
   - id: zai-org/GLM-4.7

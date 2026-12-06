@@ -57,23 +57,23 @@ snapshots emit clean display names and `kind = 'lab'` directly.
 - **Misattributed upstream models** (`seed/models/enrichments/upstream_corrections.yaml`):
   Writer Palmyra models misfiled under `google/palmyra-*` and DeepSeek-R1
   distills misfiled under `meta/DeepSeek-R1-Distill-Llama-*` resolve directly
-  to their true canonicals (`writer/*`, `deepseek-ai/*`). Where a source
-  reports several versions or platform runs of one model group
-  (`google/palmyra-x-004`/`-v2`/`-v3`, `google/palmyra-x5-v1-bedrock`), the raw
-  stays unresolved: scores publish per model group, so they would become one
-  number.
+  to their true canonicals (`writer/*`, `deepseek-ai/*`). Version raws reach
+  their version leaves (`google/palmyra-x-004`/`-v2`/`-v3`), and
+  `google/palmyra-x5-v1-bedrock` reaches `writer/palmyra-x5` with
+  `inference_platform` `amazon-bedrock`.
 - **Evaluation scaffold / mode suffixes** (`strategies/fuzzy.py`):
   Harness suffixes (`-provider-adapter`, `-w-tools`, `-with-tools`,
   `-no-tools`, `-agent-swarm`, `-claude-code`, etc.) peel in up to 2 fuzzy
   passes without touching genuine product tiers (`gpt-5-mini`, `qwen3-max`,
   `mistral-medium`). Thinking-off suffixes (`-no-thinking`, `-non-thinking`)
-  are not peeled: the result has no field for thinking off. A peel that drops
-  an effort or budget the result cannot report is vetoed.
-- **Runs kept apart**: a fuzzy hit reached only through the
-  `google-deepmind` parent rewrite, the letter-digit split or the bare-body
-  fallback stops at an ungrouped leaf unless the result reports an effort or
-  budget, so a version or mode leaf is not published in one cell with its
-  group's other runs.
+  are not peeled: thinking off is a mode leaf in the base model's group, so
+  such a raw resolves through the leaf's aliases and stays unresolved where no
+  leaf is registered. A peel that drops an effort or budget the result cannot
+  report is vetoed.
+- **Most specific entity**: every rewrite (the `google-deepmind` parent
+  rewrite, the letter-digit split, the bare-body fallback) returns the most
+  specific registered entity: the dated version, mode or quantized leaf. The
+  backend groups leaves at the base model.
 - **Bogus hyphen-split org recovery** (`_drop_bogus_hyphen_split_org`):
   Inputs of shape `<prefix>/<prefix>-<tail>` where `<prefix>` has `>= 2`
   hyphens (e.g. `nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools`)

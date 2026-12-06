@@ -74,12 +74,32 @@ def test_misattributed_models_resolve_to_true_developer(resolver, raw_model, exp
         ("zhipu-ai/glm-4.5-air-fp8", "zai-org/GLM-4.5-Air-FP8"),
         ("amazon/nova-2-0-lite-reasoning", "aws/nova-2-0-lite-reasoning"),
         ("deep-cogito/cogito-v2-1-reasoning", "deepcogito/cogito-v2-1-reasoning"),
+        ("togethercomputer/redpajama-incite-base-7b", "togethercomputer/RedPajama-INCITE-Base-7B-v0.1"),
+        ("togethercomputer/redpajama-incite-instruct-7b", "togethercomputer/RedPajama-INCITE-Instruct-7B-v0.1"),
+        ("google-deepmind/gemini-3-flash-preview", "google/gemini-3-flash-preview"),
+        ("google-deepmind/gemini-2.0-flash-001", "google/gemini-2-0-flash-001"),
+        ("google-deepmind/gemini-exp-1206", "google/gemini-exp-1206"),
+        ("bytedance/seed1.6-thinking", "bytedance/doubao-seed-1.6-thinking"),
     ],
 )
 def test_raws_reach_their_most_specific_leaf(resolver, raw_model, expected):
     # A dated version, mode or first-party quantized build resolves to its own
     # leaf, never to the base, whatever rewrite found it.
     assert resolver.resolve(raw_model, "model").canonical_id == expected
+
+
+@pytest.mark.parametrize("raw_model", ["google/palmyra-x5-v1-bedrock", "palmyra-x5-v1-bedrock"])
+def test_bedrock_run_reports_its_platform(resolver, raw_model):
+    res = resolver.resolve(raw_model, "model")
+    assert (res.canonical_id, res.inference_platform) == ("writer/palmyra-x5", "amazon-bedrock")
+
+
+def test_mode_leaf_sits_in_its_base_group(resolver):
+    res = resolver.resolve("zai/glm-4-7-flash-non-reasoning", "model")
+    assert (res.canonical_id, res.model_group_id) == (
+        "zai/glm-4-7-flash-non-reasoning",
+        "zai-org/GLM-4.7-Flash",
+    )
 
 
 def test_grounded_run_stays_unresolved(resolver):
@@ -136,11 +156,18 @@ def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, bas
         ("anthropic/claude-opus-4-7-thinking-max", "anthropic/claude-opus-4.7", "max"),
         # The registered mode leaf wins over the base.
         ("amazon/nova-2-0-pro-reasoning-low", "aws/nova-2-0-pro-reasoning", "low"),
-        # Thinking-off folds onto the base as `-nothinking` does on main ...
-        ("Qwen/Qwen3-32B-no-thinking", "Qwen/Qwen3-32B", None),
-        # ... unless the registry holds the mode leaf.
+        # Thinking off reaches the mode leaf.
         ("Qwen/Qwen3.6-35B-A3B_no_thinking", "alibaba/qwen3.6-35b-a3b-non-thinking", None),
+        ("alibaba/qwen3-6-35b-a3b-non-reasoning", "alibaba/qwen3.6-35b-a3b-non-thinking", None),
         ("alibaba/qwen3-235b-a22b-no-thinking", "alibaba/qwen3-235b-a22b-non-thinking", None),
+        (
+            "google/gemini-2_5-flash-lite-preview-09-2025-no-thinking",
+            "google/gemini-2.5-flash-lite-preview-09-2025-non-thinking",
+            None,
+        ),
+        ("xiaomi/mimo-v2-flash_non-thinking", "xiaomi/mimo-v2-flash-non-thinking", None),
+        # With no mode leaf registered, thinking off stays unresolved.
+        ("Qwen/Qwen3-32B-no-thinking", None, None),
     ],
 )
 def test_reasoning_conditions_resolve_only_where_reported(resolver, raw, canonical_id, effort):
@@ -163,7 +190,7 @@ def test_bogus_hyphen_split_org_keeps_tools_condition(resolver):
 
 def test_registered_mode_leaf_reached_through_org_alias_beats_suffix_strip(resolver):
     # `qwen/` reaches the registered `alibaba/` non-thinking leaf through the
-    # org alias; stripping `-non-thinking` from the literal id must not win.
+    # org alias.
     res = resolver.resolve("qwen/qwen3-235b-a22b-non-thinking", "model", "paperswithcode")
     assert res.canonical_id == "alibaba/qwen3-235b-a22b-non-thinking"
     res = resolver.resolve("Qwen/Qwen3-32B-thinking-high", "model")
