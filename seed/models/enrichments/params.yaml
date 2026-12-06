@@ -1,12 +1,9 @@
-# Curated total parameter counts (billions) for canonicals that the hub-stats
-# refresh leaves without one. One definition, the one the refresh publishes
-# (scripts/refresh_from_hub_stats.py, services/hub_stats.approx_params_billions):
-# the stored parameter count of the model's own Hugging Face safetensors
-# weights, `safetensors.total` or the sum over dtypes, in billions to 2 decimals.
-# A card or paper figure is a different count and is not used. An API id carries
-# a repo's count only when a saved source names that exact release; an id whose
-# facts span releases gets none.
-# Never mints canonicals; merges onto existing entries via cli.py _merge_into.
+# Curated total parameter counts (billions) for canonicals the hub-stats
+# refresh leaves without one, by the refresh's own definition
+# (services/hub_stats.approx_params_billions): the model's HF safetensors
+# total, in billions to 2 decimals. An API id carries a repo's count only when
+# a saved source names that exact release. Merged onto existing entries; never
+# mints a canonical.
 
 - id: XiaomiMiMo/MiMo-V2.5-Pro
   params_billions: 1023.18
