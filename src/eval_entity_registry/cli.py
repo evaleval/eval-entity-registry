@@ -363,6 +363,33 @@ def seed(
         _absorb(source_entries, extra_skip=skip_source_ids)
         _absorb(core_entries)
         _absorb(enrichment_entries, extra_skip=skip_source_ids)
+
+        # Curated parent edges that place a model in no group of another model
+        # (training_stage, finetune, merge) state what it is relative to its
+        # family. A generated identity edge (quantized, version, mode) on the
+        # same model would put it in another model's group, so it does not apply.
+        curated_edges: dict[str, list[dict]] = {}
+        for entries, skip in ((core_entries, skip_ids), (enrichment_entries, skip_ids | skip_source_ids)):
+            for e in entries:
+                if e["id"] in skip:
+                    continue
+                for p in queries.decode_parents(e.get("parents")):
+                    if isinstance(p, dict) and p.get("id"):
+                        curated_edges.setdefault(e["id"], []).append(p)
+        for cid, curated in curated_edges.items():
+            entry = by_id.get(cid)
+            if entry is None or any(queries.is_identity_edge(p) for p in curated):
+                continue
+            curated_ids = {p["id"] for p in curated}
+            parents = queries.decode_parents(entry.get("parents"))
+            kept = [
+                p for p in parents
+                if not (isinstance(p, dict) and p.get("id") not in curated_ids and queries.is_identity_edge(p))
+            ]
+            if len(kept) != len(parents):
+                entry["parents"] = (
+                    json.dumps(kept) if isinstance(entry.get("parents"), str) else kept
+                )
         merged = list(by_id.values())
 
         # Before the fold, so a normalised id can collapse with its twin.

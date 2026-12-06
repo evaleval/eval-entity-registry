@@ -503,6 +503,36 @@ def test_core_explicit_null_blocks_weak_fill(fresh_seed_env):
     assert row["release_date"] == "2025-12-01", "absent core key must accept weak fill"
 
 
+def test_generated_identity_edge_does_not_cross_curated_training_stage(fresh_seed_env):
+    """A generated `quantized` edge to the base cannot put a model whose
+    curated edge is `training_stage` into the base's group; a generated
+    edge beside a curated version edge is kept."""
+    import json as _json
+    seed_dir, fixtures_dir = fresh_seed_env
+    (seed_dir / "models" / "sources" / "hub.generated.yaml").write_text(yaml.safe_dump([
+        {"id": "lab/m-base", "display_name": "M Base", "org_id": "lab"},
+        {"id": "lab/m", "display_name": "M", "org_id": "lab"},
+        {"id": "lab/m-instruct", "display_name": "M Instruct", "org_id": "lab",
+         "parents": [{"id": "lab/m-base", "relationship": "quantized"}]},
+        {"id": "lab/m-instruct-0905", "display_name": "M Instruct 0905", "org_id": "lab",
+         "parents": [{"id": "lab/m-instruct", "relationship": "variant", "axis": "version"}]},
+    ]))
+    (seed_dir / "models" / "enrichments" / "parents.yaml").write_text(yaml.safe_dump([
+        {"id": "lab/m-instruct",
+         "parents": [{"id": "lab/m", "relationship": "variant", "axis": "training_stage"}]},
+        {"id": "lab/m-instruct-0905",
+         "parents": [{"id": "lab/m", "relationship": "variant", "axis": "version"}]},
+    ]))
+    _seed(seed_dir)
+
+    df = _read_models(fixtures_dir).set_index("id")
+    instruct = _json.loads(df.loc["lab/m-instruct", "parents"])
+    assert [p["id"] for p in instruct] == ["lab/m"]
+    assert df.loc["lab/m-instruct", "model_group_id"] == "lab/m-instruct"
+    dated = {p["id"] for p in _json.loads(df.loc["lab/m-instruct-0905", "parents"])}
+    assert dated == {"lab/m-instruct", "lab/m"}
+
+
 def test_two_weak_values_tiebreak_first_file_first_record(fresh_seed_env):
     """Two weak values for one field: the first contribution wins."""
     seed_dir, fixtures_dir = fresh_seed_env
