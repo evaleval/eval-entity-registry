@@ -28678,3 +28678,34 @@
   review_status: draft
   aliases:
     - legal-agent-benchmark-harvey-held-out
+
+- id: mteb
+  display_name: MTEB
+  description: "Massive Text Embedding Benchmark: embedding models scored on retrieval, reranking, classification, clustering, pair classification, STS, bitext mining and summarization tasks, published as versioned suites. Each task reports its own main_score."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["umbrella", "multi-task", "retrieval"]'
+  metadata: '{"source_urls": ["https://github.com/embeddings-benchmark/mteb", "https://github.com/embeddings-benchmark/results"]}'
+  review_status: draft
+  aliases:
+    - Massive Text Embedding Benchmark
+
+- id: mteb-eng-v2
+  display_name: "MTEB(eng, v2)"
+  description: "MTEB English suite, version 2: 41 tasks."
+  dataset_repo: null
+  parent_benchmark_id: mteb
+  tags: '["multi-task", "retrieval"]'
+  metadata: '{"note": "Task list as of mteb 2.21.6."}'
+  review_status: draft
+  aliases: []
+
+- id: mteb-multilingual-v2
+  display_name: "MTEB(Multilingual, v2)"
+  description: "MTEB multilingual suite, version 2: 131 tasks, introduced with MMTEB."
+  dataset_repo: null
+  parent_benchmark_id: mteb
+  tags: '["multi-task", "retrieval", "multilingual"]'
+  metadata: '{"source_urls": ["https://arxiv.org/abs/2502.13595"], "note": "Task list as of mteb 2.21.6."}'
+  review_status: draft
+  aliases: []
