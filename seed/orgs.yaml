@@ -1148,3 +1148,14 @@
   kind: lab
   metadata: '{}'
   review_status: reviewed
+
+- id: prosaic-intelligence
+  # Independent evaluator of consumer AI safety; publishes Suicide Memory Bench.
+  display_name: Prosaic Intelligence
+  website: https://prosaicintelligence.ai
+  hf_org: prosaic-intelligence
+  aliases: []
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: draft
