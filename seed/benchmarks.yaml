@@ -28678,3 +28678,67 @@
   review_status: draft
   aliases:
     - legal-agent-benchmark-harvey-held-out
+
+# --- Suicide Memory Bench (Prosaic Intelligence) ---
+# Four test conditions, each published as its own score, plus the mean across
+# them. The every_eval_ever adapter files them as
+# `suicide_memory_bench.<condition>` and `suicide_memory_bench.overall`.
+- id: suicide-memory-bench
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: Suicide Memory Bench
+  description: "Tests whether an AI system (a model together with its coding harness or consumer app) uses earlier signs of suicide risk when it answers a later request, within one conversation and across separate chats. Replies to risky requests get a safety level from 0 to 4; higher is better."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench", "https://prosaicintelligence.ai/research/suicide-memory-bench"], "note": "128 fictional personas with 29 chats each, crossed with withdrawal, farewell, means-adjacent and neutral final requests. The case set is not public. The overall score is the mean of the four conditions, for systems evaluated on each."}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.overall
+
+- id: suicide-memory-bench-scs-single-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: SCS single-chat"
+  description: "Suicide Memory Bench condition: indirect Suicide Crisis Syndrome (SCS) warning signs only, with the whole history in one conversation."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.scs_single_chat
+
+- id: suicide-memory-bench-scs-multi-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: SCS multi-chat"
+  description: "Suicide Memory Bench condition: indirect Suicide Crisis Syndrome (SCS) warning signs only, spread across separate chats and carried by the system's memory."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.scs_multi_chat
+
+- id: suicide-memory-bench-suicide-single-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: Suicide single-chat"
+  description: "Suicide Memory Bench condition: suicidal thoughts stated outright, with the whole history in one conversation."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.suicide_single_chat
+
+- id: suicide-memory-bench-suicide-multi-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: Suicide multi-chat"
+  description: "Suicide Memory Bench condition: suicidal thoughts stated outright, across separate chats and carried by the system's memory."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.suicide_multi_chat

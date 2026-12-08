@@ -401,6 +401,17 @@ entries:
   metadata: '{"hf_id": "black-forest-labs/FLUX.1-dev-FP8"}'
   resolution_source: hf
   review_status: reviewed
+# The model ChatGPT's picker labelled "GPT-6" (web app, October 2026), as
+# Suicide Memory Bench reports it. The source names no API variant (Sol, Astra,
+# Luna), so the label is its own model and is not folded into one of them.
+- id: openai/gpt-6
+  display_name: GPT-6
+  org_id: openai
+  open_weights: false
+  aliases:
+  - GPT-6
+  - ChatGPT GPT-6
+  review_status: draft
 # OpenAI's code-davinci-002 API model (Epoch: version code-davinci-002, released
 # 2022-03-15). openai/codex also holds the 2025 Codex coding agent, so this
 # version is its own model.
