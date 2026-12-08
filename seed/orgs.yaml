@@ -1193,3 +1193,17 @@
   kind: community
   metadata: '{}'
   review_status: reviewed
+
+- id: neuir-lab
+  # NEU-ModelBest Data Intelligence Joint Lab (Northeastern University, Shenyang, China).
+  display_name: NEUIR Lab
+  website: https://neuir.github.io
+  aliases:
+    - "NEUIR"
+    - "NEUIR Lab, Northeastern University"
+    - "NEUIR Lab, Northeastern University China"
+    - "NEU-ModelBest Data Intelligence Joint Lab"
+  tags: '["lab", "academic", "evaluator"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
