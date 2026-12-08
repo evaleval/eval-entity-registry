@@ -1,5 +1,5 @@
 {
-  "parquet_sha256": "0dea1553491c731c00de714868f6f10bc1715140978ff098200b6b599a880b3f",
+  "parquet_sha256": "860c85e8f90cd1c4c61becde9a69e786fddbf230f54bce285d9766c1f7e92e24",
   "rows_checked_at_sha256": [
     "0-hero/Matter-0.1-7B-DPO-preview",
     "0-hero/Matter-0.1-7B-boost-DPO-preview",
@@ -12587,6 +12587,7 @@
     "open ai/gpt-56-sol-pro",
     "open ai/gpt-56-terra",
     "open ai/gpt-56-terra-pro",
+    "open ai/gpt-6",
     "open ai/gpt-6-astra",
     "open ai/gpt-6-astra-healthcare",
     "open ai/gpt-6-astra-pro",
@@ -12825,6 +12826,7 @@
     "openai, inc./gpt-56-sol-pro",
     "openai, inc./gpt-56-terra",
     "openai, inc./gpt-56-terra-pro",
+    "openai, inc./gpt-6",
     "openai, inc./gpt-6-astra",
     "openai, inc./gpt-6-astra-healthcare",
     "openai, inc./gpt-6-astra-pro",
@@ -13060,6 +13062,7 @@
     "openai-community/gpt-56-sol-pro",
     "openai-community/gpt-56-terra",
     "openai-community/gpt-56-terra-pro",
+    "openai-community/gpt-6",
     "openai-community/gpt-6-astra",
     "openai-community/gpt-6-astra-healthcare",
     "openai-community/gpt-6-astra-pro",
@@ -13364,6 +13367,7 @@
     "openai/gpt-56-sol-pro",
     "openai/gpt-56-terra",
     "openai/gpt-56-terra-pro",
+    "openai/gpt-6",
     "openai/gpt-6-1-sol",
     "openai/gpt-6-1-sol-healthcare",
     "openai/gpt-6-1-sol-pro",
