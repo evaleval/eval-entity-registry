@@ -1159,3 +1159,37 @@
   kind: community
   metadata: '{}'
   review_status: draft
+
+- id: livecodebench-pro
+  # Multi-university team (NYU, Princeton, UCSD, UW, Canyon Crest Academy)
+  # behind LiveCodeBench Pro (arXiv:2506.11928).
+  display_name: LiveCodeBench Pro
+  website: https://livecodebenchpro.com
+  aliases:
+    - "New York University, Princeton University, University of California San Diego, University of Washington and Canyon Crest Academy"
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+- id: council-of-ai
+  # UK-registered AI safety evaluation group (CSOAI Ltd).
+  display_name: Council of AI
+  website: https://councilof.ai
+  aliases:
+    - "Council of AI (CSOAI Ltd, UK company 16939677)"
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+- id: context-arena
+  # Long-context evaluation project (MRCR v2).
+  display_name: Context Arena
+  website: https://old.contextarena.ai
+  aliases:
+    - "Context Arena (independent project by Dillon Uzar)"
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
