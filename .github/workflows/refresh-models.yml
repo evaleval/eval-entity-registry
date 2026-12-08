@@ -99,7 +99,7 @@ jobs:
       # that step); tiers as in refresh-hub-stats.yml. The dedup suite runs on a
       # pinned snapshot, not today's output.
       - name: Regression gate (blocks commit on data regression)
-        run: LOCAL_MODE=true uv run pytest tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
+        run: LOCAL_MODE=true uv run pytest -n auto tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
 
       - name: Detect changes
         id: diff
