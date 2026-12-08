@@ -77,7 +77,7 @@ jobs:
       # nothing is committed. The models.dev dedup suite is included because
       # hub_stats.generated.yaml is an input to the models.dev reconcile.
       - name: Regression gate (blocks commit on data regression)
-        run: LOCAL_MODE=true uv run pytest tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
+        run: LOCAL_MODE=true uv run pytest -n auto tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
 
       - name: Detect changes
         id: diff

@@ -86,7 +86,7 @@ jobs:
 
       - name: Run pytest
         if: steps.fresh.outputs.superseded != 'true'
-        run: LOCAL_MODE=true uv run pytest -q
+        run: LOCAL_MODE=true uv run pytest -n auto -q
 
       # --skip-seed: the fixture bytes just tested are what gets published; a
       # second seed would change generated ids and timestamps.
