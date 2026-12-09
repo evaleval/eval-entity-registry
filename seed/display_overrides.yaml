@@ -123,3 +123,4 @@ benchmark_display_names:
   aixamine-ood-robustness: "aiXamine OOD Robustness"
   aixamine-over-refusal: "aiXamine Over-Refusal"
   aixamine-safety-alignment: "aiXamine Safety & Alignment"
+  weatherbench2: "WeatherBench 2"

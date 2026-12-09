@@ -297,3 +297,7 @@ swissai-apertus-evals:
   display: Apertus 1.5 evaluation suite
   configs:
     - swissai_apertus_evals
+weatherbench2:
+  display: WeatherBench 2
+  configs:
+    - weatherbench2
