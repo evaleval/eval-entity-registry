@@ -28872,6 +28872,680 @@
   aliases:
     - suicide_memory_bench.suicide_multi_chat
 
+# --- WeatherBench 2 (Google Research) ---
+# Single global medium-range weather forecasting benchmark with 60
+# (variable, metric, lead-time) evaluation slices.
+- id: weatherbench2
+  display_name: WeatherBench 2
+  description: "Global medium-range (1 to 15 day) weather forecasting benchmark from Google Research, evaluating deterministic (RMSE, SEEPS) and probabilistic (CRPS) forecasts against ERA5 across atmospheric and surface variables."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - weatherbench-2
+
+- id: weatherbench2-geopotential-500hpa-lead1d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead1d
+
+- id: weatherbench2-geopotential-500hpa-lead3d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead3d
+
+- id: weatherbench2-geopotential-500hpa-lead5d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead5d
+
+- id: weatherbench2-geopotential-500hpa-lead7d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead7d
+
+- id: weatherbench2-geopotential-500hpa-lead10d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead10d
+
+- id: weatherbench2-humidity-700hpa-lead1d
+  display_name: "WeatherBench 2: Humidity 700 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead1d
+
+- id: weatherbench2-humidity-700hpa-lead3d
+  display_name: "WeatherBench 2: Humidity 700 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead3d
+
+- id: weatherbench2-humidity-700hpa-lead5d
+  display_name: "WeatherBench 2: Humidity 700 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead5d
+
+- id: weatherbench2-humidity-700hpa-lead7d
+  display_name: "WeatherBench 2: Humidity 700 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead7d
+
+- id: weatherbench2-humidity-700hpa-lead10d
+  display_name: "WeatherBench 2: Humidity 700 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead10d
+
+- id: weatherbench2-precipitation-seeps-lead1d
+  display_name: "WeatherBench 2: Precipitation SEEPS (1d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead1d
+
+- id: weatherbench2-precipitation-seeps-lead3d
+  display_name: "WeatherBench 2: Precipitation SEEPS (3d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead3d
+
+- id: weatherbench2-precipitation-seeps-lead5d
+  display_name: "WeatherBench 2: Precipitation SEEPS (5d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead5d
+
+- id: weatherbench2-precipitation-seeps-lead7d
+  display_name: "WeatherBench 2: Precipitation SEEPS (7d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead7d
+
+- id: weatherbench2-precipitation-seeps-lead10d
+  display_name: "WeatherBench 2: Precipitation SEEPS (10d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead10d
+
+- id: weatherbench2-surface-pressure-lead1d
+  display_name: "WeatherBench 2: Surface Pressure (1d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead1d
+
+- id: weatherbench2-surface-pressure-lead3d
+  display_name: "WeatherBench 2: Surface Pressure (3d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead3d
+
+- id: weatherbench2-surface-pressure-lead5d
+  display_name: "WeatherBench 2: Surface Pressure (5d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead5d
+
+- id: weatherbench2-surface-pressure-lead7d
+  display_name: "WeatherBench 2: Surface Pressure (7d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead7d
+
+- id: weatherbench2-surface-pressure-lead10d
+  display_name: "WeatherBench 2: Surface Pressure (10d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead10d
+
+- id: weatherbench2-temperature-2m-lead1d
+  display_name: "WeatherBench 2: Temperature 2m (1d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead1d
+
+- id: weatherbench2-temperature-2m-lead3d
+  display_name: "WeatherBench 2: Temperature 2m (3d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead3d
+
+- id: weatherbench2-temperature-2m-lead5d
+  display_name: "WeatherBench 2: Temperature 2m (5d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead5d
+
+- id: weatherbench2-temperature-2m-lead7d
+  display_name: "WeatherBench 2: Temperature 2m (7d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead7d
+
+- id: weatherbench2-temperature-2m-lead10d
+  display_name: "WeatherBench 2: Temperature 2m (10d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead10d
+
+- id: weatherbench2-temperature-850hpa-lead1d
+  display_name: "WeatherBench 2: Temperature 850 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead1d
+
+- id: weatherbench2-temperature-850hpa-lead3d
+  display_name: "WeatherBench 2: Temperature 850 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead3d
+
+- id: weatherbench2-temperature-850hpa-lead5d
+  display_name: "WeatherBench 2: Temperature 850 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead5d
+
+- id: weatherbench2-temperature-850hpa-lead7d
+  display_name: "WeatherBench 2: Temperature 850 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead7d
+
+- id: weatherbench2-temperature-850hpa-lead10d
+  display_name: "WeatherBench 2: Temperature 850 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead10d
+
+- id: weatherbench2-wind-850hpa-lead1d
+  display_name: "WeatherBench 2: Wind 850 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead1d
+
+- id: weatherbench2-wind-850hpa-lead3d
+  display_name: "WeatherBench 2: Wind 850 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead3d
+
+- id: weatherbench2-wind-850hpa-lead5d
+  display_name: "WeatherBench 2: Wind 850 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead5d
+
+- id: weatherbench2-wind-850hpa-lead7d
+  display_name: "WeatherBench 2: Wind 850 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead7d
+
+- id: weatherbench2-wind-850hpa-lead10d
+  display_name: "WeatherBench 2: Wind 850 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead10d
+
+- id: weatherbench2-wind-speed-10m-lead1d
+  display_name: "WeatherBench 2: Wind Speed 10m (1d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead1d
+
+- id: weatherbench2-wind-speed-10m-lead3d
+  display_name: "WeatherBench 2: Wind Speed 10m (3d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead3d
+
+- id: weatherbench2-wind-speed-10m-lead5d
+  display_name: "WeatherBench 2: Wind Speed 10m (5d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead5d
+
+- id: weatherbench2-wind-speed-10m-lead7d
+  display_name: "WeatherBench 2: Wind Speed 10m (7d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead7d
+
+- id: weatherbench2-wind-speed-10m-lead10d
+  display_name: "WeatherBench 2: Wind Speed 10m (10d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead10d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead1d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead1d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead3d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead3d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead5d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead5d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead10d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead10d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead15d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead15d
+
+- id: weatherbench2-humidity-700hpa-crps-lead1d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead1d
+
+- id: weatherbench2-humidity-700hpa-crps-lead3d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead3d
+
+- id: weatherbench2-humidity-700hpa-crps-lead5d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead5d
+
+- id: weatherbench2-humidity-700hpa-crps-lead10d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead10d
+
+- id: weatherbench2-humidity-700hpa-crps-lead15d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead15d
+
+- id: weatherbench2-temperature-850hpa-crps-lead1d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead1d
+
+- id: weatherbench2-temperature-850hpa-crps-lead3d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead3d
+
+- id: weatherbench2-temperature-850hpa-crps-lead5d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead5d
+
+- id: weatherbench2-temperature-850hpa-crps-lead10d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead10d
+
+- id: weatherbench2-temperature-850hpa-crps-lead15d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead15d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead1d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead1d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead3d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead3d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead5d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead5d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead10d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead10d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead15d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead15d
+
 # --- Manipulation & safety evaluation benchmarks ---
 
 - id: elephant
