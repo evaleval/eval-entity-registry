@@ -1223,6 +1223,7 @@
 - id: european-ai-office
   display_name: European AI Office
   website: https://digital-strategy.ec.europa.eu/en/policies/ai-office
+  logo_url: /org-logos/european-union.svg
   aliases: ["EU AI Office", "EU AIO"]
   tags: '["government", "regulator"]'
   kind: lab
@@ -1232,6 +1233,7 @@
 - id: apart-research
   display_name: Apart Research
   website: https://apartresearch.com
+  logo_url: /org-logos/apart-research.svg
   aliases: ["Apart"]
   tags: '["evaluator", "research"]'
   kind: lab
@@ -1241,6 +1243,7 @@
 - id: equistamp
   display_name: Equistamp
   website: https://equistamp.com
+  logo_url: /org-logos/equistamp.png
   aliases: ["EquiStamp"]
   tags: '["evaluator"]'
   kind: community
@@ -1250,6 +1253,7 @@
 - id: cesia
   display_name: CeSIA (Center for AI Security)
   website: https://www.securite-ia.fr
+  logo_url: /org-logos/cesia.svg
   aliases: ["CeSIA", "Center for AI Security"]
   tags: '["evaluator", "research"]'
   kind: lab
@@ -1259,6 +1263,7 @@
 - id: princeton-university
   display_name: Princeton University
   website: https://www.princeton.edu
+  logo_url: /org-logos/org-princeton.svg
   aliases: ["Princeton"]
   tags: '["academic"]'
   kind: lab
@@ -1268,6 +1273,7 @@
 - id: prolific
   display_name: Prolific
   website: https://www.prolific.com
+  logo_url: /org-logos/prolific.svg
   aliases: ["Prolific Academic"]
   tags: '["evaluator", "research"]'
   kind: lab
