@@ -21731,6 +21731,94 @@
       - "swebench-multimodal overall"
       - "swebench multimodal overall"
 
+- id: swe-bench-multimodal-bpmn-js
+  display_name: SWE-bench Multimodal bpmn-js
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal bpmn js"]
+
+- id: swe-bench-multimodal-carbon
+  display_name: SWE-bench Multimodal Carbon
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal carbon"]
+
+- id: swe-bench-multimodal-eslint
+  display_name: SWE-bench Multimodal ESLint
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal eslint"]
+
+- id: swe-bench-multimodal-fusion-next
+  display_name: SWE-bench Multimodal Fusion Next
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal fusion next"]
+
+- id: swe-bench-multimodal-grommet
+  display_name: SWE-bench Multimodal Grommet
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal grommet"]
+
+- id: swe-bench-multimodal-highlight-js
+  display_name: SWE-bench Multimodal highlight.js
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal highlight js"]
+
+- id: swe-bench-multimodal-lighthouse
+  display_name: SWE-bench Multimodal Lighthouse
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal lighthouse"]
+
+- id: swe-bench-multimodal-openlayers
+  display_name: SWE-bench Multimodal OpenLayers
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal openlayers"]
+
+- id: swe-bench-multimodal-prettier
+  display_name: SWE-bench Multimodal Prettier
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal prettier"]
+
+- id: swe-bench-multimodal-prism
+  display_name: SWE-bench Multimodal Prism
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal prism"]
+
+- id: swe-bench-multimodal-scratch-gui
+  display_name: SWE-bench Multimodal Scratch GUI
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal scratch gui"]
+
 - id: swe-bench-pro
   preferred_metric: accuracy
   display_name: SWE-Bench Pro

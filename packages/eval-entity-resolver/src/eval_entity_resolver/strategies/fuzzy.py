@@ -46,6 +46,7 @@ _EFFORT_SUFFIXES: dict[str, str] = {
 # is removed only as a condition `reasoning_run_condition_of` reads off the
 # end of the id, so one in the middle (`-with-tools-fp8`) is never dropped.
 _SETUP_SUFFIXES: dict[str, tuple[str, str]] = {
+    "-adaptive-reasoning": ("thinking", "adaptive"),
     "-default-fallback": ("fallback", "default"),
     "-with-fallbacks": ("fallback", "yes"),
     "-with-fallback": ("fallback", "yes"),
@@ -163,6 +164,7 @@ from eval_entity_resolver.fold import _ORG_ALIASES, _norm_org_key, dev_org_of_pr
 # fold onto the parent developer while org resolution keeps the subsidiary id.
 _MODEL_ORG_PARENT_REWRITES: dict[str, str] = {
     "google-deepmind": "google",
+    "google-research": "google",
 }
 
 
@@ -410,6 +412,15 @@ _THINKING_BUDGET_RE = re.compile(r"^(.*)([-_]thinking)[-_](\d+)k$", re.IGNORECAS
 _MODE_TAIL_RE = re.compile(r"^(.*)[-_](?:thinking|reasoning)$", re.IGNORECASE)
 
 
+# Claude runs may name a second model used for fallback. Require a complete
+# primary name so the "opus-5" in "claude-opus-5-fallback" stays the primary.
+_CLAUDE_FALLBACK = re.compile(
+    r"(?:^|/)claude[-_](?:opus|sonnet|haiku|fable)[-_]\d+(?:\.\d+)*"
+    r"(?:[-_][\w.-]+)?(?P<suffix>[-_]opus[-_](?P<version>\d+(?:\.\d+)*)"
+    r"(?P<refusal>[-_]refusal)?[-_]fallback)$", re.IGNORECASE,
+)
+
+
 def _ending(body: str, suffixes) -> Optional[str]:
     """The first of `suffixes` that `body` ends in (`_` read as `-`), or None."""
     lower = body.lower().replace("_", "-")
@@ -437,6 +448,11 @@ def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
     setup: dict[str, str] = {}
     setup_stems: tuple[str, ...] = ()
     while True:
+        if "fallback" not in setup and (named := _CLAUDE_FALLBACK.search(body)):
+            setup["fallback"] = f"Opus {named['version']}" + (" on refusal" if named["refusal"] else "")
+            body = body[:named.start("suffix")]
+            setup_stems = ()
+            continue
         suffix = _ending(body, [s for s, (kind, _) in _SETUP_SUFFIXES.items() if kind not in setup])
         if suffix is not None:
             setup[_SETUP_SUFFIXES[suffix][0]] = _SETUP_SUFFIXES[suffix][1]

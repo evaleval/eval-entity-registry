@@ -72,6 +72,17 @@ def test_republished_benchmark_resolves(resolver, name, source_config, expected)
     assert _resolved(resolver, name, source_config) == expected
 
 
+def test_vals_swe_multimodal_repository_rows_resolve_to_children(resolver):
+    suite = "swe-bench-multimodal"
+    source = "vals-ai"
+    assert _resolved(resolver, "vals_ai.swebench-multimodal.overall", source) == suite
+    for raw in ("bpmn_js", "highlight_js", "scratch_gui"):
+        child = _resolved(resolver, f"vals_ai.swebench-multimodal.{raw}", source)
+        assert child == f"{suite}-{raw.replace('_', '-')}"
+        assert resolver.resolve(child, "benchmark").parent_canonical_id == suite
+    assert _resolved(resolver, "vals_ai.swebench-multimodal.unlisted_project", source) is None
+
+
 def test_benchpress_fallback_keeps_the_benchmark_segment(resolver):
     """BenchPress declares a `source.benchmark` layout, so an unresolved name
     whose benchmark segment reads as a metric keeps that segment instead of
