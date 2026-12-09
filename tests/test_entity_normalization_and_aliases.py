@@ -170,6 +170,16 @@ def test_run_condition_variants_do_not_fold_into_base(resolver, variant_raw, bas
             "anthropic/claude-fable-5-2-fallback", "epoch-ai-benchmarking",
             "anthropic/claude-fable-5.2", None, {"fallback": "yes"},
         ),
+        ("anthropic/claude-opus-5-adaptive-reasoning-max-effort", "paperswithcode",
+         "anthropic/claude-opus-5", "max", {"thinking": "adaptive"}),
+        ("anthropic/claude-fable-5-adaptive-reasoning-max-effort-opus-4.8-fallback", "paperswithcode",
+         "anthropic/claude-fable-5", "max", {"thinking": "adaptive", "fallback": "Opus 4.8"}),
+        ("anthropic/claude-fable-5-max-opus-4.8-fallback", "paperswithcode",
+         "anthropic/claude-fable-5", "max", {"fallback": "Opus 4.8"}),
+        ("anthropic/claude-opus-5.5-max-effort-opus-5-refusal-fallback", "paperswithcode",
+         "anthropic/claude-opus-5.5", "max", {"fallback": "Opus 5 on refusal"}),
+        ("anthropic/claude-opus-5-fallback", "paperswithcode",
+         "anthropic/claude-opus-5", None, {"fallback": "yes"}),
         # A developer rewrite and a host token strip nothing.
         ("qwen/qwen3.5-plus-no-tools", "paperswithcode", "alibaba/qwen3.5-plus", None, {"tools": "no"}),
         ("together/anthropic/claude-fable-5.2-with-tools", None, "anthropic/claude-fable-5.2", None, {"tools": "yes"}),
@@ -220,8 +230,8 @@ def test_host_token_beside_a_setup_is_reported_as_the_platform(resolver):
 @pytest.mark.parametrize(
     "raw,source_config",
     [
-        # The fallback names another model: free text, not a closed suffix.
-        ("anthropic/claude-fable-5-max-opus-4.8-fallback", "paperswithcode"),
+        # An unspecified fallback target cannot be attributed to a model.
+        ("anthropic/claude-fable-5-max-experimental-router-fallback", "paperswithcode"),
         ("videotir-w/videotir-w-tool-tagpo", "paperswithcode"),
         # A provider adapter and the `none` tier are no conditions the result
         # reports.

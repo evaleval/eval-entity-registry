@@ -23,6 +23,9 @@ def resolver():
 @pytest.mark.parametrize(
     "observed,expected",
     [
+        ("Google Research", "google-research"),
+        ("DeepMind", "google-deepmind"),
+        ("Google", "google"),
         # Vals: `ant/ling-3.0-flash-2607`, provider `Ant`.
         ("ant", "inclusionAI"),
         # `mosaicml/mpt-7b-instruct`, stated developer `MosaicML`.

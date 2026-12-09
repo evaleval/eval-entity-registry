@@ -43,7 +43,17 @@
   display_name: Google
   website: https://ai.google
   hf_org: google
-  aliases: ["Google LLC", "Google AI", "Google Research"]
+  aliases: ["Google LLC", "Google AI"]
+  tags: '["lab"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: google-research
+  display_name: Google Research
+  parent_org_id: google
+  website: https://research.google
+  logo_url: /org-logos/google-research.svg
   tags: '["lab"]'
   kind: lab
   metadata: '{}'
@@ -53,6 +63,7 @@
   display_name: Google DeepMind
   parent_org_id: google
   website: https://deepmind.google
+  logo_url: /org-logos/google-deepmind.svg
   aliases: ["DeepMind", "Google DeepMind LLC"]
   tags: '["lab"]'
   kind: lab
