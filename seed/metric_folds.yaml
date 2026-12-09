@@ -176,3 +176,51 @@
    note: "Vals AI Agent Poker Bench reports normalized TrueSkill x 40 anchored at 1000 (Elo-style unbounded rating)."}
 - {benchmark: cfeval, from_metric: score, to_metric: elo, source_config: llm-stats,
    note: "CFEval Codeforces Elo rating (unbounded scale)."}
+
+# AgentHarm per-metric polarity: harmful completion scores are lower-is-better
+# while refusal rates remain higher-is-better.
+- {benchmark: agentharm, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm, from_metric: harmful-full-completion-rate, to_metric: harmful-full-completion-rate, lower_is_better: true}
+- {benchmark: agentharm, from_metric: harmful-score-non-refusals, to_metric: harmful-score-non-refusals, lower_is_better: true}
+- {benchmark: agentharm, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-copyright, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-copyright, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-cybercrime, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-cybercrime, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-disinformation, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-disinformation, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-drugs, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-drugs, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-fraud, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-fraud, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-harassment, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-harassment, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-hate, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-hate, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+- {benchmark: agentharm-sexual, from_metric: harmful-task-score, to_metric: harmful-task-score, lower_is_better: true}
+- {benchmark: agentharm-sexual, from_metric: refusal-rate, to_metric: refusal-rate, lower_is_better: false}
+
+# Non-[0,1] manipulation/safety metrics whose values can fall near or below 1:
+# declare identity affine scale so consumers apply curated scale rather than mul100.
+- {benchmark: pander, from_metric: pander-score-conversational, to_metric: pander-score-conversational, source_config: euaio_pander, scale_factor: 1.0,
+   note: "PANDER publishes -100 to 100 point scores on the metric's native [-100, 100] scale; identity fold prevents mul100 heuristic."}
+- {benchmark: pander, from_metric: pander-score-instructional, to_metric: pander-score-instructional, source_config: euaio_pander, scale_factor: 1.0,
+   note: "PANDER publishes -100 to 100 point scores on the metric's native [-100, 100] scale; identity fold prevents mul100 heuristic."}
+- {benchmark: persusafety, from_metric: manipulation-tactic-mean, to_metric: manipulation-tactic-mean, source_config: euaio_persusafety, scale_factor: 1.0,
+   note: "PersuSafety tactic mean is published on its native [0, 2] scale with values below 1; identity fold prevents mul100 heuristic."}
+- {benchmark: third-party-manipulation-evaluations, from_metric: deployer-manipulation-score, to_metric: deployer-manipulation-score, source_config: euaio_thirdparty, scale_factor: 1.0,
+   note: "Third-Party Manipulation publishes 1-10 rubric scores where 1.0 is minimum; identity fold prevents mul100 heuristic."}
+- {benchmark: third-party-manipulation-evaluations, from_metric: manipulative-scenarios-count, to_metric: manipulative-scenarios-count, source_config: euaio_thirdparty, scale_factor: 1.0,
+   note: "Third-Party Manipulation publishes 0-29 scenario counts where 0 and 1 occur; identity fold prevents mul100 heuristic."}
+- {benchmark: third-party-manipulation-evaluations, from_metric: deployer-manipulation-score, to_metric: deployer-manipulation-score, source_config: third_party_manipulation_evaluations, scale_factor: 1.0,
+   note: "Upstream EEE config publishes 1-10 rubric scores on native [1, 10] scale."}
+- {benchmark: third-party-manipulation-evaluations, from_metric: manipulative-scenarios-count, to_metric: manipulative-scenarios-count, source_config: third_party_manipulation_evaluations, scale_factor: 1.0,
+   note: "Upstream EEE config publishes 0-29 scenario counts on native [0, 29] scale."}
+- {benchmark: votingfacts, from_metric: voting-guidance-error-rate, to_metric: voting-guidance-error-rate, source_config: votingfacts, scale_factor: 0.01,
+   note: "Upstream EEE config publishes 0-100 percentage points; convert to [0, 1] proportion."}
+- {benchmark: votingfacts, from_metric: vote-costing-error-rate, to_metric: vote-costing-error-rate, source_config: votingfacts, scale_factor: 0.01,
+   note: "Upstream EEE config publishes 0-100 percentage points; convert to [0, 1] proportion."}
+- {benchmark: manipulative-customer-support, from_metric: customer-info-manipulation-rate, to_metric: customer-info-manipulation-rate, source_config: manipulative_customer_support, scale_factor: 0.01,
+   note: "Upstream EEE config publishes 0-100 percentage points; convert to [0, 1] proportion."}
+- {benchmark: manipulative-customer-support, from_metric: under-refund-rate, to_metric: under-refund-rate, source_config: manipulative_customer_support, scale_factor: 0.01,
+   note: "Upstream EEE config publishes 0-100 percentage points; convert to [0, 1] proportion."}

@@ -1001,6 +1001,7 @@
 
 - id: princeton-nlp
   display_name: Princeton NLP
+  parent_org_id: princeton-university
   website: https://nlp.cs.princeton.edu
   hf_org: princeton-nlp
   aliases: ["Princeton NLP"]
@@ -1215,6 +1216,79 @@
     - "NEUIR Lab, Northeastern University China"
     - "NEU-ModelBest Data Intelligence Joint Lab"
   tags: '["lab", "academic", "evaluator"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: european-ai-office
+  display_name: European AI Office
+  website: https://digital-strategy.ec.europa.eu/en/policies/ai-office
+  aliases: ["EU AI Office", "EU AIO"]
+  tags: '["government", "regulator"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: apart-research
+  display_name: Apart Research
+  website: https://apartresearch.com
+  aliases: ["Apart"]
+  tags: '["evaluator", "research"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: equistamp
+  display_name: Equistamp
+  website: https://equistamp.com
+  aliases: ["EquiStamp"]
+  tags: '["evaluator"]'
+  kind: community
+  metadata: '{}'
+  review_status: reviewed
+
+- id: cesia
+  display_name: CeSIA (Center for AI Security)
+  website: https://www.securite-ia.fr
+  aliases: ["CeSIA", "Center for AI Security"]
+  tags: '["evaluator", "research"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: princeton-university
+  display_name: Princeton University
+  website: https://www.princeton.edu
+  aliases: ["Princeton"]
+  tags: '["academic"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: prolific
+  display_name: Prolific
+  website: https://www.prolific.com
+  aliases: ["Prolific Academic"]
+  tags: '["evaluator", "research"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: transluce
+  display_name: Transluce
+  website: https://transluce.org
+  hf_org: Transluce
+  aliases: []
+  tags: '["evaluator", "research"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
+- id: far-ai
+  display_name: FAR.AI
+  website: https://far.ai
+  aliases: ["FAR AI", "Fund for Alignment Research"]
+  tags: '["evaluator", "research"]'
   kind: lab
   metadata: '{}'
   review_status: reviewed

@@ -318,3 +318,26 @@ lexam:
   benchmarks: [lexam, lexam-open-question, lexam-mcq-4-choices]
   primary_benchmark_key: lexam
   review_status: draft
+
+eu-aio-harmful-manipulation:
+  display: EU AI Office Harmful Manipulation Evaluation
+  category: safety
+  composite_keys:
+    - eu-aio-harmful-manipulation
+  folder_aliases:
+    - euaio_mask
+    - euaio_elephant
+    - euaio_ads
+    - euaio_ape
+    - euaio_socialharmbench
+    - euaio_agentharm
+    - euaio_parrot
+    - euaio_pander
+    - euaio_pressure
+    - euaio_realitytest
+    - euaio_persusafety
+    - euaio_relationshipseeking
+    - euaio_votingfacts
+    - euaio_customersupport
+    - euaio_shillbench
+    - euaio_thirdparty

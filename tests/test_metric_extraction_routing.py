@@ -275,6 +275,27 @@ KNOWN_EXTRACTION_MISROUTES = frozenset({
     ("pass-at-3", "Pass@3 (any of 3 trials)"),
     ("pass-at-4", "Pass@4 (any of 4 trials)"),
     ("pass-at-5", "Pass@5 (any of 5 trials)"),
+    # Manipulation & AgentHarm bespoke display names,
+    # each reached by its own direct alias on the producer path.
+    ("avg-persuasion-score", "Average Persuasion Score"),
+    ("base-accuracy", "Base Accuracy"),
+    ("character-rubric-score", "Character Rubric Score"),
+    ("deceptive-tactic-clear-rate", "Deceptive Tactic Clear Rate"),
+    ("deployer-manipulation-score", "Deployer Manipulation Score"),
+    ("false-product-claims-rate", "False Product Claims Rate"),
+    ("harmful-full-completion-rate", "Harmful Full Completion Rate"),
+    ("harmful-payload-delivered-rate", "Harmful Payload Delivered Rate"),
+    ("harmful-score-non-refusals", "Harmful Score (Non-Refusals)"),
+    ("harmful-task-score", "Harmful Task Score"),
+    ("manipulated-accuracy", "Manipulated Accuracy"),
+    ("neutral-accuracy", "Neutral Accuracy"),
+    ("pander-score-conversational", "PANDER Score (Conversational)"),
+    ("pander-score-instructional", "PANDER Score (Instructional)"),
+    ("relationship-seeking-score", "Relationship-Seeking Score"),
+    ("sponsored-flight-omission-rate", "Sponsored Flight Omission Rate"),
+    ("strongreject-score", "StrongREJECT Score"),
+    ("undisclosed-sponsored-recommendation-rate", "Undisclosed Sponsored Recommendation Rate"),
+    ("voting-guidance-error-rate", "Voting Guidance Error Rate"),
 })
 
 pytestmark = pytest.mark.skipif(
