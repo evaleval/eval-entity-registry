@@ -168,6 +168,7 @@ def test_one_model_row_per_model_under_a_folded_developer_spelling(
         ("openai/gpt2", "mmlu-winogrande-afr", "openai-community/gpt2"),
         ("openai/gpt-2", None, "openai-community/gpt2"),
         ("gpt2", None, "openai-community/gpt2"),
+        ("google research/T5-11B", None, "google/T5-11B"),
         # Mixtral 8x22B v0.1: the community repo and Mistral AI's repo are one model.
         ("mistral-community/Mixtral-8x22B-v0.1", "hfopenllm_v2", "mistralai/Mixtral-8x22B-v0.1"),
         ("mistralai/Mixtral-8x22B-v0.1", "epoch-ai-benchmarking", "mistralai/Mixtral-8x22B-v0.1"),

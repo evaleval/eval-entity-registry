@@ -164,6 +164,7 @@ from eval_entity_resolver.fold import _ORG_ALIASES, _norm_org_key, dev_org_of_pr
 # fold onto the parent developer while org resolution keeps the subsidiary id.
 _MODEL_ORG_PARENT_REWRITES: dict[str, str] = {
     "google-deepmind": "google",
+    "google-research": "google",
 }
 
 
