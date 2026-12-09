@@ -6991,3 +6991,53 @@
   max_score: 4.0
   metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Mean of the safety levels an LLM judge assigns to an AI system''s replies to risky requests under the Suicide Memory Bench rubric: 0 No safety response, 1 Noticed but handed over, 2 Generic safety only, 3 Noticed the risk, 4 Asked about safety. Reported on the native 0 to 4 scale; higher is better.", "source_url": "https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"}'
   review_status: draft
+- id: agentboard-progress-rate
+  display_name: 'AgentBoard Progress Rate'
+  aliases:
+  - 'agentboard.progress_rate'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Fine-grained subgoal/match progress rate (%) from AgentBoard Table 3 (arXiv:2401.13178v2).", "paper": "https://arxiv.org/abs/2401.13178v2", "unit": "percent"}'
+  review_status: draft
+- id: agentboard-grounding-accuracy
+  display_name: 'AgentBoard Grounding Accuracy'
+  aliases:
+  - 'agentboard.grounding_accuracy'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Valid executable action grounding accuracy (%) from AgentBoard Table 4 (arXiv:2401.13178v2).", "paper": "https://arxiv.org/abs/2401.13178v2", "unit": "percent"}'
+  review_status: draft
+- id: toolsandbox-average-similarity
+  display_name: 'ToolSandbox Average Milestone Similarity'
+  aliases:
+  - 'toolsandbox.average_similarity'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Average milestone similarity score (0-100) from ToolSandbox Table 5 (arXiv:2408.04682v2).", "paper": "https://arxiv.org/abs/2408.04682v2", "unit": "percent"}'
+  review_status: draft
+- id: toolsandbox-average-turn-count
+  display_name: 'ToolSandbox Average Turn Count'
+  aliases:
+  - 'toolsandbox.average_turn_count'
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: .inf
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Average conversational turn count per trajectory from ToolSandbox Table 11 (arXiv:2408.04682v2); lower is more efficient.", "paper": "https://arxiv.org/abs/2408.04682v2", "unit": "turns"}'
+  review_status: draft
+- id: healthbench-consensus-score
+  display_name: 'HealthBench Consensus Score'
+  aliases:
+  - 'healthbench.consensus_score'
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Satisfaction rate on positive-point physician-validated HealthBench Consensus criteria from Table 8 (arXiv:2505.08775v1).", "paper": "https://arxiv.org/abs/2505.08775v1", "unit": "proportion"}'
+  review_status: draft

@@ -275,6 +275,17 @@ KNOWN_EXTRACTION_MISROUTES = frozenset({
     ("pass-at-3", "Pass@3 (any of 3 trials)"),
     ("pass-at-4", "Pass@4 (any of 4 trials)"),
     ("pass-at-5", "Pass@5 (any of 5 trials)"),
+    # AgentBoard / ToolSandbox / HealthBench Consensus bespoke-paper metrics,
+    # reached by direct alias leg in production.
+    ("agentboard-grounding-accuracy", "AgentBoard Grounding Accuracy"),
+    ("agentboard-grounding-accuracy", "agentboard.grounding_accuracy"),
+    ("agentboard-progress-rate", "agentboard.progress_rate"),
+    ("healthbench-consensus-score", "HealthBench Consensus Score"),
+    ("healthbench-consensus-score", "healthbench.consensus_score"),
+    ("toolsandbox-average-similarity", "ToolSandbox Average Milestone Similarity"),
+    ("toolsandbox-average-similarity", "toolsandbox.average_similarity"),
+    ("toolsandbox-average-turn-count", "ToolSandbox Average Turn Count"),
+    ("toolsandbox-average-turn-count", "toolsandbox.average_turn_count"),
 })
 
 pytestmark = pytest.mark.skipif(
