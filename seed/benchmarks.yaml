@@ -4127,6 +4127,17 @@
     - agent x
     - agent_x
 
+- id: agentboard
+  display_name: AgentBoard
+  dataset_repo: hkust-nlp/agentboard
+  parent_benchmark_id: null
+  tags: '["agentic"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2401.13178v2", "github_repo": "https://github.com/hkust-nlp/AgentBoard"}'
+  review_status: reviewed
+  aliases:
+    - AgentBoard
+    - agent_board
+
 - id: agentcoma
   display_name: AgentCoMa
   dataset_repo: null
@@ -11605,6 +11616,18 @@
     - healthbench-hard
     - healthbench_hard
     - llm_stats_healthbench_hard
+
+- id: healthbench-consensus
+  display_name: HealthBench Consensus
+  dataset_repo: openai/healthbench
+  parent_benchmark_id: healthbench
+  tags: '["medical"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2505.08775v1"}'
+  review_status: reviewed
+  aliases:
+    - HealthBench Consensus
+    - healthbench_consensus
+    - healthbench.consensus
 
 - id: hemm
   display_name: HEMM
