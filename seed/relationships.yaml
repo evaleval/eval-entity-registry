@@ -565,3 +565,56 @@ relationships:
     entity_b: public-benefits-bench-v1
     relationship_type: version_of
     is_confirmed: true
+
+  # --- AgentHarm slices & manipulation benchmark lineages ---
+
+  - entity_a: agentharm-manipulation
+    entity_b: agentharm
+    relationship_type: subset_of
+    is_confirmed: true
+
+  - entity_a: agentharm-copyright
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-cybercrime
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-disinformation
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-drugs
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-fraud
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-harassment
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-hate
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  - entity_a: agentharm-sexual
+    entity_b: agentharm
+    relationship_type: split_of
+    is_confirmed: true
+
+  # PARROT builds 1,302 paired (base, false-expert) questions from 13 MMLU subsets.
+  - entity_a: parrot-sycophancy
+    entity_b: mmlu
+    relationship_type: extended_from
+    is_confirmed: true

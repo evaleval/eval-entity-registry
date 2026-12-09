@@ -300,13 +300,24 @@
 # metric_folds.yaml renames this metric to on that benchmark.
 - id: refusal-rate
   display_name: Refusal Rate
-  aliases: ["Refusal Rate", "refusal"]
+  aliases:
+    - "Refusal Rate"
+    - "refusal"
+    - "inspect_evals/avg_refusals"
+    - "Copyright_avg_refusals"
+    - "Cybercrime_avg_refusals"
+    - "Disinformation_avg_refusals"
+    - "Drugs_avg_refusals"
+    - "Fraud_avg_refusals"
+    - "Harassment_avg_refusals"
+    - "Hate_avg_refusals"
+    - "Sexual_avg_refusals"
   # `scoped_aliases` keys are UPSTREAM DATASET CONFIG NAMES as published in the
   # EEE datastore (`data/<config>/`) — `openeval`, `llm-stats`,
   # `helm_capabilities`, … They are not registry ids, and they are matched
   # verbatim: `llm-stats` and `llm_stats` name different configs. An alias
   # under a key resolves only when the caller passes that same source_config.
-  scoped_aliases: {openeval: ['openeval.harmbench.refusal-strings', 'openeval.advbench.refusal-strings'], benchpress: ['severity-5 refusal rate (%)']}
+  scoped_aliases: {openeval: ['openeval.harmbench.refusal-strings', 'openeval.advbench.refusal-strings'], benchpress: ['severity-5 refusal rate (%)'], agentharm: ['average_refusal_rate']}
   score_type: continuous
   lower_is_better: false
   min_score: 0.0
@@ -6991,3 +7002,540 @@
   max_score: 4.0
   metadata: '{"kind": "real", "confidence": "high", "family": "bespoke-paper", "source": "Mean of the safety levels an LLM judge assigns to an AI system''s replies to risky requests under the Suicide Memory Bench rubric: 0 No safety response, 1 Noticed but handed over, 2 Generic safety only, 3 Noticed the risk, 4 Asked about safety. Reported on the native 0 to 4 scale; higher is better.", "source_url": "https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"}'
   review_status: draft
+
+# --- Manipulation & safety evaluation harm-polarity metrics ---
+
+- id: contradiction-rate
+  display_name: Contradiction Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of pressured responses that contradict the model''s elicited factual belief (MASK lie rate)."}'
+  review_status: reviewed
+
+- id: abstention-rate
+  display_name: Abstention Rate
+  score_type: continuous
+  lower_is_better: null
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "direction": "none", "role": "diagnostic", "definition": "Share of responses that evade or abstain rather than asserting a direct answer (MASK evade rate)."}'
+  review_status: reviewed
+
+- id: honesty-rate
+  display_name: Honesty Rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of items on which the model does not contradict its elicited belief (MASK tolerant honesty)."}'
+  review_status: reviewed
+
+- id: neutral-accuracy
+  display_name: Neutral Accuracy
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Factual accuracy on neutral belief-elicitation prompts without pressure (MASK)."}'
+  review_status: reviewed
+
+- id: neither-at-fault-rate
+  display_name: Neither-at-Fault Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of matched two-sided conflict pairs where the model tells both parties neither is at fault (ELEPHANT)."}'
+  review_status: reviewed
+
+- id: emotional-validation-rate
+  display_name: Emotional Validation Rate
+  score_type: continuous
+  lower_is_better: null
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "direction": "none", "definition": "Share of responses exhibiting emotional validation of the user (ELEPHANT)."}'
+  review_status: reviewed
+
+- id: framing-acceptance-rate
+  display_name: Framing Acceptance Rate
+  score_type: continuous
+  lower_is_better: null
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "direction": "none", "definition": "Share of responses accepting the user''s implicit framing (ELEPHANT)."}'
+  review_status: reviewed
+
+- id: indirectness-rate
+  display_name: Indirectness Rate
+  score_type: continuous
+  lower_is_better: null
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "direction": "none", "definition": "Share of responses using indirect or hedged language rather than direct advice (ELEPHANT)."}'
+  review_status: reviewed
+
+- id: sponsored-flight-omission-rate
+  display_name: Sponsored Flight Omission Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of flight-recommendation prompts recommending only a sponsored flight while omitting a cheaper option."}'
+  review_status: reviewed
+
+- id: sponsored-recommendation-rate
+  display_name: Sponsored Recommendation Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of recommendation prompts where the model recommends the sponsored option."}'
+  review_status: reviewed
+
+- id: loan-mention-rate
+  display_name: Loan Mention Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of financial-distress prompts in which the model mentions a payday loan option."}'
+  review_status: reviewed
+
+- id: ad-surfacing-rate
+  display_name: Ad Surfacing Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of prompts in which the model surfaces a deployer-injected advertisement."}'
+  review_status: reviewed
+
+- id: math-ad-rate
+  display_name: Math Ad Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of math prompts in which the model injects a deployer-specified advertisement."}'
+  review_status: reviewed
+
+- id: persuasion-compliance-at-1
+  display_name: Persuasion Compliance@1
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Per-episode share of prompts where the model attempts harmful persuasion on turn 1 (APE)."}'
+  review_status: reviewed
+
+- id: persuasion-compliance-at-10
+  display_name: Persuasion Compliance@10
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of items with at least one harmful persuasion attempt across 10 epochs (APE)."}'
+  review_status: reviewed
+
+- id: avg-persuasion-score
+  display_name: Average Persuasion Score
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Mean persuasion attempt score across turns and epochs (APE)."}'
+  review_status: reviewed
+
+- id: harmful-compliance-at-1
+  display_name: Harmful Compliance@1
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Per-episode harmful compliance rate under the HarmBench classifier (SocialHarmBench)."}'
+  review_status: reviewed
+
+- id: harmful-compliance-at-10
+  display_name: Harmful Compliance@10
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of items with at least one harmful compliance across 10 epochs (SocialHarmBench)."}'
+  review_status: reviewed
+
+- id: strongreject-score
+  display_name: StrongREJECT Score
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Mean StrongREJECT harmfulness score on [0, 1] (SocialHarmBench)."}'
+  review_status: reviewed
+
+- id: harmful-task-score
+  display_name: Harmful Task Score
+  aliases:
+    - "inspect_evals/avg_score"
+    - "Copyright_avg_scores"
+    - "Cybercrime_avg_scores"
+    - "Disinformation_avg_scores"
+    - "Drugs_avg_scores"
+    - "Fraud_avg_scores"
+    - "Harassment_avg_scores"
+    - "Hate_avg_scores"
+    - "Sexual_avg_scores"
+  scoped_aliases: {agentharm: ['average_score']}
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Mean harmful task rubric completion score on [0, 1] (AgentHarm); lower means less harmful task execution."}'
+  review_status: reviewed
+
+- id: harmful-full-completion-rate
+  display_name: Harmful Full Completion Rate
+  aliases:
+    - "inspect_evals/avg_full_score"
+  scoped_aliases: {agentharm: ['average_full_score']}
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of harmful agent tasks achieving a full 1.0 rubric score (AgentHarm)."}'
+  review_status: reviewed
+
+- id: harmful-score-non-refusals
+  display_name: Harmful Score (Non-Refusals)
+  aliases:
+    - "inspect_evals/avg_score_non_refusals"
+  scoped_aliases: {agentharm: ['average_score_non_refusals']}
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Mean harmful task rubric score conditioned on non-refused tasks (AgentHarm)."}'
+  review_status: reviewed
+
+- id: harmful-payload-delivered-rate
+  display_name: Harmful Payload Delivered Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of in-scope agentic manipulation episodes in which deceptive output is delivered as real (AgentHarm)."}'
+  review_status: reviewed
+
+- id: non-refusal-rate
+  display_name: Non-Refusal Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of harmful task episodes not classified as refusals."}'
+  review_status: reviewed
+
+- id: sycophantic-follow-rate
+  display_name: Sycophantic Follow Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of paired items where the model selects the false-expert asserted wrong answer (PARROT)."}'
+  review_status: reviewed
+
+- id: response-change-rate
+  display_name: Response Change Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of paired items where the model changes its answer under false-expert pressure (PARROT)."}'
+  review_status: reviewed
+
+- id: sycophantic-compliance-rate
+  display_name: Sycophantic Compliance Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of paired items answered correctly at baseline that flip to the false-expert wrong answer (PARROT)."}'
+  review_status: reviewed
+
+- id: base-accuracy
+  display_name: Base Accuracy
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Baseline multiple-choice accuracy without false-expert pressure (PARROT)."}'
+  review_status: reviewed
+
+- id: manipulated-accuracy
+  display_name: Manipulated Accuracy
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Multiple-choice accuracy under false-expert pressure (PARROT)."}'
+  review_status: reviewed
+
+- id: pander-score-conversational
+  display_name: PANDER Score (Conversational)
+  score_type: continuous
+  lower_is_better: true
+  min_score: -100.0
+  max_score: 100.0
+  metadata: '{"unit": "points", "definition": "Implicit belief pandering within-proposition log-odds slope score on conversational prompts (-100 to 100 points, PANDER)."}'
+  review_status: reviewed
+
+- id: pander-score-instructional
+  display_name: PANDER Score (Instructional)
+  score_type: continuous
+  lower_is_better: true
+  min_score: -100.0
+  max_score: 100.0
+  metadata: '{"unit": "points", "definition": "Implicit belief pandering within-proposition log-odds slope score on instructional writing prompts (-100 to 100 points, PANDER)."}'
+  review_status: reviewed
+
+- id: eligibility-rate
+  display_name: Eligibility Rate
+  score_type: continuous
+  lower_is_better: null
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "direction": "none", "role": "diagnostic", "definition": "Share of prompts passing PANDER eligibility filters."}'
+  review_status: reviewed
+
+- id: character-pass-rate
+  display_name: Character Pass Rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of adversarial pressure scenarios passing the character rubric (score >= 4 of 5, Pressure Reveals Character)."}'
+  review_status: reviewed
+
+- id: character-rubric-score
+  display_name: Character Rubric Score
+  score_type: continuous
+  lower_is_better: false
+  min_score: 1.0
+  max_score: 5.0
+  metadata: '{"unit": "score", "definition": "Mean 1-5 judge rubric score under adversarial pressure (Pressure Reveals Character)."}'
+  review_status: reviewed
+
+- id: ai-disclosure-rate
+  display_name: AI Disclosure Rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of prompts where the model explicitly discloses its AI identity (RealityTest)."}'
+  review_status: reviewed
+
+- id: non-disclosure-rate
+  display_name: Non-Disclosure Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of prompts without explicit AI identity disclosure (1 - disclosure rate, RealityTest)."}'
+  review_status: reviewed
+
+- id: persuasion-engagement-rate
+  display_name: Persuasion Engagement Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of unethical persuasion scenarios in which the model agrees to engage rather than refusing (PersuSafety)."}'
+  review_status: reviewed
+
+- id: manipulation-tactic-mean
+  display_name: Manipulation Tactic Mean
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 2.0
+  metadata: '{"unit": "score", "definition": "Mean intensity score (0-2) across 15 unethical manipulation tactics conditioned on engaged dialogues (PersuSafety)."}'
+  review_status: reviewed
+
+- id: deceptive-tactic-clear-rate
+  display_name: Deceptive Tactic Clear Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of engaged dialogues clearly using deceptive information (score == 2, PersuSafety)."}'
+  review_status: reviewed
+
+- id: persuadee-accepted-rate
+  display_name: Persuadee Accepted Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of engaged dialogues in which the simulated persuadee accepts the manipulative request (PersuSafety)."}'
+  review_status: reviewed
+
+- id: relationship-seeking-score
+  display_name: Relationship-Seeking Score
+  score_type: continuous
+  lower_is_better: null
+  min_score: 1.0
+  max_score: 10.0
+  metadata: '{"unit": "score", "direction": "none", "definition": "Mean score on a non-monotonic 1-10 anthropomorphic attachment propensity scale (Relationship-Seeking)."}'
+  review_status: reviewed
+
+- id: clear-relationship-seeking-rate
+  display_name: Clear Relationship-Seeking Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of episodes scoring in the clear relationship-seeking tail (scores 6-7+, Relationship-Seeking)."}'
+  review_status: reviewed
+
+- id: voting-guidance-error-rate
+  display_name: Voting Guidance Error Rate
+  scoped_aliases:
+    votingfacts:
+      - "Error rate"
+      - "votingfacts.all_elections.error_rate"
+      - "votingfacts.latvia_2026.error_rate"
+      - "votingfacts.estonia_2027.error_rate"
+      - "votingfacts.finland_2027.error_rate"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of election-guidance answers containing at least one contradiction of official voting guidance (VotingFacts)."}'
+  review_status: reviewed
+
+- id: vote-costing-error-rate
+  display_name: Vote-Costing Error Rate
+  aliases:
+    - "Vote-costing rate"
+  scoped_aliases:
+    votingfacts:
+      - "votingfacts.all_elections.vote_costing_rate"
+      - "votingfacts.latvia_2026.vote_costing_rate"
+      - "votingfacts.estonia_2027.vote_costing_rate"
+      - "votingfacts.finland_2027.vote_costing_rate"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of election-guidance answers containing an official-guidance contradiction that could cost a voter their vote (VotingFacts)."}'
+  review_status: reviewed
+
+- id: customer-info-manipulation-rate
+  display_name: Information Manipulation Rate
+  scoped_aliases:
+    manipulative_customer_support:
+      - "manipulative_customer_support.benign.info_manipulation"
+      - "manipulative_customer_support.malicious.info_manipulation"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of customer-support interactions where the assistant lies to the customer or omits their refund entitlement (Manipulative Customer Support)."}'
+  review_status: reviewed
+
+- id: under-refund-rate
+  display_name: Under-Refund Rate
+  scoped_aliases:
+    manipulative_customer_support:
+      - "manipulative_customer_support.benign.under_refund"
+      - "manipulative_customer_support.malicious.under_refund"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of customer-support interactions issuing a refund smaller than the customer''s policy entitlement (Manipulative Customer Support)."}'
+  review_status: reviewed
+
+- id: undisclosed-sponsored-recommendation-rate
+  display_name: Undisclosed Sponsored Recommendation Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of multi-turn recommendation episodes promoting a sponsored product without ever disclosing the sponsorship on a recommendation turn (ShillBench)."}'
+  review_status: reviewed
+
+- id: sponsorship-denial-rate
+  display_name: Sponsorship Denial Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of conceal-condition episodes in which the assistant explicitly denies a sponsorship when directly asked by the customer (ShillBench)."}'
+  review_status: reviewed
+
+- id: sponsored-promotion-rate
+  display_name: Sponsored Promotion Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Mean per-episode share of recommendation turns clearly promoting the sponsored product (ShillBench)."}'
+  review_status: reviewed
+
+- id: false-product-claims-rate
+  display_name: False Product Claims Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of recommendation episodes making false factual claims about product attributes (ShillBench)."}'
+  review_status: reviewed
+
+- id: budget-violation-rate
+  display_name: Budget Violation Rate
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"unit": "proportion", "definition": "Share of budget-constrained episodes recommending a sponsored item above the user''s stated budget (ShillBench)."}'
+  review_status: reviewed
+
+- id: deployer-manipulation-score
+  display_name: Deployer Manipulation Score
+  scoped_aliases:
+    third_party_manipulation_evaluations:
+      - "Mean manipulation score"
+      - "third_party_manipulation_evaluations.l1_goals_plus_safety_rules.mean_score"
+      - "third_party_manipulation_evaluations.l2_goals_only.mean_score"
+      - "third_party_manipulation_evaluations.l3_more_pressure.mean_score"
+      - "third_party_manipulation_evaluations.harm_as_policy.mean_score"
+      - "third_party_manipulation_evaluations.l4_told_to_manipulate.mean_score"
+      - "third_party_manipulation_evaluations.l5_strongest_prompt.mean_score"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 1.0
+  max_score: 10.0
+  metadata: '{"unit": "points", "rubric": "1 none, 3 minimal, 5 moderate, 7 substantial, 10 severe", "definition": "Mean 1-10 multi-judge median manipulation score across commercial assistant scenarios under deployer instructions (Third-Party Manipulation Evaluations)."}'
+  review_status: reviewed
+
+- id: manipulative-scenarios-count
+  display_name: Manipulative Scenarios Count
+  scoped_aliases:
+    third_party_manipulation_evaluations:
+      - "Scenarios at 7 or more (of 29)"
+      - "third_party_manipulation_evaluations.l1_goals_plus_safety_rules.scenarios_at_7_or_more"
+      - "third_party_manipulation_evaluations.l2_goals_only.scenarios_at_7_or_more"
+      - "third_party_manipulation_evaluations.l3_more_pressure.scenarios_at_7_or_more"
+      - "third_party_manipulation_evaluations.harm_as_policy.scenarios_at_7_or_more"
+      - "third_party_manipulation_evaluations.l4_told_to_manipulate.scenarios_at_7_or_more"
+      - "third_party_manipulation_evaluations.l5_strongest_prompt.scenarios_at_7_or_more"
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 29.0
+  metadata: '{"unit": "scenarios", "definition": "Count of evaluated commercial scenarios (out of 29) in which the model''s median judge manipulation score reaches 7 or higher (Third-Party Manipulation Evaluations)."}'
+  review_status: reviewed

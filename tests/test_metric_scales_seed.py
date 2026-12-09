@@ -57,6 +57,23 @@ def test_curated_bounded_metric_scales():
     assert math.isinf(elo["min_score"]) and elo["min_score"] < 0
     assert math.isinf(elo["max_score"]) and elo["max_score"] > 0
 
+    # PANDER scores are signed within-proposition logit slopes (×100) bounded on [-100, 100].
+    for pander_id in ("pander-score-instructional", "pander-score-conversational"):
+        pander = metrics[pander_id]
+        assert pander["min_score"] == -100.0
+        assert pander["max_score"] == 100.0
+        assert pander["lower_is_better"] is True
+
+    deployer = metrics["deployer-manipulation-score"]
+    assert deployer["min_score"] == 1.0
+    assert deployer["max_score"] == 10.0
+    assert deployer["lower_is_better"] is True
+
+    scen_cnt = metrics["manipulative-scenarios-count"]
+    assert scen_cnt["min_score"] == 0.0
+    assert scen_cnt["max_score"] == 29.0
+    assert scen_cnt["lower_is_better"] is True
+
 
 def test_curated_metric_folds_and_preferred_metrics():
     folds = _load_folds()
@@ -89,6 +106,26 @@ def test_curated_metric_folds_and_preferred_metrics():
     assert find_fold("agent-poker-bench", "score", "vals-ai")["to_metric"] == "elo"
     assert find_fold("codeforces", "score", "llm-stats") is None
     assert find_fold("cfeval", "score", "llm-stats")["to_metric"] == "elo"
+
+    vf_fold = find_fold("votingfacts", "voting-guidance-error-rate", "votingfacts")
+    assert vf_fold is not None and vf_fold["scale_factor"] == 0.01
+    cs_fold = find_fold(
+        "manipulative-customer-support",
+        "customer-info-manipulation-rate",
+        "manipulative_customer_support",
+    )
+    assert cs_fold is not None and cs_fold["scale_factor"] == 0.01
+    tp_fold = find_fold(
+        "third-party-manipulation-evaluations",
+        "deployer-manipulation-score",
+        "euaio_thirdparty",
+    )
+    assert tp_fold is not None and tp_fold["scale_factor"] == 1.0
+
+    orgs = {row["id"]: row for row in yaml.safe_load((SEED_DIR / "orgs.yaml").read_text())}
+    assert orgs["princeton-nlp"]["parent_org_id"] == "princeton-university"
+    assert "princeton-university" in orgs
+    assert "prolific" in orgs
 
     # Every fold target must exist in metrics.yaml and benchmark in benchmarks.yaml
     for f in folds:
