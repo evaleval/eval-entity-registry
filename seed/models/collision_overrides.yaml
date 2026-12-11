@@ -41,3 +41,8 @@ merge:
   # Both hub repos hold 140,620,634,112 parameters, and the community card says
   # Mistral AI uploaded the weights to its own organisation (the mistralai repo).
   mistral-community/Mixtral-8x22B-v0.1: mistralai/Mixtral-8x22B-v0.1
+  # models.dev lists Qwen 4 Max twice: as `qwen/qwen4-max` (its own entry, release
+  # 2026-11-16) and as the Venice relabel `qwen-4-max` (same name, same release
+  # date), minted as `alibaba/qwen-4-max`. The org prefixes differ, so the
+  # automatic fold cannot key them together.
+  alibaba/qwen-4-max: qwen/qwen4-max

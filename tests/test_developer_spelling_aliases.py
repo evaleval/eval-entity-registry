@@ -173,6 +173,12 @@ def test_one_model_row_per_model_under_a_folded_developer_spelling(
         ("mistral-community/Mixtral-8x22B-v0.1", "hfopenllm_v2", "mistralai/Mixtral-8x22B-v0.1"),
         ("mistralai/Mixtral-8x22B-v0.1", "epoch-ai-benchmarking", "mistralai/Mixtral-8x22B-v0.1"),
         ("Mixtral-8x22B-v0.1", None, "mistralai/Mixtral-8x22B-v0.1"),
+        # Qwen 4 Max: models.dev's Venice relabel was minted as `alibaba/qwen-4-max`
+        # next to its own `qwen/qwen4-max` entry.
+        ("alibaba/qwen-4-max", "paperswithcode", "qwen/qwen4-max"),
+        ("Qwen 4 Max", "paperswithcode", "qwen/qwen4-max"),
+        ("qwen-4-max", None, "qwen/qwen4-max"),
+        ("qwen/qwen4-max", "vals-ai", "qwen/qwen4-max"),
     ],
 )
 def test_reupload_and_lab_id_resolve_to_one_model(resolver, raw_model, source_config, expected):
