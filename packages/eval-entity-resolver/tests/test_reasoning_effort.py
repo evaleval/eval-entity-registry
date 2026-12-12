@@ -163,9 +163,10 @@ def test_an_unresolved_name_reports_no_effort(resolver):
     [
         # The registry holds a thinking-mode model: the budget is run on it.
         ("anthropic/claude-opus-4-thinking-16k", "anthropic/claude-opus-4-thinking", None, 16000),
-        # A tier after the budget: the fuzzy step lands on the plain model,
-        # and both conditions are still reported.
-        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4", "high", 120000),
+        # A tier after the budget reaches what the budget alone does, with
+        # both conditions reported.
+        ("anthropic/claude-opus-4-thinking-120k-high", "anthropic/claude-opus-4-thinking", "high", 120000),
+        ("anthropic/claude-opus-4-thinking-120k-bedrock", "anthropic/claude-opus-4-thinking", None, 120000),
         # No thinking-mode model: the budget is run on the plain model.
         ("anthropic/claude-sonnet-5-thinking-8k", "anthropic/claude-sonnet-5", None, 8000),
     ],
@@ -209,26 +210,29 @@ def test_a_tier_after_a_budget_leaf_adds_to_what_the_leaf_states(resolver):
     assert (result.reasoning_effort, result.reasoning_tokens) == ("low", 32000)
 
 
+def test_a_model_that_produces_no_text_has_no_reasoning_condition(resolver):
+    # A curated alias of an image model: Medium is the model size.
+    result = resolver.resolve("unknown/sd-3-medium", "model")
+    assert (result.canonical_id, result.strategy) == ("stabilityai/stable-diffusion-3", "exact")
+    assert (result.reasoning_effort, result.reasoning_tokens) == (None, None)
+
+
 @pytest.mark.parametrize(
-    "raw, canonical_id, strategy",
+    "raw",
     [
-        # A curated alias of an image model: Medium is the model size.
-        ("unknown/sd-3-medium", "stabilityai/stable-diffusion-3", "exact"),
-        # The same name reached by the fuzzy suffix strip.
-        ("stabilityai/stable-diffusion-3-medium", "stabilityai/stable-diffusion-3", "fuzzy"),
-        ("sd-3-medium", "stabilityai/stable-diffusion-3", "fuzzy"),
+        "stabilityai/stable-diffusion-3-medium",
+        "sd-3-medium",
         # Known by its output modalities, its pipeline tag, its group root.
-        ("acme/painter-high", "acme/painter", "fuzzy"),
-        ("acme/renderer-low", "acme/renderer", "fuzzy"),
-        ("acme/painter-2024-01-01-max", "acme/painter-2024-01-01", "fuzzy"),
+        "acme/painter-high",
+        "acme/renderer-low",
+        "acme/painter-2024-01-01-max",
     ],
 )
-def test_a_model_that_produces_no_text_has_no_reasoning_condition(
-    resolver, raw, canonical_id, strategy
-):
-    result = resolver.resolve(raw, "model")
-    assert (result.canonical_id, result.strategy) == (canonical_id, strategy)
-    assert (result.reasoning_effort, result.reasoning_tokens) == (None, None)
+def test_a_tier_strip_onto_a_model_that_produces_no_text_does_not_match(resolver, raw):
+    # On such a model the tier word is a size (SD3 Medium) or a quality setting
+    # (`gpt-image-2-medium`), and the result has no field for either: only a
+    # curated alias may resolve it.
+    assert resolver.resolve(raw, "model").canonical_id is None
 
 
 def test_a_text_model_keeps_the_tier_its_raw_id_states(resolver):
@@ -266,6 +270,61 @@ def test_what_a_hub_pipeline_tag_says_about_text_output(pipeline_tag, generates_
 
     row = {"id": "acme/x", "metadata": json.dumps({"pipeline_tag": pipeline_tag})}
     assert _row_generates_text(row) is generates_text
+
+
+@pytest.mark.parametrize(
+    "raw, canonical_id, effort, setup",
+    [
+        ("anthropic/claude-sonnet-5-with-tools", "anthropic/claude-sonnet-5", None, {"tools": "yes"}),
+        ("anthropic/claude-sonnet-5-no-tools", "anthropic/claude-sonnet-5", None, {"tools": "no"}),
+        # A setup and a tier come in either order.
+        ("anthropic/claude-sonnet-5-with-tools-max-effort", "anthropic/claude-sonnet-5", "max", {"tools": "yes"}),
+        ("anthropic/claude-sonnet-5-max-default-fallback", "anthropic/claude-sonnet-5", "max", {"fallback": "default"}),
+        ("anthropic/claude-sonnet-5-with-fallbacks", "anthropic/claude-sonnet-5", None, {"fallback": "yes"}),
+        # A split org is repaired before the setup is read.
+        ("o3-mini-high-w/o3-mini-high-w-tools", "openai/o3-mini-high", "high", {"tools": "yes"}),
+        # A tier on a mode word reaches the mode model, never the base.
+        (
+            "anthropic/claude-opus-4-thinking-high-with-tools",
+            "anthropic/claude-opus-4-thinking", "high", {"tools": "yes"},
+        ),
+        # The tier is part of the product name: only the setup is reported.
+        ("qwen/qwen3-max-no-tools", "qwen/qwen3-max", None, {"tools": "no"}),
+        # A mode leaf keeps its own tier; the setup is read off the raw id.
+        ("openai/o3-mini-high-with-tools", "openai/o3-mini-high", "high", {"tools": "yes"}),
+        # No setup in the name.
+        ("anthropic/claude-sonnet-5-high", "anthropic/claude-sonnet-5", "high", None),
+    ],
+)
+def test_evaluation_setup_is_reported_with_the_model_it_ran_on(
+    resolver, raw, canonical_id, effort, setup
+):
+    result = resolver.resolve(raw, "model")
+    assert (result.canonical_id, result.reasoning_effort, result.run_setup) == (
+        canonical_id, effort, setup
+    )
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "nobody/unknown-model-with-tools",
+        # Nothing is read on a model that produces no text, so the strip
+        # could not report the setup.
+        "acme/painter-with-tools",
+        # The rest of the id names the model only by dropping another word.
+        "anthropic/claude-sonnet-5-fp8-with-tools",
+        "anthropic/claude-sonnet-5-with-tools-fp8",
+        "anthropic/claude-sonnet-5-hf-with-tools",
+        # Repeated or conflicting conditions.
+        "anthropic/claude-sonnet-5-with-tools-no-tools",
+        "anthropic/claude-sonnet-5-high-with-tools-low",
+        "anthropic/claude-sonnet-5-thinking-high-with-tools",
+        "anthropic/claude-sonnet-5-reasoning-low-with-tools",
+    ],
+)
+def test_a_setup_the_match_cannot_report_does_not_match(resolver, raw):
+    assert resolver.resolve(raw, "model").canonical_id is None
 
 
 class _RecordingHfChecker:

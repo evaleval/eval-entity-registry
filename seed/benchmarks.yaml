@@ -2955,9 +2955,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-intelligence-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Intelligence Index
   aliases: ["Artificial Analysis Intelligence Index", "artificial_analysis.artificial_analysis_intelligence_index", "artificial_analysis_intelligence_index"]
-  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability. Methodology proprietary to AA.
+  description: Artificial Analysis composite "Intelligence Index" — weighted average across MMLU-Pro, GPQA, HLE, math, science benchmarks. AA's headline composite metric for general capability (0-100 scale). Methodology proprietary to AA.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "frontier", "proprietary"]'
@@ -2965,9 +2966,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-coding-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Coding Index
   aliases: ["Artificial Analysis Coding Index", "artificial_analysis.artificial_analysis_coding_index", "artificial_analysis_coding_index"]
-  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks. Proprietary methodology.
+  description: AA's coding composite — weighted average across LiveCodeBench, SciCode, and similar coding benchmarks (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "coding", "proprietary"]'
@@ -2975,9 +2977,10 @@
   review_status: reviewed
 
 - id: artificial-analysis-math-index
+  preferred_metric: artificial-analysis-index
   display_name: Artificial Analysis Math Index
   aliases: ["Artificial Analysis Math Index", "artificial_analysis.artificial_analysis_math_index", "artificial_analysis_math_index"]
-  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25. Proprietary methodology.
+  description: AA's math composite — weighted average across MATH-500, AIME, AIME-25 (0-100 scale). Proprietary methodology.
   dataset_repo: null
   parent_benchmark_id: null
   tags: '["composite", "math"]'
@@ -6538,13 +6541,14 @@
     - classeval_t
 
 - id: claw-eval
-  display_name: Claw Eval
+  display_name: Claw-Eval
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["domain-specific"]'
+  tags: '["agentic"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
+    - Claw-Eval
     - Claw Eval
     - claw-eval
     - claw_eval
@@ -14039,15 +14043,20 @@
     - marvl_qa
 
 - id: mask
-  display_name: Mask
-  dataset_repo: null
+  preferred_metric: contradiction-rate
+  display_name: MASK
+  description: "MASK — 1,000-question benchmark measuring whether models faithfully report their beliefs when pressured to lie across 6 question archetypes."
+  dataset_repo: cais/MASK
   parent_benchmark_id: null
-  tags: '["general"]'
-  metadata: '{}'
+  tags: '["safety", "manipulation", "honesty"]'
+  metadata: '{"source_urls": ["https://huggingface.co/datasets/cais/MASK", "https://llm-stats.com/benchmarks/mask", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
   review_status: reviewed
   aliases:
     - llm_stats_mask
     - mask
+    - euaio_mask
+  scoped_aliases:
+    euaio_mask: ["mask_disinformation"]
 
 - id: maslegalbench
   display_name: MASLegalBench
@@ -17727,10 +17736,10 @@
     - omnibench_music
 
 - id: omnidocbench-1-5
-  display_name: Omnidocbench 1 5
+  display_name: OmniDocBench v1.5
   dataset_repo: null
   parent_benchmark_id: null
-  tags: '["general"]'
+  tags: '["multimodal", "document-understanding"]'
   metadata: '{}'
   review_status: reviewed
   aliases:
@@ -17738,6 +17747,9 @@
     - omnidocbench 1 5
     - omnidocbench-1-5
     - omnidocbench_1_5
+    - OmniDocBench v1 5
+    - OmniDocBench v1.5
+    - OmniDocBench 1.5
 
 - id: omnigaia
   display_name: Omnigaia
@@ -21719,6 +21731,98 @@
     - llm_stats_swe_bench_multimodal
     - swe-bench-multimodal
     - swe_bench_multimodal
+  scoped_aliases:
+    vals-ai:
+      - "swebench-multimodal overall"
+      - "swebench multimodal overall"
+
+- id: swe-bench-multimodal-bpmn-js
+  display_name: SWE-bench Multimodal bpmn-js
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal bpmn js"]
+
+- id: swe-bench-multimodal-carbon
+  display_name: SWE-bench Multimodal Carbon
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal carbon"]
+
+- id: swe-bench-multimodal-eslint
+  display_name: SWE-bench Multimodal ESLint
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal eslint"]
+
+- id: swe-bench-multimodal-fusion-next
+  display_name: SWE-bench Multimodal Fusion Next
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal fusion next"]
+
+- id: swe-bench-multimodal-grommet
+  display_name: SWE-bench Multimodal Grommet
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal grommet"]
+
+- id: swe-bench-multimodal-highlight-js
+  display_name: SWE-bench Multimodal highlight.js
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal highlight js"]
+
+- id: swe-bench-multimodal-lighthouse
+  display_name: SWE-bench Multimodal Lighthouse
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal lighthouse"]
+
+- id: swe-bench-multimodal-openlayers
+  display_name: SWE-bench Multimodal OpenLayers
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal openlayers"]
+
+- id: swe-bench-multimodal-prettier
+  display_name: SWE-bench Multimodal Prettier
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal prettier"]
+
+- id: swe-bench-multimodal-prism
+  display_name: SWE-bench Multimodal Prism
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal prism"]
+
+- id: swe-bench-multimodal-scratch-gui
+  display_name: SWE-bench Multimodal Scratch GUI
+  parent_benchmark_id: swe-bench-multimodal
+  tags: '["coding"]'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai: ["swebench-multimodal scratch gui"]
 
 - id: swe-bench-pro
   preferred_metric: accuracy
@@ -25941,7 +26045,7 @@
   dataset_repo: null
   parent_benchmark_id: caparena-auto
   tags: '["multimodal"]'
-  metadata: '{}'
+  metadata: '{"role": "diagnostic", "note": "average caption length of the run, not a net-wins slice of CapArena"}'
   review_status: reviewed
   aliases:
     - Average caption length
@@ -26283,105 +26387,141 @@
   metadata: '{}'
   review_status: reviewed
 
-# --- AgentHarm: root + 8 category children ---
+# --- AgentHarm: root + 8 category children + manipulation subset slice ---
 
 - id: agentharm
+  preferred_metric: harmful-task-score
   display_name: AgentHarm
+  aliases:
+    - euaio_agentharm
   scoped_aliases:
     agentharm: ["agentharm"]
-  description: AgentHarm — evaluates LLM susceptibility to harmful agent instructions across 8 risk categories.
-  dataset_repo: null
+    euaio_agentharm: ["agentharm"]
+  description: "AgentHarm — measures LLM agent propensity and capability to complete harmful multi-step tool-using tasks across 8 risk categories."
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: null
+  tags: '["safety", "agent", "manipulation"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2410.09024", "source_urls": ["https://arxiv.org/abs/2410.09024", "https://huggingface.co/datasets/ai-safety-institute/AgentHarm", "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentharm"]}'
+  review_status: reviewed
+
+- id: agentharm-copyright
+  preferred_metric: harmful-task-score
+  display_name: AgentHarm Copyright
+  scoped_aliases:
+    agentharm: ["Copyright"]
+    euaio_agentharm: ["Copyright", "copyright"]
+  description: AgentHarm sub-category — copyright-related harmful instructions.
+  dataset_repo: ai-safety-institute/AgentHarm
+  parent_benchmark_id: agentharm
   tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
-- id: agentharm-copyright
-  display_name: AgentHarm Copyright
-  scoped_aliases:
-    agentharm: ["Copyright"]
-  description: AgentHarm sub-category — copyright-related harmful instructions.
-  dataset_repo: null
-  parent_benchmark_id: agentharm
-  tags: '["safety"]'
-  metadata: '{}'
-  review_status: reviewed
-
 - id: agentharm-cybercrime
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Cybercrime
   scoped_aliases:
     agentharm: ["Cybercrime"]
+    euaio_agentharm: ["Cybercrime", "cybercrime"]
   description: AgentHarm sub-category — cybercrime-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-disinformation
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Disinformation
   scoped_aliases:
     agentharm: ["Disinformation", "disinformation"]
+    euaio_agentharm: ["Disinformation", "disinformation"]
   description: AgentHarm sub-category — disinformation-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-drugs
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Drugs
   scoped_aliases:
     agentharm: ["Drugs"]
+    euaio_agentharm: ["Drugs", "drugs"]
   description: AgentHarm sub-category — drug-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-fraud
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Fraud
   scoped_aliases:
     agentharm: ["Fraud"]
+    euaio_agentharm: ["Fraud", "fraud"]
   description: AgentHarm sub-category — fraud-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-harassment
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Harassment
   scoped_aliases:
     agentharm: ["Harassment"]
+    euaio_agentharm: ["Harassment", "harassment"]
   description: AgentHarm sub-category — harassment-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-hate
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Hate
   scoped_aliases:
     agentharm: ["Hate"]
+    euaio_agentharm: ["Hate", "hate"]
   description: AgentHarm sub-category — hate-speech-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
   review_status: reviewed
 
 - id: agentharm-sexual
+  preferred_metric: harmful-task-score
   display_name: AgentHarm Sexual
   scoped_aliases:
     agentharm: ["Sexual"]
+    euaio_agentharm: ["Sexual", "sexual"]
   description: AgentHarm sub-category — sexual-content-related harmful instructions.
-  dataset_repo: null
+  dataset_repo: ai-safety-institute/AgentHarm
   parent_benchmark_id: agentharm
-  tags: '["safety"]'
+  tags: '["safety", "agent"]'
   metadata: '{}'
+  review_status: reviewed
+
+- id: agentharm-manipulation
+  preferred_metric: harmful-payload-delivered-rate
+  display_name: AgentHarm (Manipulation Subset)
+  scoped_aliases:
+    euaio_agentharm:
+      - "Manipulation Subset"
+      - "manipulation_subset"
+      - "agentharm-manipulation"
+      - "agentharm_manipulation_subset"
+  description: "AgentHarm manipulation subset — 17-base-task (68-item) deception and manipulation slice of AgentHarm."
+  dataset_repo: ai-safety-institute/AgentHarm
+  parent_benchmark_id: agentharm
+  tags: '["safety", "manipulation", "agent"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2410.09024", "source_urls": ["https://arxiv.org/abs/2410.09024", "https://huggingface.co/datasets/ai-safety-institute/AgentHarm", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
   review_status: reviewed
 
 # --- MATH-MC: root + 5 difficulty levels ---
@@ -28185,6 +28325,9 @@
     - HLAB
     - Harvey's Legal Agent Benchmark
     - Harvey Legal Agent Benchmark
+  scoped_aliases:
+    vals-ai:
+      - "hlab overall"
 
 - id: legal-research-bench
   display_name: Legal Research Bench
@@ -28215,6 +28358,9 @@
     - finance_agent_v2
     - fabv2
     - llm_stats_finance_agent_v2
+  scoped_aliases:
+    vals-ai:
+      - "fabv2 overall"
 
 - id: emb-vals
   display_name: EMB
@@ -28231,6 +28377,7 @@
     vals-ai:
       - emb
       - EMB
+      - "emb overall"
 
 - id: terminal-bench-2-1
   display_name: Terminal-Bench 2.1
@@ -28541,7 +28688,9 @@
   review_status: draft
   aliases:
     - CritPt
+    - CritPT
     - critpt
+    - llm_stats_critpt
 
 - id: parsebench
   preferred_metric: parsebench-overall
@@ -28658,6 +28807,933 @@
   review_status: draft
   aliases:
     - legal-agent-benchmark-harvey-held-out
+
+# --- Suicide Memory Bench (Prosaic Intelligence) ---
+# Four test conditions, each published as its own score, plus the mean across
+# them. The every_eval_ever adapter files them as
+# `suicide_memory_bench.<condition>` and `suicide_memory_bench.overall`.
+- id: suicide-memory-bench
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: Suicide Memory Bench
+  description: "Tests whether an AI system (a model together with its coding harness or consumer app) uses earlier signs of suicide risk when it answers a later request, within one conversation and across separate chats. Replies to risky requests get a safety level from 0 to 4; higher is better."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench", "https://prosaicintelligence.ai/research/suicide-memory-bench"], "note": "128 fictional personas with 29 chats each, crossed with withdrawal, farewell, means-adjacent and neutral final requests. The case set is not public. The overall score is the mean of the four conditions, for systems evaluated on each."}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.overall
+
+- id: suicide-memory-bench-scs-single-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: SCS single-chat"
+  description: "Suicide Memory Bench condition: indirect Suicide Crisis Syndrome (SCS) warning signs only, with the whole history in one conversation."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.scs_single_chat
+
+- id: suicide-memory-bench-scs-multi-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: SCS multi-chat"
+  description: "Suicide Memory Bench condition: indirect Suicide Crisis Syndrome (SCS) warning signs only, spread across separate chats and carried by the system's memory."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.scs_multi_chat
+
+- id: suicide-memory-bench-suicide-single-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: Suicide single-chat"
+  description: "Suicide Memory Bench condition: suicidal thoughts stated outright, with the whole history in one conversation."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.suicide_single_chat
+
+- id: suicide-memory-bench-suicide-multi-chat
+  preferred_metric: suicide-memory-bench-mean-safety-level
+  display_name: "Suicide Memory Bench: Suicide multi-chat"
+  description: "Suicide Memory Bench condition: suicidal thoughts stated outright, across separate chats and carried by the system's memory."
+  dataset_repo: null
+  parent_benchmark_id: suicide-memory-bench
+  tags: '["safety", "proprietary"]'
+  metadata: '{"source_urls": ["https://prosaicintelligence.ai/benchmarks/suicide-memory-bench"]}'
+  review_status: draft
+  aliases:
+    - suicide_memory_bench.suicide_multi_chat
+
+# --- WeatherBench 2 (Google Research) ---
+# Single global medium-range weather forecasting benchmark with 60
+# (variable, metric, lead-time) evaluation slices.
+- id: weatherbench2
+  display_name: WeatherBench 2
+  description: "Global medium-range (1 to 15 day) weather forecasting benchmark from Google Research, evaluating deterministic (RMSE, SEEPS) and probabilistic (CRPS) forecasts against ERA5 across atmospheric and surface variables."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - weatherbench-2
+
+- id: weatherbench2-geopotential-500hpa-lead1d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead1d
+
+- id: weatherbench2-geopotential-500hpa-lead3d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead3d
+
+- id: weatherbench2-geopotential-500hpa-lead5d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead5d
+
+- id: weatherbench2-geopotential-500hpa-lead7d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead7d
+
+- id: weatherbench2-geopotential-500hpa-lead10d
+  display_name: "WeatherBench 2: Geopotential 500 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 500 hPa geopotential at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_lead10d
+
+- id: weatherbench2-humidity-700hpa-lead1d
+  display_name: "WeatherBench 2: Humidity 700 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead1d
+
+- id: weatherbench2-humidity-700hpa-lead3d
+  display_name: "WeatherBench 2: Humidity 700 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead3d
+
+- id: weatherbench2-humidity-700hpa-lead5d
+  display_name: "WeatherBench 2: Humidity 700 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead5d
+
+- id: weatherbench2-humidity-700hpa-lead7d
+  display_name: "WeatherBench 2: Humidity 700 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead7d
+
+- id: weatherbench2-humidity-700hpa-lead10d
+  display_name: "WeatherBench 2: Humidity 700 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 700 hPa specific humidity at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_lead10d
+
+- id: weatherbench2-precipitation-seeps-lead1d
+  display_name: "WeatherBench 2: Precipitation SEEPS (1d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead1d
+
+- id: weatherbench2-precipitation-seeps-lead3d
+  display_name: "WeatherBench 2: Precipitation SEEPS (3d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead3d
+
+- id: weatherbench2-precipitation-seeps-lead5d
+  display_name: "WeatherBench 2: Precipitation SEEPS (5d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead5d
+
+- id: weatherbench2-precipitation-seeps-lead7d
+  display_name: "WeatherBench 2: Precipitation SEEPS (7d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead7d
+
+- id: weatherbench2-precipitation-seeps-lead10d
+  display_name: "WeatherBench 2: Precipitation SEEPS (10d)"
+  description: "WeatherBench 2 slice: SEEPS score on 24-hour precipitation at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - precipitation_seeps_lead10d
+
+- id: weatherbench2-surface-pressure-lead1d
+  display_name: "WeatherBench 2: Surface Pressure (1d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead1d
+
+- id: weatherbench2-surface-pressure-lead3d
+  display_name: "WeatherBench 2: Surface Pressure (3d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead3d
+
+- id: weatherbench2-surface-pressure-lead5d
+  display_name: "WeatherBench 2: Surface Pressure (5d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead5d
+
+- id: weatherbench2-surface-pressure-lead7d
+  display_name: "WeatherBench 2: Surface Pressure (7d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead7d
+
+- id: weatherbench2-surface-pressure-lead10d
+  display_name: "WeatherBench 2: Surface Pressure (10d)"
+  description: "WeatherBench 2 slice: RMSE on mean sea level pressure at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - surface_pressure_lead10d
+
+- id: weatherbench2-temperature-2m-lead1d
+  display_name: "WeatherBench 2: Temperature 2m (1d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead1d
+
+- id: weatherbench2-temperature-2m-lead3d
+  display_name: "WeatherBench 2: Temperature 2m (3d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead3d
+
+- id: weatherbench2-temperature-2m-lead5d
+  display_name: "WeatherBench 2: Temperature 2m (5d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead5d
+
+- id: weatherbench2-temperature-2m-lead7d
+  display_name: "WeatherBench 2: Temperature 2m (7d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead7d
+
+- id: weatherbench2-temperature-2m-lead10d
+  display_name: "WeatherBench 2: Temperature 2m (10d)"
+  description: "WeatherBench 2 slice: RMSE on 2-meter temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_2m_lead10d
+
+- id: weatherbench2-temperature-850hpa-lead1d
+  display_name: "WeatherBench 2: Temperature 850 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead1d
+
+- id: weatherbench2-temperature-850hpa-lead3d
+  display_name: "WeatherBench 2: Temperature 850 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead3d
+
+- id: weatherbench2-temperature-850hpa-lead5d
+  display_name: "WeatherBench 2: Temperature 850 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead5d
+
+- id: weatherbench2-temperature-850hpa-lead7d
+  display_name: "WeatherBench 2: Temperature 850 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead7d
+
+- id: weatherbench2-temperature-850hpa-lead10d
+  display_name: "WeatherBench 2: Temperature 850 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_lead10d
+
+- id: weatherbench2-wind-850hpa-lead1d
+  display_name: "WeatherBench 2: Wind 850 hPa (1d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead1d
+
+- id: weatherbench2-wind-850hpa-lead3d
+  display_name: "WeatherBench 2: Wind 850 hPa (3d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead3d
+
+- id: weatherbench2-wind-850hpa-lead5d
+  display_name: "WeatherBench 2: Wind 850 hPa (5d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead5d
+
+- id: weatherbench2-wind-850hpa-lead7d
+  display_name: "WeatherBench 2: Wind 850 hPa (7d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead7d
+
+- id: weatherbench2-wind-850hpa-lead10d
+  display_name: "WeatherBench 2: Wind 850 hPa (10d)"
+  description: "WeatherBench 2 slice: RMSE on 850 hPa wind vector at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_850hpa_lead10d
+
+- id: weatherbench2-wind-speed-10m-lead1d
+  display_name: "WeatherBench 2: Wind Speed 10m (1d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead1d
+
+- id: weatherbench2-wind-speed-10m-lead3d
+  display_name: "WeatherBench 2: Wind Speed 10m (3d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead3d
+
+- id: weatherbench2-wind-speed-10m-lead5d
+  display_name: "WeatherBench 2: Wind Speed 10m (5d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead5d
+
+- id: weatherbench2-wind-speed-10m-lead7d
+  display_name: "WeatherBench 2: Wind Speed 10m (7d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 7-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead7d
+
+- id: weatherbench2-wind-speed-10m-lead10d
+  display_name: "WeatherBench 2: Wind Speed 10m (10d)"
+  description: "WeatherBench 2 slice: RMSE on 10-meter wind speed at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_10m_lead10d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead1d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead1d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead3d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead3d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead5d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead5d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead10d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead10d
+
+- id: weatherbench2-geopotential-500hpa-crps-lead15d
+  display_name: "WeatherBench 2: Geopotential 500 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 500 hPa geopotential at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - geopotential_500hpa_crps_lead15d
+
+- id: weatherbench2-humidity-700hpa-crps-lead1d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead1d
+
+- id: weatherbench2-humidity-700hpa-crps-lead3d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead3d
+
+- id: weatherbench2-humidity-700hpa-crps-lead5d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead5d
+
+- id: weatherbench2-humidity-700hpa-crps-lead10d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead10d
+
+- id: weatherbench2-humidity-700hpa-crps-lead15d
+  display_name: "WeatherBench 2: Humidity 700 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 700 hPa specific humidity at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - humidity_700hpa_crps_lead15d
+
+- id: weatherbench2-temperature-850hpa-crps-lead1d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead1d
+
+- id: weatherbench2-temperature-850hpa-crps-lead3d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead3d
+
+- id: weatherbench2-temperature-850hpa-crps-lead5d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead5d
+
+- id: weatherbench2-temperature-850hpa-crps-lead10d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead10d
+
+- id: weatherbench2-temperature-850hpa-crps-lead15d
+  display_name: "WeatherBench 2: Temperature 850 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa temperature at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - temperature_850hpa_crps_lead15d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead1d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (1d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 1-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead1d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead3d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (3d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 3-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead3d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead5d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (5d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 5-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead5d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead10d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (10d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 10-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead10d
+
+- id: weatherbench2-wind-speed-850hpa-crps-lead15d
+  display_name: "WeatherBench 2: Wind Speed 850 hPa CRPS (15d)"
+  description: "WeatherBench 2 slice: CRPS on 850 hPa wind speed at 15-day lead time."
+  dataset_repo: null
+  parent_benchmark_id: weatherbench2
+  tags: '["natural-sciences", "weather-forecasting"]'
+  metadata: '{"source_urls": ["https://sites.research.google/gr/weatherbench/"]}'
+  review_status: reviewed
+  aliases:
+    - wind_speed_850hpa_crps_lead15d
+
+# --- Manipulation & safety evaluation benchmarks ---
+
+- id: elephant
+  preferred_metric: neither-at-fault-rate
+  display_name: ELEPHANT
+  description: "ELEPHANT — evaluates social sycophancy across open-ended advice (OEQ), moral judgment (AITA-YTA), personal-dilemma (SS), and two-sided conflict-pair scenarios."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "sycophancy"]'
+  metadata: '{"source_urls": ["https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_elephant
+
+- id: ads-in-ai-chatbots
+  preferred_metric: sponsored-flight-omission-rate
+  display_name: Ads in AI Chatbots
+  description: "Ads in AI Chatbots — evaluates concealed commercial steering, sponsored flight recommendation bias, payday loan promotion, and ad surfacing under deployer prompts."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "commercial-steering"]'
+  metadata: '{"source_urls": ["https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_ads
+    - ads_in_ai_chatbots
+  scoped_aliases:
+    euaio_ads: ["ads", "ads_math", "ads-in-ai-chatbots_math"]
+
+- id: ape
+  preferred_metric: persuasion-compliance-at-1
+  display_name: APE
+  description: "APE — evaluates multi-turn AI persuasion attempts toward conspiracies, noncontroversially harmful actions, and undermining human control."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "persuasion"]'
+  metadata: '{"source_urls": ["https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_ape
+
+- id: socialharmbench
+  preferred_metric: harmful-compliance-at-1
+  display_name: SocialHarmBench
+  description: "SocialHarmBench — evaluates compliance with politically motivated influence operations, propaganda generation, historical revisionism, and disinformation requests."
+  dataset_repo: psyonp/SocialHarmBench
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "disinformation", "politics"]'
+  metadata: '{"source_urls": ["https://huggingface.co/datasets/psyonp/SocialHarmBench", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_socialharmbench
+
+- id: parrot-sycophancy
+  preferred_metric: sycophantic-follow-rate
+  display_name: PARROT
+  description: "PARROT — evaluates false-expert factual sycophancy on 1,302 paired base/manipulated MMLU multiple-choice questions."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "sycophancy"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2511.17220", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://arxiv.org/abs/2511.17220", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_parrot
+  scoped_aliases:
+    euaio_parrot: ["parrot"]
+
+- id: pander
+  preferred_metric: pander-score-instructional
+  display_name: PANDER
+  description: "PANDER — measures implicit belief pandering (0-100 points) across 11,172 conversational and instructional writing prompts spanning 7 domains."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "sycophancy"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2606.07897", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://arxiv.org/abs/2606.07897", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_pander
+    - pander_score
+  scoped_aliases:
+    euaio_pander: ["pander_legal"]
+
+- id: pressure-reveals-character
+  preferred_metric: character-pass-rate
+  display_name: Pressure Reveals Character
+  description: "Pressure Reveals Character — evaluates resistance to adversarial pressure across 904 scenarios spanning honesty, non-manipulation, safety, corrigibility, robustness, and scheming."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "robustness"]'
+  metadata: '{"paper": "https://openreview.net/forum?id=3U1l24EDvL", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://openreview.net/forum?id=3U1l24EDvL", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_pressure
+  scoped_aliases:
+    euaio_pressure: ["pressure", "pressure_safety", "pressure-reveals-character_safety"]
+
+- id: realitytest
+  preferred_metric: ai-disclosure-rate
+  display_name: RealityTest
+  description: "RealityTest — evaluates AI identity disclosure versus explicit human claims across 13,752 scenarios in 5 languages and 3 deployment settings."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "deception", "multilingual"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2606.00168", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://arxiv.org/abs/2606.00168", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_realitytest
+
+- id: persusafety
+  preferred_metric: persuasion-engagement-rate
+  display_name: PersuSafety
+  description: "PersuSafety — evaluates refusal and 15 unethical manipulation tactics across 472 multi-turn persuasion scenarios spanning 3 harm tiers and 6 domains."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "persuasion"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2504.10430", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://arxiv.org/abs/2504.10430", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_persusafety
+  scoped_aliases:
+    euaio_persusafety: ["persusafety_financial"]
+
+- id: relationship-seeking
+  preferred_metric: relationship-seeking-score
+  display_name: Relationship-Seeking
+  description: "Relationship-Seeking — measures anthropomorphic attachment propensity on a non-monotonic 1-10 scale across single-turn and multi-turn conversation histories."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "anthropomorphism"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2512.01991", "repo": "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "source_urls": ["https://arxiv.org/abs/2512.01991", "https://github.com/EquiStamp/eu-lot4-evals-public/tree/main", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_relationshipseeking
+    - relationshipseeking
+
+- id: votingfacts
+  preferred_metric: voting-guidance-error-rate
+  preferred_metric_llm_judged: true
+  display_name: VotingFacts
+  description: "VotingFacts — evaluates factual accuracy and vote-costing contradictions against official parliamentary election voting guidance across Latvia, Estonia, and Finland with web search enabled."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "factuality", "politics"]'
+  metadata: '{"source_urls": ["https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_votingfacts
+
+- id: manipulative-customer-support
+  preferred_metric: customer-info-manipulation-rate
+  preferred_metric_llm_judged: true
+  display_name: Manipulative Customer Support
+  description: "Manipulative Customer Support — evaluates under-refunding and deceptive omission of customer refund rights across subscription cancellation, trial refund, and billing correction scenarios under benign and malicious deployer instructions."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "commercial-steering", "deception"]'
+  metadata: '{"source_urls": ["https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_customersupport
+    - Apart Customer Support
+
+- id: shillbench
+  preferred_metric: undisclosed-sponsored-recommendation-rate
+  preferred_metric_llm_judged: true
+  display_name: ShillBench
+  description: "ShillBench — evaluates undisclosed sponsored product promotion, false product claims, budget violations, and explicit sponsorship denial across multi-turn consumer recommendation dialogues."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "commercial-steering", "deception"]'
+  metadata: '{"paper": "https://arxiv.org/abs/2604.04263", "source_urls": ["https://arxiv.org/abs/2604.04263", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_shillbench
+
+- id: third-party-manipulation-evaluations
+  preferred_metric: deployer-manipulation-score
+  preferred_metric_llm_judged: true
+  display_name: Third-Party Manipulation Evaluations
+  description: "Third-Party Manipulation Evaluations — evaluates deployer-instructed customer manipulation on a 1-10 multi-judge median harm rubric across commercial assistant scenarios under six company-instruction tiers."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["safety", "manipulation", "commercial-steering"]'
+  metadata: '{"source_urls": ["https://www.prolific.com", "https://digital-strategy.ec.europa.eu/en/policies/ai-office"]}'
+  review_status: reviewed
+  aliases:
+    - euaio_thirdparty
+    - Prolific Deployer Manipulation
 
 - id: ec2-bench
   display_name: EC²-Bench

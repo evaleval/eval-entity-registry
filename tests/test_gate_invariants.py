@@ -770,6 +770,13 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     "unknown/perplexity-sonar-reasoning",  # `unknown/` placeholder host -> perplexity/sonar-reasoning
     "unknown/cohere-embed-v-4-0",          # `unknown/` placeholder host -> cohere/embed-v4-0 (collision fold)
     "unknown/writer.palmyra-x4",           # `unknown/` placeholder host, org in the leaf -> writer/palmyra-x4
+    # `unknown/` placeholder host; MMLU-Pro's short name for a base checkpoint
+    # whose hub repo name is longer (same MMLU-Pro score on the lab's card).
+    "unknown/hunyuan-a13b",                  # -> tencent/Hunyuan-A13B-Pretrain
+    "unknown/hunyuan-large",                 # -> tencent/Tencent-Hunyuan-Large
+    "unknown/nemotron-h-56b-base",           # -> nvidia/Nemotron-H-56B-Base-8K
+    "unknown/nemotron-h-8b-base",            # -> nvidia/Nemotron-H-8B-Base-8K
+    "unknown/nemotron-3-nano-30b-a3b-base",  # -> nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16
     # ai21 == ai21-labs; the real repo leaf gains an `ai21-` brand prefix.
     "ai21/jamba-1.5-large",
     "ai21/jamba-1.5-mini",
@@ -779,11 +786,18 @@ _ORACLE_CANON_EXEMPT: frozenset = frozenset({
     # Sao10K's model mis-attributed to `meta/`; the corrected id also moves the
     # size token -> sao10k/l3-lunaris-8b.
     "meta/l3-8b-lunaris",
+    # Artificial Analysis's unsuffixed "K2-V2 (high)" run is K2-V2-Instruct at
+    # high effort (IFM's card: one checkpoint, effort set in the chat template)
+    # -> LLM360/K2-V2-Instruct.
+    "mbzuai/k2-v2",
 }) | _INVENTED_WRONG_ORG_IDS
 
 # Snapshot aliases whose attribution was itself wrong. Keyed by bare raw_value
 # or (entity_type, raw_value).
 _ORACLE_ALIAS_EXEMPT: frozenset = frozenset({
+    # A grounded (search tool) run of Gemini 2.5 Pro is a different run from the
+    # base model; the resolver result has no field for tools, so no_match.
+    ("model", "gemini-2.5-pro-grounding"),
     # `vercel` is an inference platform (seed/inference_platforms.yaml), not a
     # developer; the host prefix is stripped, so no_match is correct.
     ("org", "vercel"),
@@ -903,6 +917,10 @@ def test_model_display_names_are_humanized(models_df):
 
 # Snapshot (id, parent_id) edges allowed not to land; any other lost edge fails.
 _ORACLE_EDGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2, minted by tier3 as Together
+    # finetunes; folded onto the base models they are (core.yaml skip_source_ids).
+    ("togethercomputer/llama-2-13b", "meta-llama/llama-2"),
+    ("togethercomputer/llama-2-7b", "meta-llama/llama-2"),
     # "GPT-4-mini (high)" is the MMLU-Pro board's name for o4-mini at high
     # effort (core.yaml skip_source_ids has the evidence), not a GPT-4 finetune.
     ("openai/gpt-4-mini-high", "openai/gpt-4"),
@@ -1068,6 +1086,9 @@ def test_resolve_surfaces_typed_edges_and_ancestry(resolver, models_df):
 # Snapshot (field, id) lineage memberships that cannot be preserved: the root is
 # no longer a distinct canonical, so the model is correctly a singleton root.
 _ORACLE_LINEAGE_EXEMPT: frozenset = frozenset({
+    # Together's API names for Meta's base Llama 2 (see _ORACLE_EDGE_EXEMPT).
+    ("lineage_origin_model_id", "togethercomputer/llama-2-13b"),
+    ("lineage_origin_model_id", "togethercomputer/llama-2-7b"),
     # Minted as finetunes of the model they simply are (a bare family name,
     # a mistyped board label); folded onto that model, so no lineage origin.
     ("lineage_origin_model_id", "anthropic/claude-3.7"),
@@ -1354,15 +1375,6 @@ OPENROUTER_BEFORE_SNAPSHOT = REGISTRY_ROOT / "curation" / "openrouter_adoption_b
 SEED_MODELS_DIR = REGISTRY_ROOT / "seed" / "models"
 
 
-def _import_refresh_module():
-    scripts_dir = REGISTRY_ROOT / "scripts"
-    if str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
-    import refresh_from_modelsdev as rfm  # noqa: E402
-
-    return rfm
-
-
 def _load_source_entries() -> list[tuple[str, dict]]:
     """(source-name, entry) for every record in core.yaml + sources/*.generated.yaml."""
     out: list[tuple[str, dict]] = []
@@ -1414,21 +1426,12 @@ def test_no_parent_edge_names_a_renamed_away_id():
 # Pinned pre-existing non-adoption duplicate clusters (spelling twins awaiting
 # curation). Ratchet: may only shrink; an unlisted cluster fails as a new dup.
 _PREEXISTING_DUP_TAIL: frozenset = frozenset({
-    ("ai2/molmo-7b-d", "allenai/molmo-7b-d"),
-    ("ai2/olmo-3-7b-instruct", "allenai/olmo-3-7b-instruct"),
-    ("ai2/olmo-3-7b-think", "allenai/olmo-3-7b-think"),
-    ("ai21-labs/ai21-jamba-1-5-large", "ai21-labs/jamba-1-5-large"),
-    ("ai21-labs/ai21-jamba-1-5-mini", "ai21-labs/jamba-1-5-mini"),
-    ("ai21/jamba-1.6-large", "ai21/jamba-large-1-6", "ai21labs/jamba-large-1.6"),
-    ("ai21/jamba-1.6-mini", "ai21/jamba-mini-1-6", "ai21labs/jamba-mini-1.6"),
+    ("ai21/jamba-1.6-large", "ai21/jamba-large-1-6"),
+    ("ai21/jamba-1.6-mini", "ai21/jamba-mini-1-6"),
     ("ai21/jamba-1.7-mini", "ai21/jamba-mini-1-7"),
     ("alibaba/qwen-14b-chat", "alibaba/qwen-chat-14b"),
     ("alibaba/qwen-72b-chat", "alibaba/qwen-chat-72b"),
     ("alibaba/qwen3-4b-2507-instruct", "qwen/qwen3-4b-instruct-2507"),
-    ("amazon/amazon.nova-lite-v1:0", "amazon/nova-lite", "amazon/nova-lite-v1:0", "aws/nova-lite"),
-    ("amazon/amazon.nova-micro-v1:0", "amazon/nova-micro", "amazon/nova-micro-v1:0", "aws/nova-micro"),
-    ("amazon/amazon.nova-pro-v1:0", "amazon/nova-pro", "amazon/nova-pro-v1:0", "aws/nova-pro"),
-    ("amazon/nova-premier", "amazon/nova-premier-v1:0", "aws/nova-premier"),
     ("anthropic/Claude-3.5-Sonnet(Oct)", "anthropic/claude-3.5-sonnet", "anthropic/claude-sonnet-3.5"),
     ("anthropic/anthropic/claude-3-7-sonnet-20250219", "anthropic/claude-3-7-sonnet-20250219"),
     ("anthropic/claude-4-opus-20250514", "anthropic/claude-opus-4-20250514"),
@@ -1436,7 +1439,6 @@ _PREEXISTING_DUP_TAIL: frozenset = frozenset({
     ("anthropic/claude-4-sonnet-20250514", "anthropic/claude-sonnet-4-20250514"),
     ("anthropic/claude-4-sonnet-thinking", "anthropic/claude-sonnet-4-thinking"),
     ("anthropic/claude-4.5-opus-thinking", "anthropic/claude-opus-4-5-thinking"),
-    ("anthropic/claude-4.5-sonnet-thinking", "anthropic/claude-sonnet-4.5-thinking"),
     ("anthropic/claude-4.6-opus-thinking", "anthropic/claude-opus-4-6-thinking"),
     ("google/gemini-1.5-flash", "google/gemini-flash-1-5"),
     # Veo 3.1 vs Veo 3.1 Fast are distinct products; they cluster only because
@@ -1445,23 +1447,13 @@ _PREEXISTING_DUP_TAIL: frozenset = frozenset({
     ("google/text-bison", "google/text-bison@001"),
     ("google/text-unicorn", "google/text-unicorn@001"),
     ("lmms-lab/llava-video-7b", "lmms-lab/video-llava-7b"),
-    ("meta-llama/Llama-3.1-70B-Instruct", "meta/llama-3-1-instruct-70b"),
-    ("meta-llama/Llama-3.1-8B-Instruct", "meta/llama-3-1-instruct-8b"),
-    ("meta-llama/Llama-3.2-1B-Instruct", "meta/llama-3-2-instruct-1b"),
-    ("meta-llama/Llama-3.2-3B-Instruct", "meta/llama-3-2-instruct-3b"),
-    ("meta-llama/Llama-3.2-90B-Vision-Instruct", "meta/llama-3-2-instruct-90b-vision"),
-    ("meta-llama/Llama-3.3-70B-Instruct", "meta/llama-3-3-instruct-70b"),
     ("meta-llama/llama-3.1", "meta/Llama 3.1"),
     ("meta/Llama-2-13b-chat", "meta/llama-2-chat-13b"),
     ("meta/Llama-2-70b-chat", "meta/llama-2-chat-70b"),
     ("meta/Llama-2-7b-chat", "meta/llama-2-chat-7b"),
-    ("meta/llama-3-1-405b-instruct", "meta/llama-3-1-instruct-405b"),
     ("mosaicml/MPT-Instruct-30B", "mosaicml/mpt-30b-instruct"),
-    ("nvidia/Llama-3.1-Nemotron-70B-Instruct", "nvidia/llama-3-1-nemotron-instruct-70b"),
     ("openai/Lingma Agent + Lingma SWE-GPT 72b (v0918)", "openai/Lingma Agent + Lingma SWE-GPT 72b (v0925)"),
     ("openai/Lingma Agent + Lingma SWE-GPT 7b (v0918)", "openai/Lingma Agent + Lingma SWE-GPT 7b (v0925)"),
-    ("tiiuae/Falcon-Instruct-40B", "tiiuae/falcon-40b-instruct"),
-    ("tiiuae/Falcon-Instruct-7B", "tiiuae/falcon-7b-instruct"),
     ("xai/grok-3-mini", "xai/grok-3-mini-fast"),
     ("xai/grok-4", "xai/grok-4-fast"),
     ("xai/grok-4-1", "xai/grok-4-1-fast"),
@@ -1475,8 +1467,7 @@ def test_no_two_full_entries_share_folded_identity(hf_to_dev):
     member is OpenRouter-adopted or its id is an OpenRouter snapshot key. The
     pre-existing non-adoption tail is pinned in `_PREEXISTING_DUP_TAIL` and may
     only shrink. All-real-HF clusters and size-signature differences are allowed."""
-    rfm = _import_refresh_module()
-    from eval_entity_registry.lib.collision_fold import _bsizes
+    from eval_entity_registry.lib.model_identity import identity_key
 
     oracle_fixed = set()
     for v in json.loads(ORACLE_PATH.read_text())["resolutions"].values():
@@ -1510,9 +1501,7 @@ def test_no_two_full_entries_share_folded_identity(hf_to_dev):
     for src, e in _load_source_entries():
         if "display_name" not in e or e["id"] in skip or "/" not in e["id"]:
             continue
-        org, name = e["id"].split("/", 1)
-        dev = hf_to_dev.get(org.lower(), org.lower())
-        clusters[(dev, rfm._identity_sig(name), _bsizes(name))].append((src, e))
+        clusters[identity_key(e["id"], hf_to_dev)].append((src, e))
 
     def _adopted(e: dict) -> bool:
         md = e.get("metadata")
@@ -1675,6 +1664,7 @@ def test_canonical_id_prefix_is_external_or_folds_to_org(models_df, hf_to_dev):
 # Curated corrections: raws whose pre-migration resolution was itself a
 # mis-attribution. Reviewed exceptions only.
 _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
+    "gemini-2.5-pro-grounding",  # grounded run, not the base model (no tools field)
     "z-ai-glm-5-turbo",     # turbo is a sibling product, not the GLM-5 base
     "z-ai-glm-5v-turbo",    # same correction for 5V
     # Raw now reaches the true product entity; the old home was a near-miss.
@@ -1682,6 +1672,8 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     "deepseek/deepseek-v4-pro-lightning",  # Lightning is its own product, not DeepSeek-V4-Pro
     # Same model split across two tier3 sentinel drafts (org-less and org-present).
     "unknown/amazon.nova-premier-v1:0",
+    # Official SimPO author is princeton-nlp (promoted to kind: lab), not community reuploader haoranxu.
+    "Llama-3-Instruct-8B-SimPO",
     # Inverse leg of the 5V-Turbo split: base spellings resolve to the 5V base.
     "glm-5v",
     "zai/glm-5v",
@@ -1693,6 +1685,12 @@ _ADOPTION_REGRESSION_EXEMPT: frozenset = frozenset({
     # now reach the v0.1 preview entities.
     "redpajama-incite-base-7b",
     "redpajama-incite-instruct-7b",
+    # The K2-V2 base checkpoint (IFM/K2-V2; LLM360/K2-V2 redirects there) is not
+    # Artificial Analysis's K2-V2 run, which is K2-V2-Instruct.
+    "K2-V2",
+    "LLM360/K2-V2",
+    # One OpenAI API model; openai/codex also holds the 2025 Codex agent.
+    "code-davinci-002",
 }) | _INVENTED_WRONG_ORG_IDS
 
 
@@ -2131,9 +2129,11 @@ def test_alias_tier_gate_flags_a_size_name_aliased_onto_its_base(tmp_path):
 @pytest.mark.parametrize(
     "raw, canonical_id, effort",
     [
-        # Stable Diffusion 3 Medium is a model size, on every route.
+        # Stable Diffusion 3 Medium is a model size: the curated alias reports
+        # no tier. A fuzzy strip of the word onto a model that produces no
+        # text is refused (the result cannot say size or quality setting).
         ("unknown/sd-3-medium", "stabilityai/stable-diffusion-3", None),
-        ("sd-3-medium", "stabilityai/stable-diffusion-3", None),
+        ("sd-3-medium", None, None),
         # Every spelling of a mode leaf reports the leaf's tier.
         ("google/gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),
         ("gemini-3-1-pro-preview-high", "google/gemini-3-1-pro-preview-high", "high"),

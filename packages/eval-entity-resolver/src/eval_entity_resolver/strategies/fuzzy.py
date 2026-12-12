@@ -13,7 +13,7 @@ reported quantization; consumers needing that precision must read the original
 from __future__ import annotations
 
 import re
-from typing import Mapping, NamedTuple, Optional, Sequence
+from typing import Callable, Mapping, NamedTuple, Optional, Sequence
 
 from eval_entity_resolver.normalization import normalize
 
@@ -38,6 +38,22 @@ _EFFORT_SUFFIXES: dict[str, str] = {
     "-low": "low",
     "-minimal": "minimal",
     "-max": "max",
+}
+
+# Evaluation setups a source welds onto the model name, mapped to the kind
+# and value they state. Longer spellings first so `-default-fallback` is read
+# before `-fallback`. Deliberately absent from `_STRIP_SUFFIXES`: a setup word
+# is removed only as a condition `reasoning_run_condition_of` reads off the
+# end of the id, so one in the middle (`-with-tools-fp8`) is never dropped.
+_SETUP_SUFFIXES: dict[str, tuple[str, str]] = {
+    "-adaptive-reasoning": ("thinking", "adaptive"),
+    "-default-fallback": ("fallback", "default"),
+    "-with-fallbacks": ("fallback", "yes"),
+    "-with-fallback": ("fallback", "yes"),
+    "-fallback": ("fallback", "yes"),
+    "-with-tools": ("tools", "yes"),
+    "-w-tools": ("tools", "yes"),
+    "-no-tools": ("tools", "no"),
 }
 
 _STRIP_SUFFIXES = [
@@ -78,22 +94,21 @@ _STRIP_SUFFIXES = [
     "-gptq",
     "-gguf",
     "-quant",
+    # Bedrock's model-version tag (`nova-2-lite-v1:0`).
+    ":0",
 ]
 
 # Tail patterns applied after the literal suffixes; each must anchor on `$`.
 _STRIP_SUFFIX_PATTERNS: list[re.Pattern[str]] = [
     # Drops the whole thinking-budget tail (`-thinking-16k` → base); the
-    # `_THINKING_BUDGET_PRESERVE_RE` candidate is tried first so an aliased
-    # thinking-mode canonical wins when it exists.
-    re.compile(r"-thinking-\d+k$", re.IGNORECASE),
+    # mode-leaf stem (`-thinking`) is tried first so an aliased thinking-mode
+    # canonical wins when it exists.
+    re.compile(r"[-_]thinking[-_]\d+k$", re.IGNORECASE),
     # A trailing packed date (`-20251101`) is deliberately NOT stripped: that
     # always lands on the bare family and loses the snapshot's identity and
     # `release_date`. Snapshots are minted as their own canonicals with a
     # version edge instead, and an aliased snapshot wins before fuzzy runs.
 ]
-
-# Keeps `-thinking`, drops only the `-Nk` budget.
-_THINKING_BUDGET_PRESERVE_RE = re.compile(r"(.*-thinking)-\d+k$", re.IGNORECASE)
 
 # ---------------------------------------------------------------------------
 # Benchmark run-configuration vocabulary
@@ -145,10 +160,19 @@ def _benchmark_stem_match(
 from eval_entity_resolver.fold import _ORG_ALIASES, _norm_org_key, dev_org_of_prefix  # noqa: E402,F401
 
 
+# Subsidiary orgs that hold no model canonicals of their own; model prefixes
+# fold onto the parent developer while org resolution keeps the subsidiary id.
+_MODEL_ORG_PARENT_REWRITES: dict[str, str] = {
+    "google-deepmind": "google",
+    "google-research": "google",
+}
+
+
 def _canon_org(prefix: str, org_map: dict) -> str:
     """Canonical developer org for an id-prefix (lowercase key, then
     separator-stripped key), else the prefix itself."""
-    return org_map.get(prefix.lower()) or org_map.get(_norm_org_key(prefix)) or prefix
+    resolved = org_map.get(prefix.lower()) or org_map.get(_norm_org_key(prefix)) or prefix
+    return _MODEL_ORG_PARENT_REWRITES.get(resolved.lower(), resolved)
 
 
 def _orgs_agree(
@@ -205,6 +229,23 @@ _HOST_PREFIXES_TO_STRIP = frozenset(_HOST_PREFIX_TOKENS)
 
 # Host suffixes: stripped as a unit so the stem can match.
 _HOST_SUFFIXES: tuple[str, ...] = ("-together", "-bedrock", "-openrouter")
+
+
+def _drop_bogus_hyphen_split_org(value: str) -> str | None:
+    """Recover from upstream hyphen-split org artifacts where a model stem was
+    mistakenly split into `<body-prefix>/<body-prefix>-<tail>` (e.g.
+    `nvidia-nemotron-3-nano-30b-a3b-bf16-w/nvidia-nemotron-3-nano-30b-a3b-bf16-w-tools`).
+
+    Requires at least two hyphens in the prefix so legitimate hyphenated orgs
+    (`meta-llama/meta-llama-3-8b`) are untouched."""
+    if "/" not in value:
+        return None
+    org, rest = value.split("/", 1)
+    if org.count("-") < 2 or not rest:
+        return None
+    if rest.lower().startswith(org.lower() + "-"):
+        return rest
+    return None
 
 
 def _drop_duplicated_org_prefix(value: str) -> str | None:
@@ -289,14 +330,16 @@ _STEM_CONFIDENCE = 0.90
 
 
 def _strip_suffix(value: str) -> str | None:
-    """Stem after stripping one known suffix, or None when none matched."""
-    lower = value.lower()
+    """Stem after stripping one known suffix, or None when none matched.
+    Underscore-separated forms (`_max`, `_fp8`) match the hyphenated list;
+    `reasoning_run_condition_of` reads the same separators."""
+    lower_dashed = value.lower().replace("_", "-")
     for suffix in _STRIP_SUFFIXES:
-        if lower.endswith(suffix):
+        if lower_dashed.endswith(suffix) and len(value) > len(suffix):
             return value[: len(value) - len(suffix)]
     for pattern in _STRIP_SUFFIX_PATTERNS:
         m = pattern.search(value)
-        if m:
+        if m and m.start() > 0:
             return value[: m.start()]
     return None
 
@@ -350,37 +393,96 @@ class RunCondition(NamedTuple):
     # The raw id without the condition (any host suffix put back): the names
     # of the model the condition was run on, most specific first.
     stems: tuple[str, ...]
+    # Evaluation setup the id states (`-with-tools` -> {"tools": "yes"}),
+    # keyed by kind; empty when it states none.
+    setup: dict[str, str]
+    # The raw id without the setup alone, when a tier sits right inside it
+    # (`qwen3-max-no-tools` -> `qwen3-max`): the tier word can be part of the
+    # model's name. Empty otherwise.
+    setup_stems: tuple[str, ...]
+
+    def kept_mode_stems(self) -> tuple[str, ...]:
+        """`stems` a stated budget or setup is tried on. Without a budget, a
+        tier on a mode word (`-thinking-high`) names only the mode leaf: the
+        tier alone does not say the run thought."""
+        return self.stems if self.reasoning_tokens is not None else self.stems[:1]
 
 
-_THINKING_BUDGET_RE = re.compile(r"^(.*)(-thinking)-(\d+)k$", re.IGNORECASE)
+_THINKING_BUDGET_RE = re.compile(r"^(.*)([-_]thinking)[-_](\d+)k$", re.IGNORECASE)
+_MODE_TAIL_RE = re.compile(r"^(.*)[-_](?:thinking|reasoning)$", re.IGNORECASE)
+
+
+# Claude runs may name a second model used for fallback. Require a complete
+# primary name so the "opus-5" in "claude-opus-5-fallback" stays the primary.
+_CLAUDE_FALLBACK = re.compile(
+    r"(?:^|/)claude[-_](?:opus|sonnet|haiku|fable)[-_]\d+(?:\.\d+)*"
+    r"(?:[-_][\w.-]+)?(?P<suffix>[-_]opus[-_](?P<version>\d+(?:\.\d+)*)"
+    r"(?P<refusal>[-_]refusal)?[-_]fallback)$", re.IGNORECASE,
+)
+
+
+def _ending(body: str, suffixes) -> Optional[str]:
+    """The first of `suffixes` that `body` ends in (`_` read as `-`), or None."""
+    lower = body.lower().replace("_", "-")
+    return next(
+        (s for s in suffixes if lower.endswith(s) and len(body) > len(s)), None
+    )
 
 
 def reasoning_run_condition_of(raw_value: str) -> Optional[RunCondition]:
-    """The reasoning-effort tier and thinking-token budget a raw model id
-    ends in (`…-low`, `…-high-effort`, `…-thinking-16k`,
-    `…-thinking-120k-high`, `…-medium-bedrock`), or None. A function of the
-    raw id alone. A tier word can also be part of a product name
-    (`mistral-medium`), so the caller confirms the condition against the
-    model a stem resolves to (`Resolver._reasoning_run_condition`)."""
-    host = _strip_host_suffix(raw_value)
-    body, host_suffix = (host[0], raw_value[len(host[0]):]) if host else (raw_value, "")
+    """The reasoning-effort tier, thinking-token budget and evaluation setup
+    a raw model id ends in (`…-low`, `…-high-effort`, `…-thinking-16k`,
+    `…-thinking-120k-high`, `…-medium-bedrock`, `…-with-tools-max-effort`,
+    `…-max-default-fallback`), or None. A tier and setup suffixes come in
+    either order; each kind is read once, so a repeated or conflicting word
+    (`-with-tools-no-tools`) stays in the stem. A function of the raw id
+    alone. A tier word can also be part of a product name (`mistral-medium`),
+    so the caller confirms the condition against the model a stem resolves to
+    (`Resolver._reasoning_run_condition`)."""
+    # A hyphen-split org (`kimi-k3-max-w/kimi-k3-max-w-tools`) is undone
+    # first, so a stem keeps the model's whole name.
+    value = _drop_bogus_hyphen_split_org(raw_value) or raw_value
+    host = _strip_host_suffix(value)
+    body, host_suffix = (host[0], value[len(host[0]):]) if host else (value, "")
     effort = None
-    lower = body.lower()
-    for suffix, tier in _EFFORT_SUFFIXES.items():
-        if lower.endswith(suffix) and len(body) > len(suffix):
-            effort, body = tier, body[: len(body) - len(suffix)]
+    setup: dict[str, str] = {}
+    setup_stems: tuple[str, ...] = ()
+    while True:
+        if "fallback" not in setup and (named := _CLAUDE_FALLBACK.search(body)):
+            setup["fallback"] = f"Opus {named['version']}" + (" on refusal" if named["refusal"] else "")
+            body = body[:named.start("suffix")]
+            setup_stems = ()
+            continue
+        suffix = _ending(body, [s for s, (kind, _) in _SETUP_SUFFIXES.items() if kind not in setup])
+        if suffix is not None:
+            setup[_SETUP_SUFFIXES[suffix][0]] = _SETUP_SUFFIXES[suffix][1]
+            setup_stems = ()
+        elif effort is None and (suffix := _ending(body, _EFFORT_SUFFIXES)) is not None:
+            effort = _EFFORT_SUFFIXES[suffix]
+            if setup:
+                setup_stems = (body + host_suffix,)
+        else:
             break
+        body = body[: len(body) - len(suffix)]
     budget = _THINKING_BUDGET_RE.match(body)
     if budget is None:
-        if effort is None:
+        if effort is None and not setup:
             return None
-        return RunCondition(effort, None, (body + host_suffix,))
+        # `-thinking-high`: the mode leaf first, then the model (the tier says
+        # it reasoned).
+        mode = _MODE_TAIL_RE.match(body) if effort is not None else None
+        if mode:
+            return RunCondition(
+                effort, None, (body + host_suffix, mode.group(1) + host_suffix),
+                setup, setup_stems,
+            )
+        return RunCondition(effort, None, (body + host_suffix,), setup, setup_stems)
     base, thinking, thousands = budget.groups()
     # A thinking-mode model (`…-thinking`) is the closer match when the
     # registry holds one; the plain model is the fallback.
     return RunCondition(
         effort, int(thousands) * 1000,
-        (base + thinking + host_suffix, base + host_suffix),
+        (base + thinking + host_suffix, base + host_suffix), setup, setup_stems,
     )
 
 
@@ -401,9 +503,26 @@ def mode_leaf_run_condition(
     return reasoning_run_condition_of(canonical_id) if is_mode_leaf else None
 
 
+def _strip_loss(value: str, stripped: str) -> int:
+    """0 when the strip removed exactly the run condition `value` states (the
+    result reports it, or the resolver vetoes the match), else 1. Dropping a
+    mode token as well (`-thinking-16k` to the base) is lossy, so a registered
+    mode leaf is tried first."""
+    stated = reasoning_run_condition_of(value)
+    if stated is None:
+        return 1
+    if stripped == stated.stems[0]:
+        return 0
+    # `-thinking-32k-high` to `-thinking-32k`: the tier went, the rest of the
+    # condition stays in the name.
+    kept = reasoning_run_condition_of(stripped)
+    return 0 if kept is not None and kept.stems[0] == stated.stems[0] else 1
+
+
 # ``qwen-2-72b`` ↔ ``qwen2-72b``. Safe because distinguishing tokens sit on the
 # other side of a separator (``gpt-4`` vs ``gpt-4-mini`` keeps ``-mini``).
 _LETTER_DIGIT_DASH = re.compile(r"([a-zA-Z])-(\d)")
+_LETTER_DIGIT_JOINED = re.compile(r"([a-zA-Z])(\d)")
 
 
 def _collapse_letter_digit_dashes(value: str) -> str | None:
@@ -414,13 +533,34 @@ def _collapse_letter_digit_dashes(value: str) -> str | None:
     return collapsed
 
 
-def _normalize_org(value: str) -> str | None:
-    """Value with a known org-alias prefix rewritten, or None."""
+def _split_letter_digit_boundary(value: str) -> str | None:
+    """Insert a dash at letter-digit boundaries in the model body (`gpt4` →
+    `gpt-4`, `llama3.2-3b` → `llama-3.2-3b`), leaving any org prefix intact."""
+    if "/" in value:
+        org, body = value.split("/", 1)
+        split_body = _LETTER_DIGIT_JOINED.sub(r"\1-\2", body)
+        if split_body == body:
+            return None
+        return f"{org}/{split_body}"
+    split = _LETTER_DIGIT_JOINED.sub(r"\1-\2", value)
+    if split == value:
+        return None
+    return split
+
+
+def _normalize_org(value: str, org_dev_map: Optional[dict] = None) -> str | None:
+    """Value with a known org-alias or subsidiary prefix rewritten, or None."""
     if "/" not in value:
         return None
     org, rest = value.split("/", 1)
-    canonical_org = _ORG_ALIASES.get(org.lower())
-    if canonical_org is None:
+    org_lower = org.lower()
+    m = org_dev_map if org_dev_map is not None else _ORG_ALIASES
+    canonical_org = m.get(org_lower) or _ORG_ALIASES.get(org_lower)
+    if canonical_org is not None:
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(canonical_org.lower(), canonical_org)
+    else:
+        canonical_org = _MODEL_ORG_PARENT_REWRITES.get(org_lower)
+    if canonical_org is None or canonical_org.lower() == org_lower:
         return None
     return f"{canonical_org}/{rest}"
 
@@ -501,9 +641,15 @@ def fuzzy_match(
     source_config: Optional[str] = None,
     org_dev_map: Optional[dict] = None,
     known_orgs: Optional[frozenset] = None,
+    accept: Optional[Callable[[str, str], bool]] = None,
+    strip_free: bool = False,
 ) -> tuple[Optional[str], float]:
     """Returns ``(canonical_id, confidence)``; canonical_id is None on no
-    match."""
+    match. ``accept(candidate, canonical_id)`` can veto a hit (the resolver
+    vetoes one that drops a run condition it cannot report). ``strip_free``
+    counts every suffix strip and date peel as lossy and tries only the
+    lossless rewrites (developer spelling, separators, host token, split org
+    repair)."""
     if entity_type == "benchmark":
         return _benchmark_stem_match(raw_value, alias_store, source_config)
 
@@ -513,72 +659,167 @@ def fuzzy_match(
         return None, 0.0
 
     candidates_to_try: list[str] = []
+    # Lossy steps (suffix strips, date peels) taken to reach each candidate. A
+    # strip of the effort tier or thinking budget the raw states is not lossy:
+    # the result reports that condition.
+    # Candidates are tried fewest lossy steps first, so a lossless rewrite of
+    # the full id (org alias, separators, host token) reaches a registered
+    # leaf (`alibaba/qwen3-235b-a22b-non-thinking`) before a strip of the
+    # literal id reaches its base.
+    lossy: dict[str, int] = {raw_value: 0}
 
-    # Tried before the generic strip so an aliased thinking-mode canonical
-    # (`model-thinking`) wins over the drop-thinking stem (`model`).
-    preserve_match = _THINKING_BUDGET_PRESERVE_RE.match(raw_value)
-    if preserve_match:
-        candidates_to_try.append(preserve_match.group(1))
+    def add(candidate: str, parent: str, lossy_step: int) -> None:
+        candidates_to_try.append(candidate)
+        steps = lossy[parent] + lossy_step
+        lossy[candidate] = min(lossy.get(candidate, steps), steps)
+
+    def strip_loss(value: str, stripped: str) -> int:
+        return 1 if strip_free else _strip_loss(value, stripped)
 
     # Before the generic strip; the stem is re-stripped (`model-fc-together`
     # → drop `-together`, then `-fc`).
     suffix_capture = _strip_host_suffix(raw_value)
     if suffix_capture:
         stem, _ = suffix_capture
-        candidates_to_try.append(stem)
+        add(stem, raw_value, 0)
         stem_stripped = _strip_suffix(stem)
         if stem_stripped:
-            candidates_to_try.append(stem_stripped)
+            add(stem_stripped, stem, strip_loss(stem, stem_stripped))
 
-    stripped = _strip_suffix(raw_value)
-    if stripped:
-        candidates_to_try.append(stripped)
-        double = _strip_suffix(stripped)
-        if double:
-            candidates_to_try.append(double)
+    # Peel up to 2 stacked suffixes (`-high-fp8`).
+    cur = raw_value
+    for _ in range(2):
+        stripped = _strip_suffix(cur)
+        if not stripped:
+            break
+        add(stripped, cur, strip_loss(cur, stripped))
+        cur = stripped
+
+    # A thinking-budget tail stacked with a tier or a host
+    # (`model-thinking-120k-high`, `model-thinking-16k-bedrock`) reaches what
+    # the single budget suffix does: a budget leaf the peel reached
+    # (`model-thinking-32k`), then the mode leaf `model-thinking`, else the
+    # model, whose budget says it thought; tier, budget and host are reported.
+    # A tier on a mode word (`model-thinking-high`) reaches the mode leaf by the
+    # peel and nothing broader: the tier alone does not say the run thought.
+    # A stated setup reaches its stems only here, the id without the setup
+    # alone first (`qwen3-max-no-tools` tries `qwen3-max` before `qwen3`).
+    stated = reasoning_run_condition_of(raw_value)
+    if stated is not None and (stated.reasoning_tokens is not None or stated.setup):
+        for stem in stated.setup_stems + stated.kept_mode_stems():
+            add(stem, raw_value, strip_loss(raw_value, stem))
+            host_stem = _strip_host_suffix(stem)
+            if host_stem:
+                add(host_stem[0], stem, 0)
+
+    for val in [raw_value] + candidates_to_try[:]:
+        unsplit = _drop_bogus_hyphen_split_org(val)
+        if unsplit:
+            add(unsplit, val, 0)
+            cur_u = unsplit
+            for _ in range(2):
+                stripped_u = _strip_suffix(cur_u)
+                if not stripped_u:
+                    break
+                add(stripped_u, cur_u, strip_loss(cur_u, stripped_u))
+                cur_u = stripped_u
 
     for val in [raw_value] + candidates_to_try[:]:
         host = _drop_host_prefix(val)
         if host:
             bare, _ = host
-            candidates_to_try.append(bare)
+            add(bare, val, 0)
             stripped_bare = _strip_suffix(bare)
             if stripped_bare:
-                candidates_to_try.append(stripped_bare)
+                add(stripped_bare, bare, strip_loss(bare, stripped_bare))
 
     # Before org normalization so the collapsed string can still be rewritten.
     for val in [raw_value] + candidates_to_try[:]:
         deduped = _drop_duplicated_org_prefix(val)
         if deduped:
-            candidates_to_try.append(deduped)
+            add(deduped, val, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
-        rewritten = _normalize_org(val)
+        rewritten = _normalize_org(val, org_dev_map)
         if rewritten:
-            candidates_to_try.append(rewritten)
+            add(rewritten, val, 0)
 
     # Last, so it composes with every earlier rewrite.
     for val in [raw_value] + candidates_to_try[:]:
         collapsed = _collapse_letter_digit_dashes(val)
         if collapsed:
-            candidates_to_try.append(collapsed)
+            add(collapsed, val, 0)
+        split = _split_letter_digit_boundary(val)
+        if split:
+            add(split, val, 0)
 
     for val in [raw_value] + candidates_to_try[:]:
         for peeled in _strip_openai_iso_date(val):
-            candidates_to_try.append(peeled)
+            add(peeled, val, 1)
+
+    raw_org = raw_value.split("/", 1)[0].lower() if "/" in raw_value else None
+
+    def order(candidate: str) -> tuple[int, bool]:
+        org = candidate.split("/", 1)[0].lower() if "/" in candidate else None
+        # A placeholder or host prefix (`unknown/`) is not a developer to keep.
+        return lossy[candidate], raw_org not in _HOST_PREFIXES_TO_STRIP and org != raw_org
+
+    candidates_to_try = sorted(dict.fromkeys(candidates_to_try), key=order)
 
     norm_lookup = alias_store.get_normalized_lookup(entity_type, source_config)
 
-    for candidate in candidates_to_try:
+    def ok(candidate: str, canonical_id: Optional[str]) -> bool:
+        return (
+            canonical_id is not None
+            and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs)
+            and (accept is None or accept(candidate, canonical_id))
+        )
+
+    def direct(candidate: str) -> Optional[str]:
         # Org-agree against the candidate, not raw_value: a hosted raw
         # (`together/meta-llama/Llama-3-8B`) carries the host as its prefix.
         exact_id = alias_store.lookup(candidate, entity_type, source_config)
-        if exact_id is not None and _orgs_agree(candidate, exact_id, org_dev_map, known_orgs):
-            return exact_id, _STEM_CONFIDENCE
+        if ok(candidate, exact_id):
+            return exact_id
+        canonical_id = norm_lookup.get(normalize(candidate))
+        return canonical_id if ok(candidate, canonical_id) else None
 
-        norm = normalize(candidate)
-        canonical_id = norm_lookup.get(norm)
-        if canonical_id is not None and _orgs_agree(candidate, canonical_id, org_dev_map, known_orgs):
-            return canonical_id, _STEM_CONFIDENCE
+    # Org-verified bare-body fallback: bridges same-developer namespace pairs
+    # where the canonical id uses a sibling org spelling (e.g. `minimax-ai/` vs
+    # `MiniMaxAI/`, `amazon/` vs `aws/`). Requires `/` on the matched canonical
+    # so `_orgs_agree` always verifies developer identity.
+    seen_bodies: set[tuple[str, str]] = set()
+
+    def bare_body(candidate: str) -> Optional[str]:
+        if "/" not in candidate:
+            return None
+        org, body = candidate.split("/", 1)
+        key = (org.lower(), body.lower())
+        if not body or key in seen_bodies:
+            return None
+        seen_bodies.add(key)
+        exact_id = alias_store.lookup(body, entity_type, source_config)
+        if exact_id is not None and "/" in exact_id and ok(candidate, exact_id):
+            return exact_id
+        canonical_id = norm_lookup.get(normalize(body))
+        if canonical_id is not None and "/" in canonical_id and ok(candidate, canonical_id):
+            return canonical_id
+        return None
+
+    # The bare-body fallback is a lossless rewrite too: at each number of
+    # lossy steps it runs after the direct lookups and before the next step,
+    # so `amazon/nova-2-0-pro-reasoning-low` reaches the `aws/` mode leaf
+    # before the base `amazon/nova-2-0-pro` its mode-dropped stem names.
+    tiers = [0] if strip_free else sorted({lossy[c] for c in candidates_to_try} | {0})
+    for tier in tiers:
+        level = [c for c in candidates_to_try if lossy[c] == tier]
+        for candidate in level:
+            hit = direct(candidate)
+            if hit is not None:
+                return hit, _STEM_CONFIDENCE
+        for candidate in ([raw_value] if tier == 0 else []) + level:
+            hit = bare_body(candidate)
+            if hit is not None:
+                return hit, _STEM_CONFIDENCE
 
     return None, 0.0

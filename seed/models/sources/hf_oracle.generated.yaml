@@ -6457,13 +6457,13 @@
   metadata: '{"hf_id": "OpenBuddy/openbuddy-zero-56b-v21.2-32k"}'
 - id: OpenGVLab/InternVL2-26B
   display_name: InternVL2-26B
-  org_id: OpenGVLab
+  org_id: internlm
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "OpenGVLab/InternVL2-26B"}'
 - id: OpenGVLab/InternVL2_5-8B
   display_name: InternVL2_5-8B
-  org_id: OpenGVLab
+  org_id: internlm
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "OpenGVLab/InternVL2_5-8B"}'
@@ -8877,25 +8877,25 @@
   metadata: '{"hf_id": "Telugu-LLM-Labs/Indic-gemma-7b-finetuned-sft-Navarasa-2.0"}'
 - id: TencentARC/LLaMA-Pro-8B
   display_name: LLaMA-Pro-8B
-  org_id: TencentARC
+  org_id: tencent
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "TencentARC/LLaMA-Pro-8B"}'
 - id: TencentARC/LLaMA-Pro-8B-Instruct
   display_name: LLaMA-Pro-8B-Instruct
-  org_id: TencentARC
+  org_id: tencent
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "TencentARC/LLaMA-Pro-8B-Instruct"}'
 - id: TencentARC/MetaMath-Mistral-Pro
   display_name: MetaMath-Mistral-Pro
-  org_id: TencentARC
+  org_id: tencent
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "TencentARC/MetaMath-Mistral-Pro"}'
 - id: TencentARC/Mistral_Pro_8B_v0.1
   display_name: Mistral_Pro_8B_v0.1
-  org_id: TencentARC
+  org_id: tencent
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "TencentARC/Mistral_Pro_8B_v0.1"}'
@@ -17696,19 +17696,19 @@
   metadata: '{"hf_id": "ministral/Ministral-3b-instruct"}'
 - id: mistral-community/Mistral-7B-v0.2
   display_name: Mistral-7B-v0.2
-  org_id: mistral-community
+  org_id: mistralai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "mistral-community/Mistral-7B-v0.2"}'
 - id: mistral-community/Mixtral-8x22B-v0.1
   display_name: Mixtral-8x22B-v0.1
-  org_id: mistral-community
+  org_id: mistralai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "mistral-community/Mixtral-8x22B-v0.1"}'
 - id: mistral-community/mixtral-8x22B-v0.3
   display_name: mixtral-8x22B-v0.3
-  org_id: mistral-community
+  org_id: mistralai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "mistral-community/mixtral-8x22B-v0.3"}'
@@ -19381,25 +19381,25 @@
   metadata: '{"hf_id": "open-thoughts/OpenThinker-7B"}'
 - id: openai-community/gpt2
   display_name: openai-community/gpt2
-  org_id: openai-community
+  org_id: openai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "openai-community/gpt2"}'
 - id: openai-community/gpt2-large
   display_name: gpt2-large
-  org_id: openai-community
+  org_id: openai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "openai-community/gpt2-large"}'
 - id: openai-community/gpt2-medium
   display_name: gpt2-medium
-  org_id: openai-community
+  org_id: openai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "openai-community/gpt2-medium"}'
 - id: openai-community/gpt2-xl
   display_name: openai-community/gpt2-xl
-  org_id: openai-community
+  org_id: openai
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "openai-community/gpt2-xl"}'

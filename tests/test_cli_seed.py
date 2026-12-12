@@ -503,6 +503,74 @@ def test_core_explicit_null_blocks_weak_fill(fresh_seed_env):
     assert row["release_date"] == "2025-12-01", "absent core key must accept weak fill"
 
 
+def test_curated_relation_for_a_pair_replaces_the_generated_one(fresh_seed_env):
+    """A generated `quantized` edge and a curated `training_stage` edge for the
+    same parent: the curated relation stands whole (no stale axis), so the
+    model stays out of the base's group."""
+    import json as _json
+    seed_dir, fixtures_dir = fresh_seed_env
+    (seed_dir / "models" / "sources" / "hub.generated.yaml").write_text(yaml.safe_dump([
+        {"id": "lab/m-base", "display_name": "M Base", "org_id": "lab"},
+        {"id": "lab/m-instruct", "display_name": "M Instruct", "org_id": "lab",
+         "parents": [{"id": "lab/m-base", "relationship": "quantized"}]},
+        {"id": "lab/m-0905", "display_name": "M 0905", "org_id": "lab",
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "version"}]},
+    ]))
+    (seed_dir / "models" / "enrichments" / "parents.yaml").write_text(yaml.safe_dump([
+        {"id": "lab/m-instruct",
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}]},
+        {"id": "lab/m-0905", "parents": [{"id": "lab/m-base", "relationship": "finetune"}]},
+    ]))
+    _seed(seed_dir)
+
+    df = _read_models(fixtures_dir).set_index("id")
+    assert _json.loads(df.loc["lab/m-instruct", "parents"]) == [
+        {"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}
+    ]
+    assert df.loc["lab/m-instruct", "model_group_id"] == "lab/m-instruct"
+    assert _json.loads(df.loc["lab/m-0905", "parents"]) == [
+        {"id": "lab/m-base", "relationship": "finetune"}
+    ]
+
+
+@pytest.mark.parametrize("layout", ["split", "all-curated"])
+def test_edges_to_different_parents_group_the_same_in_any_layer(fresh_seed_env, layout):
+    """Typed edges to two different parents mean the same whichever seed layer
+    holds each: a dated instruct with a training-stage parent and a version
+    parent, and a community quant with a finetune and a quantized parent."""
+    seed_dir, fixtures_dir = fresh_seed_env
+    generated = [
+        {"id": "lab/m-base", "display_name": "M Base", "org_id": "lab"},
+        {"id": "lab/m-instruct", "display_name": "M Instruct", "org_id": "lab"},
+        {"id": "lab/m-instruct-1201", "display_name": "M Instruct 1201", "org_id": "lab"},
+        {"id": "community/m-4bit", "display_name": "M 4bit", "org_id": "community"},
+    ]
+    identity = {
+        "lab/m-instruct-1201": {"id": "lab/m-instruct", "relationship": "variant", "axis": "version"},
+        "community/m-4bit": {"id": "lab/m-instruct", "relationship": "quantized"},
+    }
+    curated = [
+        {"id": "lab/m-instruct-1201",
+         "parents": [{"id": "lab/m-base", "relationship": "variant", "axis": "training_stage"}]},
+        {"id": "community/m-4bit", "parents": [{"id": "lab/m-base", "relationship": "finetune"}]},
+    ]
+    if layout == "split":
+        for e in generated:
+            if e["id"] in identity:
+                e["parents"] = [identity[e["id"]]]
+    else:
+        for e in curated:
+            e["parents"].append(identity[e["id"]])
+    (seed_dir / "models" / "sources" / "hub.generated.yaml").write_text(yaml.safe_dump(generated))
+    (seed_dir / "models" / "enrichments" / "parents.yaml").write_text(yaml.safe_dump(curated))
+    _seed(seed_dir)
+
+    df = _read_models(fixtures_dir).set_index("id")
+    assert df.loc["lab/m-instruct-1201", "model_group_id"] == "lab/m-instruct"
+    assert df.loc["community/m-4bit", "model_group_id"] == "community/m-4bit"
+    assert df.loc["community/m-4bit", "lineage_origin_model_id"] == "lab/m-base"
+
+
 def test_two_weak_values_tiebreak_first_file_first_record(fresh_seed_env):
     """Two weak values for one field: the first contribution wins."""
     seed_dir, fixtures_dir = fresh_seed_env
@@ -1256,3 +1324,23 @@ def test_metric_folds_benchmark_direction(fresh_seed_env):
     ]))
     out = _seed_expect_fail(seed_dir)
     assert "self-fold" in out
+
+
+@pytest.mark.parametrize(
+    "entry, aliases, expected",
+    [
+        # The slug spells LiquidAI's decimal size as a separator; the alias says it.
+        ({"id": "liquidai/lfm2-1-2b", "display_name": "liquidai/lfm2-1-2b"}, ["LFM2 1.2B"], "LFM2 1.2B"),
+        # The id states the point that a generated slug display lost.
+        ({"id": "nvidia/Riva-Translate-4B-Instruct-v1.1", "display_name": "riva-translate-4b-instruct-v1_1"},
+         [], "Riva Translate 4B Instruct V1.1"),
+        # A label for other tokens is not used.
+        ({"id": "Qwen/Qwen3-32B", "display_name": "Qwen/Qwen3-32B"}, ["Qwen 3.32B"], "Qwen3 32B"),
+        # Nothing states a point: the humanized slug stays.
+        ({"id": "nanbeige/nanbeige4-1-3b", "display_name": "nanbeige/nanbeige4-1-3b"}, [], "Nanbeige4 1 3B"),
+    ],
+)
+def test_display_name_keeps_a_decimal_point_an_alias_or_the_id_states(entry, aliases, expected):
+    from eval_entity_registry.cli import _humanized_display
+
+    assert _humanized_display(entry, aliases) == expected

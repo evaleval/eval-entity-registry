@@ -64,23 +64,79 @@ from eval_entity_resolver.normalization import normalize as _normalize_alias
 from eval_entity_resolver.display import humanize_model_slug
 
 
-def _humanized_display(entry: dict) -> str:
+# OpenRouter vendor prefixes (`OpenAI: GPT-4o`), pricing tags (` (free)`), and
+# Ollama parameter tags (`Gemma3:12b`) leak from catalog feeds into raw labels.
+_OPENROUTER_VENDOR_PREFIX_RE = re.compile(r"^[A-Za-z0-9._\- ]{2,28}:\s+(\S.+)$")
+# A `(N% off)` tag is kept: it names a discounted SKU whose id differs from
+# the undiscounted model's only by that tag.
+_OPENROUTER_PRICING_TAG_RE = re.compile(r"\s+\((?:free|\$+)\)$", re.IGNORECASE)
+_OLLAMA_PARAM_TAG_RE = re.compile(r":(\d+(?:\.\d+)?[bmkt])\b", re.IGNORECASE)
+
+
+def _clean_display_label(label: str) -> str:
+    """Strip catalog-feed artifacts (vendor colon prefixes, pricing tags,
+    Ollama `:size` tags) while keeping genuine internal colons like `Mi:dm`."""
+    out = label.strip()
+    m = _OPENROUTER_VENDOR_PREFIX_RE.match(out)
+    if m:
+        out = m.group(1).strip()
+    out = _OPENROUTER_PRICING_TAG_RE.sub("", out).strip()
+    out = _OLLAMA_PARAM_TAG_RE.sub(lambda hit: f" {hit.group(1).upper()}", out)
+    return out
+
+
+_NAME_TOKENS_RE = re.compile(r"[^a-z0-9]+")
+_DECIMAL_RE = re.compile(r"(?<![\d.])\d+\.\d+(?![\d.])")
+
+
+def _name_tokens(s: str) -> list[str]:
+    return [t for t in _NAME_TOKENS_RE.split(s.lower()) if t]
+
+
+def _decimal_name(slug: str, forms) -> str | None:
+    """A name for `slug` from a form naming the same tokens with a decimal
+    point the slug spells as a separator: a label is used as written
+    (`lfm2-1-2b`, alias "LFM2 1.2B"), a slug is humanized (`..._v1_1`, id
+    `...-v1.1`). Labels first."""
+    want = _name_tokens(slug)
+    hits = sorted(
+        {str(f).strip() for f in forms
+         if _DECIMAL_RE.search(str(f)) and _name_tokens(str(f)) == want},
+        key=lambda f: (" " not in f, f),
+    )
+    if not hits:
+        return None
+    return _clean_display_label(hits[0]) if " " in hits[0] else humanize_model_slug(hits[0])
+
+
+def _humanized_display(entry: dict, aliases=()) -> str:
     """Presentation display_name for a model; shapes only the stored column,
     never alias promotion, so resolution is unchanged.
 
     A display with a space is a label and is kept as-is (humanizing would
-    mangle proper-noun hyphens like `SWE-GPT`); a slug is humanized. A
-    leading `unknown/` placeholder org is dropped."""
+    mangle proper-noun hyphens like `SWE-GPT`); a slug is humanized. A slug
+    that spells a decimal as a separator cannot say which separators were
+    points (`lfm2-1-2b` is LFM2 1.2B, `qwen2-5-7b` Qwen2.5 7B), so an alias
+    or the id stating the points is used when the humanized slug lost one. A
+    leading `unknown/` placeholder org and catalog-feed prefixes/tags are
+    dropped."""
     cid = str(entry.get("id") or "")
     dn = str(entry.get("display_name") or "").strip()
     name = cid.split("/", 1)[1] if "/" in cid else cid  # org-stripped id
     if not dn or dn == cid:
         # An org-stripped name that already reads as a label is used verbatim.
-        out = name if " " in name else humanize_model_slug(cid)
+        slug = None if " " in name else name
+        out = name if slug is None else humanize_model_slug(cid)
     elif " " not in dn:
+        slug = dn.split("/", 1)[1] if "/" in dn else dn
         out = humanize_model_slug(dn)
     else:
-        out = dn
+        slug = None
+        out = _clean_display_label(dn)
+    if slug is not None:
+        named = _decimal_name(slug, [*aliases, name])
+        if named and not all(d in out for d in _DECIMAL_RE.findall(named)):
+            out = named
     # The slug branches strip it via the org split; this catches curated labels.
     if out.startswith("unknown/"):
         out = out[len("unknown/"):]
@@ -241,7 +297,11 @@ def seed(
             tags_merged = _json.dumps(tgt_tags) if (tgt_was_json or src_was_json) else tgt_tags
 
             # `parents` union by edge id; a shared edge is field-merged so a later
-            # source can fill `axis` without duplicating it. Target order kept.
+            # source can fill `axis` without duplicating it. A later edge stating a
+            # different relationship states the whole relation for that pair: a
+            # curated `training_stage` replaces a generated `quantized`, and a
+            # curated `finetune` does not keep a generated `version` axis. Target
+            # order kept.
             tgt_parents, tgt_p_was_json = _decode_list_field(target.get("parents"))
             src_parents, src_p_was_json = _decode_list_field(src.get("parents"))
             parents_by_id: dict[str, dict] = {}
@@ -258,6 +318,8 @@ def seed(
                 pid = p["id"]
                 if pid in parents_by_id:
                     merged_edge = dict(parents_by_id[pid])
+                    if not _is_empty(p.get("relationship")) and p["relationship"] != merged_edge.get("relationship"):
+                        merged_edge.pop("axis", None)
                     for k, v in p.items():
                         if _is_empty(v):
                             continue
@@ -917,7 +979,7 @@ def seed(
             # humanizing the stored column leaves resolution unchanged.
             display_name = entity_item.get("display_name", "")
             if entity_type == "model":
-                humanized = _humanized_display(entity_item)
+                humanized = _humanized_display(entity_item, extra_aliases)
                 if humanized:
                     entity_item["display_name"] = humanized
             queries.upsert_entity(store, table, entity_item, buffered=True)

@@ -53,6 +53,24 @@ from eval_entity_resolver.display import humanize_model_slug
         # Full canonical id (org prefix stripped)
         ("openai/gpt-5-mini", "GPT-5 Mini"),
         ("anthropic/claude-opus-4.1-20250805", "Claude Opus 4.1 (2025-08-05)"),
+        # Hyphen-split decimal versions rejoin cleanly
+        ("meta/muse-wonder-1-0", "Muse Wonder 1.0"),
+        ("mistralai/mistral-large-4-0", "Mistral Large 4.0"),
+        ("google/gemini-2-5-flash-preview-04-17", "Gemini 2.5 Flash Preview 04 17"),
+        ("nvidia/llama-nemotron-super-49b-v1-5", "Llama Nemotron Super 49B V1.5"),
+        ("alibaba/qwen3-5-0-8b-non-reasoning", "Qwen3.5 0.8B Non Reasoning"),
+        ("lg/exaone-4-0-1-2b", "Exaone 4.0 1.2B"),
+        ("inclusionAI/ring-2-6-1t", "Ring 2.6 1T"),
+        # Negative guards: version + param size MUST NOT merge into a decimal
+        ("meta-llama/Llama-3-8B", "Llama 3 8B"),
+        ("google/gemma-2-9b-it", "Gemma 2 9B It"),
+        ("google/gemma-3-4b-it", "Gemma 3 4B It"),
+        ("google/gemma-2-2b-it", "Gemma 2 2B It"),
+        # A one-digit size after `<family><digit>-<digit>` may be the decimal
+        # size (LFM2-1.2B), so no version is invented
+        ("liquidai/lfm2-1-2b", "Lfm2 1 2B"),
+        ("liquidai/lfm2-2-6b", "Lfm2 2 6B"),
+        ("alibaba/qwen3-5-27b-non-reasoning", "Qwen3.5 27B Non Reasoning"),
     ],
 )
 def test_humanize_model_slug(slug: str, expected: str) -> None:

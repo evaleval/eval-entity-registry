@@ -368,6 +368,25 @@ def test_carry_forward_deterministic_and_stable_over_own_output(mod):
     assert second == first
 
 
+def test_carry_forward_weak_only_fresh_keeps_committed_full_entry(mod):
+    """A weak-only fresh entry does not replace a committed full entry: the
+    committed fields survive and the weak map is merged in."""
+    committed = [_committed_entry("openai-community/gpt2-cftest", params_billions=None)]
+    fresh = [{"id": "openai-community/gpt2-cftest", "weak": {"params_billions": 0.14}}]
+    (e,) = mod._carry_forward_committed(fresh, committed)
+    assert e["release_date"] == "2024-01-01"
+    assert e["open_weights"] is True
+    assert e["tags"] == ["en"]
+    assert e["review_status"] == "reviewed"
+    assert e["params_billions"] is None
+    assert e["weak"] == {"params_billions": 0.14}
+    meta = json.loads(e["metadata"])
+    assert meta["hf_id"] == "openai-community/gpt2-cftest"
+    assert meta["upstream_status"] == "removed"
+    again = mod._carry_forward_committed([dict(x) for x in fresh], [e])
+    assert again == [e]
+
+
 def test_carry_forward_malformed_committed_metadata_does_not_crash(mod):
     """Malformed committed metadata degrades to {} plus the tag, never an exception."""
     committed = [_committed_entry("bad-org/model-x-cftest", metadata="{broken")]
@@ -544,3 +563,325 @@ def test_offline_default_reads_frozen_cache_and_writes_no_watermark(mod, live_en
     sql = "\n".join(s for c in live_env["cons"] for s in c.sql)
     assert str(mod.FROZEN_CACHE_PATH) in sql
     assert not mod.STATE_PATH.exists()
+
+
+# ---------------------------------------------------------------------------
+# Case-insensitive hub-stats join, ambiguous-canonical weak params,
+# multi-dtype safetensors sum, and --fallback-api offline coverage.
+# ---------------------------------------------------------------------------
+
+def test_approx_params_billions_sums_multi_dtype_parameters_when_total_absent(mod):
+    """When safetensors.total is absent/0, sum positive dtype counts."""
+    st = {"parameters": {"BF16": 2_514_970_968, "F32": 62_518_232, "F8_E4M3": 1_023_893_241_856, "I8": None}}
+    assert mod._approx_params_billions(st) == 1026.47
+    assert mod._approx_params_billions({"total": 0, "parameters": {"F16": 7_240_000_000}}) == 7.24
+    assert mod._approx_params_billions({"parameters": {"BF16": None}}) is None
+
+
+def test_query_hub_stats_matches_case_insensitively(mod, tmp_path):
+    """Lowercase models.dev ids match mixed-case HF repo ids in hub-stats parquet."""
+    pq = tmp_path / "mini_hub_stats.parquet"
+    con = duckdb.connect()
+    con.execute(
+        f"""
+        COPY (
+            SELECT
+                'PrimeIntellect/INTELLECT-3' AS id,
+                'PrimeIntellect' AS author,
+                TIMESTAMP '2025-11-26 00:00:00' AS createdAt,
+                TIMESTAMP '2025-11-26 00:00:00' AS lastModified,
+                100::BIGINT AS downloads,
+                500::BIGINT AS downloadsAllTime,
+                25::BIGINT AS likes,
+                1.0::DOUBLE AS trendingScore,
+                ['safetensors']::VARCHAR[] AS tags,
+                NULL::VARCHAR AS cardData,
+                {{'total': 106852251264::BIGINT, 'parameters': {{'BF16': 106852245504::BIGINT}}}} AS safetensors,
+                NULL::VARCHAR AS gguf,
+                NULL::STRUCT(relation VARCHAR, models STRUCT(_id VARCHAR, id VARCHAR)[]) AS baseModels,
+                'text-generation' AS pipeline_tag,
+                'transformers' AS library_name
+        ) TO '{pq}' (FORMAT PARQUET)
+        """
+    )
+    rows = mod.query_hub_stats(con, {"PrimeIntellect/intellect-3"}, str(pq))
+    assert len(rows) == 1
+    assert rows[0]["id"] == "PrimeIntellect/INTELLECT-3"
+    assert mod._approx_params_billions(rows[0]["safetensors"]) == 106.85
+
+
+def test_build_entry_ambiguous_canonical_emits_nothing(mod):
+    """An ambiguous canonical gets no entry, not even weak params on its own
+    repo: any hub-stats entry for it is read by the models.dev refresh as a
+    claim on the near-duplicate pair's shared form."""
+    aliases = {"microsoft-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
+    row = {
+        "id": "microsoft/Phi-3-mini-4k-instruct",
+        "author": "microsoft",
+        "createdAt": datetime(2024, 4, 23),
+        "tags": ["safetensors"],
+        "cardData": None,
+        "safetensors": {"total": 3_821_079_552},
+        "library_name": "transformers",
+        "pipeline_tag": "text-generation",
+        "downloadsAllTime": 1000,
+        "likes": 50,
+    }
+    assert mod.build_entry(
+        row, ORG_ALIAS_MAP, aliases,
+        ambiguous_canonicals={"microsoft/Phi-3-mini-4k-instruct"},
+    ) is None
+
+    other_row = dict(row, id="unsloth/Phi-3-mini-4k-instruct")
+    aliases_other = {**aliases, "unsloth-phi-3-mini-4k-instruct": "microsoft/Phi-3-mini-4k-instruct"}
+    assert mod.build_entry(
+        other_row, ORG_ALIAS_MAP, aliases_other,
+        ambiguous_canonicals={"microsoft/Phi-3-mini-4k-instruct"},
+    ) is None
+
+
+class _FakeResponse:
+    def __init__(self, payload: dict):
+        self._body = json.dumps(payload).encode("utf-8")
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_fetch_hf_api_safetensors_handles_total_dtypes_errors_and_429_retry(mod):
+    """Covers safetensors.total, multi-dtype sum, 401/403/404 skip, 429 retry, and auth header."""
+    import io
+    import urllib.error
+
+    seen_headers: list[dict] = []
+
+    def ok_total(req, timeout=15.0):
+        seen_headers.append(dict(req.header_items()))
+        return _FakeResponse({"safetensors": {"total": 14_660_000_000}})
+
+    assert mod.fetch_hf_api_safetensors("microsoft/phi-4", token="hf_secret", opener=ok_total) == 14.66
+    assert seen_headers[0].get("Authorization") == "Bearer hf_secret"
+
+    def ok_dtypes(req, timeout=15.0):
+        return _FakeResponse({"safetensors": {"parameters": {"BF16": 7_000_000_000, "F32": 240_000_000}}})
+
+    assert mod.fetch_hf_api_safetensors("org/model", opener=ok_dtypes) == 7.24
+
+    for code in (401, 403, 404):
+        attempts = {"n": 0}
+
+        def fail_once(req, timeout=15.0, c=code, a=attempts):
+            a["n"] += 1
+            raise urllib.error.HTTPError(req.full_url, c, "err", hdrs={}, fp=io.BytesIO(b""))
+
+        assert mod.fetch_hf_api_safetensors("org/gated", opener=fail_once) is None
+        assert attempts["n"] == 1, f"HTTP {code} must not retry"
+
+    # 429 retries with Retry-After and succeeds on the second attempt.
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def rate_limited_then_ok(req, timeout=15.0):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "Too Many Requests", hdrs={"Retry-After": "0.5"}, fp=io.BytesIO(b""),
+            )
+        return _FakeResponse({"safetensors": {"total": 70_000_000_000}})
+
+    assert mod.fetch_hf_api_safetensors(
+        "LLM360/K2-V2-Instruct", opener=rate_limited_then_ok, sleep_fn=sleeps.append,
+    ) == 70.0
+    assert calls["n"] == 2
+    assert sleeps == [0.5]
+
+
+def test_backfill_params_via_hf_api_respects_curated_and_is_idempotent(mod):
+    """Curated params_billions are never overwritten; repeated runs are identical."""
+    responses = {
+        "org/model-a": 7.24,
+        "org/model-b": 14.66,
+        "org/curated": 99.0,
+    }
+    candidates = {
+        "org/model-b": ["org/model-b"],
+        "org/model-a": ["org/model-a"],
+        "org/curated": ["org/curated"],
+    }
+
+    def fake_fetch(repo_id, token=None):
+        return responses.get(repo_id)
+
+    first = mod.backfill_params_via_hf_api(
+        candidates, curated_params_ids={"org/curated"}, limit=10, fetch_fn=fake_fetch,
+    )
+    second = mod.backfill_params_via_hf_api(
+        candidates, curated_params_ids={"org/curated"}, limit=10, fetch_fn=fake_fetch,
+    )
+    assert first == second
+    assert first == [
+        {"id": "org/model-a", "weak": {"params_billions": 7.24}},
+        {"id": "org/model-b", "weak": {"params_billions": 14.66}},
+    ]
+
+
+def test_fallback_api_values_stay_weak_and_skip_curated_null(mod, live_env, monkeypatch):
+    """--fallback-api never queries an id whose params_billions is curated,
+    explicit null included, and its values stay weak on an existing entry."""
+    import yaml
+
+    core = live_env["tmp"] / "core.yaml"
+    core.write_text(yaml.safe_dump({"entries": [
+        {"id": "acme/curated-null", "params_billions": None, "open_weights": True},
+        {"id": "acme/open-model", "open_weights": True},
+    ]}))
+    missing = live_env["tmp"] / "missing.yaml"
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_MODEL_SOURCES", (core,))
+    monkeypatch.setattr(mod, "_ALIAS_ENRICHMENTS", ())
+    monkeypatch.setattr(mod, "ENRICH_PARAMS_PATH", missing)
+    monkeypatch.setattr(mod, "ENRICH_UPSTREAM_PATH", missing)
+    monkeypatch.setattr(mod, "query_hub_stats", lambda con, ids, source: [{"id": i} for i in sorted(ids)])
+    monkeypatch.setattr(
+        mod, "build_entry",
+        lambda row, *a, **k: {"id": row["id"], "release_date": "2024-01-01", "review_status": "reviewed"},
+    )
+    queried: list[str] = []
+
+    def fake_fetch(repo_id, token=None):
+        queried.append(repo_id)
+        return 7.24
+
+    monkeypatch.setattr(mod, "fetch_hf_api_safetensors", fake_fetch)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"]), "--fallback-api"],
+    )
+    assert mod.main() == 0
+    out = {e["id"]: e for e in yaml.safe_load(mod.MODELS_OUT_PATH.read_text())}
+    assert queried == ["acme/open-model"]
+    assert "params_billions" not in out["acme/curated-null"]
+    assert "weak" not in out["acme/curated-null"]
+    assert "params_billions" not in out["acme/open-model"]
+    assert out["acme/open-model"]["weak"] == {"params_billions": 7.24}
+
+
+def test_fallback_api_skips_ambiguous_canonicals(mod, live_env, monkeypatch):
+    """--fallback-api skips a canonical whose normalized form another canonical
+    also claims, as the hub-stats pass does: a row for it would let the
+    models.dev reconciler strip the other canonical's alias."""
+    import yaml
+
+    core = live_env["tmp"] / "core.yaml"
+    core.write_text(yaml.safe_dump({"entries": [
+        {"id": "acme/Model-1", "open_weights": True},
+        {"id": "acme/acme-model-1", "open_weights": False, "aliases": ["acme-model-1"]},
+    ]}))
+    missing = live_env["tmp"] / "missing.yaml"
+    monkeypatch.setattr(mod, "CORE_PATH", core)
+    monkeypatch.setattr(mod, "_MODEL_SOURCES", (core,))
+    monkeypatch.setattr(mod, "_ALIAS_ENRICHMENTS", ())
+    monkeypatch.setattr(mod, "ENRICH_PARAMS_PATH", missing)
+    monkeypatch.setattr(mod, "ENRICH_UPSTREAM_PATH", missing)
+    monkeypatch.setattr(mod, "query_hub_stats", lambda con, ids, source: [])
+    assert "acme/Model-1" in mod.load_ambiguous_canonicals()
+    queried: list[str] = []
+
+    def fake_fetch(repo_id, token=None):
+        queried.append(repo_id)
+        return 7.24
+
+    monkeypatch.setattr(mod, "fetch_hf_api_safetensors", fake_fetch)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"]), "--fallback-api"],
+    )
+    assert mod.main() == 0
+    out = yaml.safe_load(mod.MODELS_OUT_PATH.read_text()) or []
+    assert queried == []
+    assert "acme/Model-1" not in {e["id"] for e in out}
+
+
+def test_parquet_path_cli_reads_custom_local_parquet(mod, live_env, monkeypatch):
+    """--parquet-path reads the specified local parquet without hitting live HF."""
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"])],
+    )
+    assert mod.main() == 0
+    assert live_env["calls"] == {"resolve": 0, "download": 0}
+    sql = "\n".join(s for c in live_env["cons"] for s in c.sql)
+    assert str(live_env["small"]) in sql
+
+
+def test_no_hf_api_request_without_fallback_flag(mod, live_env, monkeypatch):
+    """The scheduled refresh runs without --fallback-api and makes no HF API request."""
+    def boom(*a, **k):
+        raise AssertionError("HF API must not be queried without --fallback-api")
+
+    monkeypatch.setattr(mod, "fetch_hf_api_safetensors", boom)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["refresh_from_hub_stats.py", "--parquet-path", str(live_env["small"])],
+    )
+    assert mod.main() == 0
+
+
+def test_enrichment_alias_matches_only_as_written(mod):
+    """A hand-written enrichment alias matches a hub id only as written, case
+    aside: the Bedrock-style `nvidia/nvidia.nemotron-nano-12b-v2` must not
+    claim the different repo `nvidia/NVIDIA-Nemotron-Nano-12B-v2`, which the
+    normaliser folds to the same form."""
+    index = mod.AliasIndex({
+        "nvidia-nvidia-nemotron-nano-9b-v2": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+    })
+    index.cased["nvidia/nvidia.nemotron-nano-12b-v2"] = "nvidia.nemotron-nano-12b-v2"
+    index.cased["ifm/k2-v2-instruct"] = "LLM360/K2-V2-Instruct"
+    row = {
+        "id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+        "author": "nvidia",
+        "createdAt": datetime(2025, 8, 18),
+        "tags": ["safetensors"],
+        "cardData": None,
+        "safetensors": {"total": 8_888_000_000},
+        "baseModels": {
+            "relation": "finetune",
+            "models": [{"id": "nvidia/NVIDIA-Nemotron-Nano-12B-v2"}],
+        },
+        "library_name": "transformers",
+        "pipeline_tag": "text-generation",
+        "downloadsAllTime": 1000,
+        "likes": 50,
+    }
+    e = mod.build_entry(row, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
+    # Nor through the slugified second chance, which is not as written.
+    underscored = dict(row, baseModels={
+        "relation": "finetune",
+        "models": [{"id": "nvidia/nvidia.nemotron_nano_12b_v2"}],
+    })
+    e = mod.build_entry(underscored, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
+    # Nor through a date-stripped version candidate: a dated NVIDIA release
+    # must not become a version of a third-party copy that an enrichment
+    # alias names with NVIDIA's repo id.
+    index.cased["nvidia/openreasoning-nemotron-32b"] = "pamanseau/OpenReasoning-Nemotron-32B"
+    index["nvidia-openreasoning-nemotron-32b-1015"] = "nvidia/OpenReasoning-Nemotron-32B-1015"
+    dated = dict(row, id="nvidia/OpenReasoning-Nemotron-32B-1015", baseModels=None)
+    e = mod.build_entry(dated, ORG_ALIAS_MAP, index)
+    assert e is not None
+    assert "parents" not in e
+
+    k2 = dict(row, id="IFM/K2-V2-Instruct", baseModels=None)
+    e = mod.build_entry(k2, ORG_ALIAS_MAP, index)
+    assert e is not None and e["id"] == "LLM360/K2-V2-Instruct"

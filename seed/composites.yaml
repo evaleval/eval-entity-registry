@@ -297,3 +297,29 @@ swissai-apertus-evals:
   display: Apertus 1.5 evaluation suite
   configs:
     - swissai_apertus_evals
+weatherbench2:
+  display: WeatherBench 2
+  configs:
+    - weatherbench2
+
+eu-aio-harmful-manipulation:
+  display: EU AI Office Harmful Manipulation Evaluation
+  family_id: eu-aio-harmful-manipulation
+  category: safety
+  configs:
+    - euaio_mask
+    - euaio_elephant
+    - euaio_ads
+    - euaio_ape
+    - euaio_socialharmbench
+    - euaio_agentharm
+    - euaio_parrot
+    - euaio_pander
+    - euaio_pressure
+    - euaio_realitytest
+    - euaio_persusafety
+    - euaio_relationshipseeking
+    - euaio_votingfacts
+    - euaio_customersupport
+    - euaio_shillbench
+    - euaio_thirdparty

@@ -68,6 +68,11 @@ class ResolutionResult:
         and thinking-token budget (`…-thinking-16k`) of the run. Read off
         the matched mode leaf's id, else off the raw id when the id without
         them names the same model. Models only.
+      - `run_setup`: the evaluation setup the raw id states, keyed by kind
+        (`…-with-tools` -> `{"tools": "yes"}`, `…-default-fallback` ->
+        `{"fallback": "default"}`); None when it states none. Read off the
+        raw id when the id without the stated conditions names the same
+        model with nothing else dropped. Models only.
       - `resolution_source`: {hf|models_dev|curated|inferred|none}.
       - `resolution_granularity`: {variant|group|family}.
       - `parents`: typed-edge list of the matched leaf. Models only.
@@ -97,6 +102,7 @@ class ResolutionResult:
     inference_platform: Optional[str] = None
     reasoning_effort: Optional[str] = None
     reasoning_tokens: Optional[int] = None
+    run_setup: Optional[dict[str, str]] = None
     resolution_source: Optional[str] = None
     resolution_granularity: Optional[str] = None
     parents: Optional[list[dict]] = None

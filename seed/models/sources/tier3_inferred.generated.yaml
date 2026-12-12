@@ -2408,30 +2408,6 @@
   aliases:
   - GemTrans/GemTrans
   org_id: GemTrans
-- id: Gemini-3-Flash(12/gemini-3-flash-12-25
-  display_name: Gemini-3-Flash(12/gemini-3-flash-12-25
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - Gemini-3-Flash(12/gemini-3-flash-12-25
-  org_id: Gemini-3-Flash(12
-  parents:
-  - id: google/gemini-3-flash
-    relationship: finetune
-- id: Gemini-3-Pro(11/gemini-3-pro-11-25
-  display_name: Gemini-3-Pro(11/gemini-3-pro-11-25
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - Gemini-3-Pro(11/gemini-3-pro-11-25
-  org_id: Gemini-3-Pro(11
-  parents:
-  - id: google/gemini-3-pro
-    relationship: finetune
 - id: GreenNode/GreenNode-small-9B-it
   display_name: GreenNode/GreenNode-small-9B-it
   resolution_source: inferred
@@ -2631,7 +2607,7 @@
   - Jimmy19991222/Llama-3-Instruct-8B-SimPO-v0.2
   org_id: Jimmy19991222
   parents:
-  - id: haoranxu/Llama-3-Instruct-8B-SimPO
+  - id: princeton-nlp/Llama-3-Instruct-8B-SimPO
     relationship: variant
     axis: version
 - id: Jimmy19991222/llama-3-8b-instruct-gapo-v2-bleu-beta0.1-no-length-scale-gamma0.4
@@ -4622,24 +4598,6 @@
   aliases:
   - Salesforce/SFR-nemo-12B-Judge-r
   org_id: Salesforce
-- id: Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
-  display_name: Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - Seed-OSS-36B-Base(w/seed-oss-36b-base-w-o-syn.
-  org_id: Seed-OSS-36B-Base(w
-- id: Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
-  display_name: Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - Seed-OSS-36B-Base(w/seed-oss-36b-base-w-syn.
-  org_id: Seed-OSS-36B-Base(w
 - id: SeppeV/SmolLM_pretrained_with_sft_trained_with_1pc_data_on_a_preference_dpo
   display_name: SeppeV/SmolLM_pretrained_with_sft_trained_with_1pc_data_on_a_preference_dpo
   resolution_source: inferred
@@ -5907,15 +5865,6 @@
   parents:
   - id: meta-llama/llama-2
     relationship: finetune
-- id: ai2/molmo-7b-d
-  display_name: ai2/molmo-7b-d
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai2/molmo-7b-d
-  org_id: allenai
 - id: ai2/molmo2-8b
   display_name: ai2/molmo2-8b
   resolution_source: inferred
@@ -5933,42 +5882,6 @@
   metadata: '{}'
   aliases:
   - ai2/olmo-2-32b
-  org_id: allenai
-- id: ai2/olmo-2-7b
-  display_name: ai2/olmo-2-7b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai2/olmo-2-7b
-  org_id: allenai
-- id: ai2/olmo-3-7b-instruct
-  display_name: ai2/olmo-3-7b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai2/olmo-3-7b-instruct
-  org_id: allenai
-- id: ai2/olmo-3-7b-think
-  display_name: ai2/olmo-3-7b-think
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai2/olmo-3-7b-think
-  org_id: allenai
-- id: ai2/tulu-2-7b-rm-v0-nectar-binarized-3.8m-check...
-  display_name: ai2/tulu-2-7b-rm-v0-nectar-binarized-3.8m-check...
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai2/tulu-2-7b-rm-v0-nectar-binarized-3.8m-check...
   org_id: allenai
 - id: ai2/tulu-2-7b-rm-v0-nectar-binarized-700k.json
   display_name: ai2/tulu-2-7b-rm-v0-nectar-binarized-700k.json
@@ -6006,69 +5919,6 @@
   aliases:
   - ai2/tulu3-405b
   org_id: allenai
-- id: ai21-labs/jamba-1-5-large
-  display_name: ai21-labs/jamba-1-5-large
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-5-large
-  org_id: ai21-labs
-- id: ai21-labs/jamba-1-5-mini
-  display_name: ai21-labs/jamba-1-5-mini
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-5-mini
-  org_id: ai21-labs
-- id: ai21-labs/jamba-1-6-large
-  display_name: ai21-labs/jamba-1-6-large
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-6-large
-  org_id: ai21-labs
-- id: ai21-labs/jamba-1-6-mini
-  display_name: ai21-labs/jamba-1-6-mini
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-6-mini
-  org_id: ai21-labs
-- id: ai21-labs/jamba-1-7-large
-  display_name: ai21-labs/jamba-1-7-large
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-7-large
-  org_id: ai21-labs
-- id: ai21-labs/jamba-1-7-mini
-  display_name: ai21-labs/jamba-1-7-mini
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-1-7-mini
-  org_id: ai21-labs
-- id: ai21-labs/jamba-reasoning-3b
-  display_name: ai21-labs/jamba-reasoning-3b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21-labs/jamba-reasoning-3b
-  org_id: ai21-labs
 - id: ai21/J1-Grande-v1-17B
   display_name: ai21/J1-Grande-v1-17B
   resolution_source: inferred
@@ -6159,42 +6009,6 @@
   aliases:
   - ai21/jamba-instruct
   org_id: ai21
-- id: ai21labs/jamba-1.5-large
-  display_name: ai21labs/jamba-1.5-large
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21labs/jamba-1.5-large
-  org_id: ai21
-- id: ai21labs/jamba-1.5-mini
-  display_name: ai21labs/jamba-1.5-mini
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21labs/jamba-1.5-mini
-  org_id: ai21
-- id: ai21labs/jamba-large-1.6
-  display_name: ai21labs/jamba-large-1.6
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21labs/jamba-large-1.6
-  org_id: ai21
-- id: ai21labs/jamba-mini-1.6
-  display_name: ai21labs/jamba-mini-1.6
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ai21labs/jamba-mini-1.6
-  org_id: ai21
 - id: akhadangi/Llama3.2.1B.0.01-First
   display_name: akhadangi/Llama3.2.1B.0.01-First
   resolution_source: inferred
@@ -6243,33 +6057,6 @@
   parents:
   - id: sabersaleh/Llama3
     relationship: finetune
-- id: aleph-alpha/Luminous-Base-13B
-  display_name: aleph-alpha/Luminous-Base-13B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aleph-alpha/Luminous-Base-13B
-  org_id: AlephAlpha
-- id: aleph-alpha/Luminous-Extended-30B
-  display_name: aleph-alpha/Luminous-Extended-30B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aleph-alpha/Luminous-Extended-30B
-  org_id: AlephAlpha
-- id: aleph-alpha/Luminous-Supreme-70B
-  display_name: aleph-alpha/Luminous-Supreme-70B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aleph-alpha/Luminous-Supreme-70B
-  org_id: AlephAlpha
 - id: alibaba/Qwen 2.5
   display_name: alibaba/Qwen 2.5
   resolution_source: inferred
@@ -8558,69 +8345,6 @@
   aliases:
   - alpindale/magnum-72b-v1
   org_id: alpindale
-- id: amazon/amazon.nova-lite-v1:0
-  display_name: amazon/amazon.nova-lite-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/amazon.nova-lite-v1:0
-  org_id: amazon
-- id: amazon/amazon.nova-micro-v1:0
-  display_name: amazon/amazon.nova-micro-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/amazon.nova-micro-v1:0
-  org_id: amazon
-- id: amazon/amazon.nova-pro-v1:0
-  display_name: amazon/amazon.nova-pro-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/amazon.nova-pro-v1:0
-  org_id: amazon
-- id: amazon/nova-lite-v1:0
-  display_name: amazon/nova-lite-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/nova-lite-v1:0
-  org_id: amazon
-- id: amazon/nova-micro-v1:0
-  display_name: amazon/nova-micro-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/nova-micro-v1:0
-  org_id: amazon
-- id: amazon/nova-premier-v1:0
-  display_name: amazon/nova-premier-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/nova-premier-v1:0
-  org_id: amazon
-- id: amazon/nova-pro-v1:0
-  display_name: amazon/nova-pro-v1:0
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - amazon/nova-pro-v1:0
-  org_id: amazon
 - id: anthropic-lm-v4-s3-52b
   display_name: Anthropic-LM-v4-s3-52B
   resolution_source: inferred
@@ -8651,42 +8375,6 @@
   metadata: '{}'
   aliases:
   - anthropic/Claude-4
-  org_id: anthropic
-- id: anthropic/Opus 4.1
-  display_name: anthropic/Opus 4.1
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/Opus 4.1
-  org_id: anthropic
-- id: anthropic/Opus 4.5
-  display_name: anthropic/Opus 4.5
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/Opus 4.5
-  org_id: anthropic
-- id: anthropic/Opus 4.6
-  display_name: anthropic/Opus 4.6
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/Opus 4.6
-  org_id: anthropic
-- id: anthropic/Sonnet 4.5
-  display_name: anthropic/Sonnet 4.5
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/Sonnet 4.5
   org_id: anthropic
 - id: anthropic/anthropic/claude-3-7-sonnet-20250219
   display_name: anthropic/anthropic/claude-3-7-sonnet-20250219
@@ -8801,18 +8489,6 @@
   org_id: anthropic
   parents:
   - id: anthropic/claude-3.5-sonnet
-    relationship: finetune
-- id: anthropic/claude-3.7
-  display_name: anthropic/claude-3.7
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/claude-3.7
-  org_id: anthropic
-  parents:
-  - id: anthropic/claude-sonnet-3.7
     relationship: finetune
 - id: anthropic/claude-3.7-sonnet-thinking
   display_name: anthropic/claude-3.7-sonnet-thinking
@@ -8972,18 +8648,6 @@
   org_id: anthropic
   parents:
   - id: anthropic/claude-opus-4.5
-    relationship: finetune
-- id: anthropic/claude-4.5-sonnet-thinking
-  display_name: anthropic/claude-4.5-sonnet-thinking
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - anthropic/claude-4-5-sonnet-thinking
-  org_id: anthropic
-  parents:
-  - id: anthropic/claude-sonnet-4.5-thinking
     relationship: finetune
 - id: anthropic/claude-4.6-opus-thinking
   display_name: anthropic/claude-4.6-opus-thinking
@@ -9318,15 +8982,6 @@
   aliases:
   - 'applied-compute/Applied Compute: Small'
   org_id: applied-compute
-- id: arcee/trinity-large-thinking
-  display_name: arcee/trinity-large-thinking
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - arcee/trinity-large-thinking
-  org_id: arcee
 - id: arcprize/2025-human-panel
   display_name: arcprize/2025-human-panel
   resolution_source: inferred
@@ -9363,15 +9018,6 @@
   aliases:
   - arshiaafshani/Arsh-V1
   org_id: arshiaafshani
-- id: aws/nova-2-0-lite
-  display_name: aws/nova-2-0-lite
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-2-0-lite
-  org_id: amazon
 - id: aws/nova-2-0-lite-reasoning
   display_name: aws/nova-2-0-lite-reasoning
   resolution_source: inferred
@@ -9399,15 +9045,6 @@
   aliases:
   - aws/nova-2-0-lite-reasoning-medium
   org_id: amazon
-- id: aws/nova-2-0-omni
-  display_name: aws/nova-2-0-omni
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-2-0-omni
-  org_id: amazon
 - id: aws/nova-2-0-omni-reasoning-low
   display_name: aws/nova-2-0-omni-reasoning-low
   resolution_source: inferred
@@ -9426,15 +9063,6 @@
   aliases:
   - aws/nova-2-0-omni-reasoning-medium
   org_id: amazon
-- id: aws/nova-2-0-pro
-  display_name: aws/nova-2-0-pro
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-2-0-pro
-  org_id: amazon
 - id: aws/nova-2-0-pro-reasoning-low
   display_name: aws/nova-2-0-pro-reasoning-low
   resolution_source: inferred
@@ -9452,42 +9080,6 @@
   metadata: '{}'
   aliases:
   - aws/nova-2-0-pro-reasoning-medium
-  org_id: amazon
-- id: aws/nova-lite
-  display_name: aws/nova-lite
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-lite
-  org_id: amazon
-- id: aws/nova-micro
-  display_name: aws/nova-micro
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-micro
-  org_id: amazon
-- id: aws/nova-premier
-  display_name: aws/nova-premier
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-premier
-  org_id: amazon
-- id: aws/nova-pro
-  display_name: aws/nova-pro
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - aws/nova-pro
   org_id: amazon
 - id: azerogpt
   display_name: azerogpt
@@ -10115,15 +9707,6 @@
   metadata: '{}'
   aliases:
   - cohere/CommandA-MT
-  org_id: cohere
-- id: cohere/CommandR7B
-  display_name: cohere/CommandR7B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - cohere/CommandR7B
   org_id: cohere
 - id: cohere/cohere-aya-vision
   display_name: cohere/cohere-aya-vision
@@ -10828,54 +10411,6 @@
   parents:
   - id: meta-llama/Meta-Llama-3-70B
     relationship: finetune
-- id: fireworks/deepseek-v3p1
-  display_name: fireworks/deepseek-v3p1
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - fireworks/deepseek-v3p1
-  org_id: fireworks
-  parents:
-  - id: deepseek/deepseek
-    relationship: finetune
-- id: fireworks/deepseek-v3p2
-  display_name: fireworks/deepseek-v3p2
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - fireworks/deepseek-v3p2
-  org_id: fireworks
-  parents:
-  - id: deepseek/deepseek
-    relationship: finetune
-- id: fireworks/deepseek-v3p2-thinking
-  display_name: fireworks/deepseek-v3p2-thinking
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - fireworks/deepseek-v3p2-thinking
-  org_id: fireworks
-  parents:
-  - id: deepseek/deepseek
-    relationship: finetune
-- id: fireworks/llama4-maverick-instruct-basic
-  display_name: fireworks/llama4-maverick-instruct-basic
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - fireworks/llama4-maverick-instruct-basic
-  org_id: fireworks
-  parents:
-  - id: meta-llama/Llama-4-Maverick-17B-128E
-    relationship: finetune
 - id: fluently-lm/FluentlyLM-Prinum
   display_name: fluently-lm/FluentlyLM-Prinum
   resolution_source: inferred
@@ -11527,18 +11062,6 @@
   parents:
   - id: google/gemini-2.5-pro
     relationship: finetune
-- id: google/gemini-2-5-pro-05-06
-  display_name: google/gemini-2-5-pro-05-06
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - google/gemini-2-5-pro-05-06
-  org_id: google
-  parents:
-  - id: google/gemini-2.5-pro
-    relationship: finetune
 - id: google/gemini-2-5-pro-2025-06-17-thinking-16k
   display_name: google/gemini-2-5-pro-2025-06-17-thinking-16k
   resolution_source: inferred
@@ -12132,15 +11655,6 @@
   - grok-3-mini-reasoning-beta
   tags:
   - org-unknown
-- id: grok/grok-2-1212
-  display_name: grok/grok-2-1212
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - grok/grok-2-1212
-  org_id: grok
 - id: h2oai/h2ogpt-oasst-open-llama-13b
   display_name: h2oai/h2ogpt-oasst-open-llama-13b
   resolution_source: inferred
@@ -12318,15 +11832,6 @@
   aliases:
   - ibm/granite-4-0-h-350m
   org_id: ibm
-- id: ibm/granite-4-0-h-nano-1b
-  display_name: ibm/granite-4-0-h-nano-1b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - ibm/granite-4-0-h-nano-1b
-  org_id: ibm
 - id: ibm/granite-4-0-nano-1b
   display_name: ibm/granite-4-0-nano-1b
   resolution_source: inferred
@@ -12471,15 +11976,6 @@
   aliases:
   - icefog72/IceTea21EnergyDrinkRPV13-DPOv3.5
   org_id: icefog72
-- id: inceptionlabs/mercury-2
-  display_name: inceptionlabs/mercury-2
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - inceptionlabs/mercury-2
-  org_id: inceptionlabs
 - id: jaspionjader/bbb-7
   display_name: jaspionjader/bbb-7
   resolution_source: inferred
@@ -12809,7 +12305,7 @@
   metadata: '{}'
   aliases:
   - kwaikat/kat-coder-pro-v1
-  org_id: kwaikat
+  org_id: kuaishou
 - id: kwaikat/kat-coder-pro-v2
   display_name: kwaikat/kat-coder-pro-v2
   resolution_source: inferred
@@ -12818,7 +12314,7 @@
   metadata: '{}'
   aliases:
   - kwaikat/kat-coder-pro-v2
-  org_id: kwaikat
+  org_id: kuaishou
 - id: langston/nim/nvidia/llama-3.3-nemotron-super-49b-v1-42e84561
   display_name: langston/nim/nvidia/llama-3.3-nemotron-super-49b-v1-42e84561
   resolution_source: inferred
@@ -12865,33 +12361,6 @@
   aliases:
   - lesubra/merge-test
   org_id: lesubra
-- id: lg-ai/exaone-3.5-2.4b-instruct
-  display_name: lg-ai/exaone-3.5-2.4b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - lg-ai/exaone-3.5-2.4b-instruct
-  org_id: lg-ai
-- id: lg-ai/exaone-3.5-32b-instruct
-  display_name: lg-ai/exaone-3.5-32b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - lg-ai/exaone-3.5-32b-instruct
-  org_id: lg-ai
-- id: lg-ai/exaone-3.5-7.8b-instruct
-  display_name: lg-ai/exaone-3.5-7.8b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - lg-ai/exaone-3.5-7.8b-instruct
-  org_id: lg-ai
 - id: lg/exaone-4-0-1-2b
   display_name: lg/exaone-4-0-1-2b
   resolution_source: inferred
@@ -12900,7 +12369,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-1-2b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-1-2b-reasoning
   display_name: lg/exaone-4-0-1-2b-reasoning
   resolution_source: inferred
@@ -12909,7 +12378,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-1-2b-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-32b
   display_name: lg/exaone-4-0-32b
   resolution_source: inferred
@@ -12918,7 +12387,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-32b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/exaone-4-0-32b-reasoning
   display_name: lg/exaone-4-0-32b-reasoning
   resolution_source: inferred
@@ -12927,7 +12396,7 @@
   metadata: '{}'
   aliases:
   - lg/exaone-4-0-32b-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone
   display_name: lg/k-exaone
   resolution_source: inferred
@@ -12936,7 +12405,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone-236b-a23b
   display_name: lg/k-exaone-236b-a23b
   resolution_source: inferred
@@ -12945,7 +12414,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone-236b-a23b
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: lg/k-exaone-non-reasoning
   display_name: lg/k-exaone-non-reasoning
   resolution_source: inferred
@@ -12954,7 +12423,7 @@
   metadata: '{}'
   aliases:
   - lg/k-exaone-non-reasoning
-  org_id: lg
+  org_id: LGAI-EXAONE
 - id: liquidai/lfm-40b
   display_name: liquidai/lfm-40b
   resolution_source: inferred
@@ -13018,15 +12487,6 @@
   aliases:
   - lmsys/fastchat-t5-3b
   org_id: lmsys
-- id: longcat/longcat-flash-lite
-  display_name: longcat/longcat-flash-lite
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - longcat/longcat-flash-lite
-  org_id: longcat
 - id: marcuscedricridia/cursor-o1-7b
   display_name: marcuscedricridia/cursor-o1-7b
   resolution_source: inferred
@@ -13144,42 +12604,6 @@
   aliases:
   - matouLeLoup/ECE-PRYMMAL-0.5B-FT-V5-MUSR-Mathis
   org_id: matouLeLoup
-- id: mbzuai/k2-think-v2
-  display_name: mbzuai/k2-think-v2
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mbzuai/k2-think-v2
-  org_id: mbzuai
-- id: mbzuai/k2-v2
-  display_name: mbzuai/k2-v2
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mbzuai/k2-v2
-  org_id: mbzuai
-- id: mbzuai/k2-v2-low
-  display_name: mbzuai/k2-v2-low
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mbzuai/k2-v2-low
-  org_id: mbzuai
-- id: mbzuai/k2-v2-medium
-  display_name: mbzuai/k2-v2-medium
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mbzuai/k2-v2-medium
-  org_id: mbzuai
 - id: meditsolutions/Llama-3.2-SUN-2.4B-checkpoint-26000
   display_name: meditsolutions/Llama-3.2-SUN-2.4B-checkpoint-26000
   resolution_source: inferred
@@ -13850,15 +13274,6 @@
   - mistral/magistral-medium-2509
   - mistralai/magistral-medium-2509
   org_id: mistralai
-- id: mistral/ministral-14b-latest
-  display_name: mistral/ministral-14b-latest
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mistral/ministral-14b-latest
-  org_id: mistralai
 - id: mistral/ministral-3-14b-base-2512
   display_name: mistral/ministral-3-14b-base-2512
   resolution_source: inferred
@@ -13895,20 +13310,6 @@
   aliases:
   - mistral/mistral-8x22b-instruct
   org_id: mistralai
-- id: mistral/mistral-large-2402
-  display_name: mistral/mistral-large-2402
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mistral/mistral-large-2402
-  - mistralai/mistral-large-2402
-  org_id: mistralai
-  parents:
-  - id: mistralai/mistral-large
-    relationship: variant
-    axis: version
 - id: mistral/mistral-large-3-2509
   display_name: mistral/mistral-large-3-2509
   resolution_source: inferred
@@ -14048,19 +13449,6 @@
   aliases:
   - mistralai/mistral-3.1-small
   org_id: mistralai
-- id: mistralai/mistral-7b-v0.2
-  display_name: mistralai/mistral-7b-v0.2
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - mistralai/mistral-7b-v0.2
-  org_id: mistralai
-  parents:
-  - id: mistralai/mistral-7b
-    relationship: variant
-    axis: version
 - id: mistralai/mistral-large-2411
   display_name: mistralai/mistral-large-2411
   resolution_source: inferred
@@ -14703,18 +14091,6 @@
   aliases:
   - noname0202/llama-math-1b-r8-512tokens-test
   org_id: noname0202
-- id: nous-research/deephermes-3-llama-3-1-8b-preview
-  display_name: nous-research/deephermes-3-llama-3-1-8b-preview
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - nous-research/deephermes-3-llama-3-1-8b-preview
-  org_id: nous-research
-  parents:
-  - id: meta-llama/Llama-3.1-8B
-    relationship: finetune
 - id: nous-research/hermes-3-70b
   display_name: nous-research/hermes-3-70b
   resolution_source: inferred
@@ -15043,15 +14419,6 @@
   aliases:
   - openai/deep-research
   org_id: openai
-- id: openai/gpt-35-turbo
-  display_name: openai/gpt-35-turbo
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - openai/gpt-35-turbo
-  org_id: openai
 - id: openai/gpt-4-0125-preview
   display_name: openai/gpt-4-0125-preview
   resolution_source: inferred
@@ -15148,18 +14515,6 @@
   org_id: openai
   parents:
   - id: openai/gpt-4.1-nano
-    relationship: finetune
-- id: openai/gpt-4-mini-high
-  display_name: openai/gpt-4-mini-high
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - openai/gpt-4-mini-high
-  org_id: openai
-  parents:
-  - id: openai/gpt-4
     relationship: finetune
 - id: openai/gpt-4-turbo-2024-04-09
   display_name: openai/gpt-4-turbo-2024-04-09
@@ -15356,7 +14711,7 @@
   - openai/gpt-5-1-2025-11-13-thinking-none
   org_id: openai
   parents:
-  - id: openai/gpt-5.1
+  - id: openai/gpt-5.1-2025-11-13-thinking
     relationship: finetune
 - id: openai/gpt-5-1-non-reasoning
   display_name: openai/gpt-5-1-non-reasoning
@@ -15440,7 +14795,7 @@
   - openai/gpt-5-2-2025-12-11-thinking-none
   org_id: openai
   parents:
-  - id: openai/gpt-5.2
+  - id: openai/gpt-5.2-2025-12-11-thinking
     relationship: finetune
 - id: openai/gpt-5-2-2025-12-11-thinking-xhigh
   display_name: openai/gpt-5-2-2025-12-11-thinking-xhigh
@@ -16001,6 +15356,10 @@
   aliases:
   - openai/o1-2024-12-17
   org_id: openai
+  parents:
+  - id: openai/o1
+    relationship: variant
+    axis: version
 - id: openai/o1-december-2024
   display_name: openai/o1-december-2024
   resolution_source: inferred
@@ -16019,6 +15378,10 @@
   aliases:
   - openai/o1-mini-2024-09-12
   org_id: openai
+  parents:
+  - id: openai/o1-mini
+    relationship: variant
+    axis: version
 - id: openai/o1-preview-2024-09-12
   display_name: openai/o1-preview-2024-09-12
   resolution_source: inferred
@@ -16028,6 +15391,10 @@
   aliases:
   - openai/o1-preview-2024-09-12
   org_id: openai
+  parents:
+  - id: openai/o1-preview
+    relationship: variant
+    axis: version
 - id: openai/o3-2025-04-16
   display_name: openai/o3-2025-04-16
   resolution_source: inferred
@@ -16037,6 +15404,10 @@
   aliases:
   - openai/o3-2025-04-16
   org_id: openai
+  parents:
+  - id: openai/o3
+    relationship: variant
+    axis: version
 - id: openai/o3-2025-04-16-fc
   display_name: openai/o3-2025-04-16-fc
   resolution_source: inferred
@@ -16046,6 +15417,10 @@
   aliases:
   - openai/o3-2025-04-16-fc
   org_id: openai
+  parents:
+  - id: openai/o3-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o3-2025-04-16-high
   display_name: openai/o3-2025-04-16-high
   resolution_source: inferred
@@ -16055,6 +15430,10 @@
   aliases:
   - openai/o3-2025-04-16-high
   org_id: openai
+  parents:
+  - id: openai/o3-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o3-2025-04-16-low
   display_name: openai/o3-2025-04-16-low
   resolution_source: inferred
@@ -16064,6 +15443,10 @@
   aliases:
   - openai/o3-2025-04-16-low
   org_id: openai
+  parents:
+  - id: openai/o3-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o3-2025-04-16-medium
   display_name: openai/o3-2025-04-16-medium
   resolution_source: inferred
@@ -16073,6 +15456,10 @@
   aliases:
   - openai/o3-2025-04-16-medium
   org_id: openai
+  parents:
+  - id: openai/o3-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o3-2025-04-16-prompt
   display_name: openai/o3-2025-04-16-prompt
   resolution_source: inferred
@@ -16082,6 +15469,10 @@
   aliases:
   - openai/o3-2025-04-16-prompt
   org_id: openai
+  parents:
+  - id: openai/o3-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o3-high-april-2025
   display_name: openai/o3-high-april-2025
   resolution_source: inferred
@@ -16109,6 +15500,10 @@
   aliases:
   - openai/o3-mini-2025-01-31
   org_id: openai
+  parents:
+  - id: openai/o3-mini
+    relationship: variant
+    axis: version
 - id: openai/o3-mini-2025-01-31-high
   display_name: openai/o3-mini-2025-01-31-high
   resolution_source: inferred
@@ -16118,6 +15513,10 @@
   aliases:
   - openai/o3-mini-2025-01-31-high
   org_id: openai
+  parents:
+  - id: openai/o3-mini-2025-01-31
+    relationship: variant
+    axis: mode
 - id: openai/o3-mini-2025-01-31-low
   display_name: openai/o3-mini-2025-01-31-low
   resolution_source: inferred
@@ -16127,6 +15526,10 @@
   aliases:
   - openai/o3-mini-2025-01-31-low
   org_id: openai
+  parents:
+  - id: openai/o3-mini-2025-01-31
+    relationship: variant
+    axis: mode
 - id: openai/o3-mini-2025-01-31-medium
   display_name: openai/o3-mini-2025-01-31-medium
   resolution_source: inferred
@@ -16136,6 +15539,10 @@
   aliases:
   - openai/o3-mini-2025-01-31-medium
   org_id: openai
+  parents:
+  - id: openai/o3-mini-2025-01-31
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-2025-04-16
   display_name: openai/o4-mini-2025-04-16
   resolution_source: inferred
@@ -16145,6 +15552,10 @@
   aliases:
   - openai/o4-mini-2025-04-16
   org_id: openai
+  parents:
+  - id: openai/o4-mini
+    relationship: variant
+    axis: version
 - id: openai/o4-mini-2025-04-16-fc
   display_name: openai/o4-mini-2025-04-16-fc
   resolution_source: inferred
@@ -16154,6 +15565,10 @@
   aliases:
   - openai/o4-mini-2025-04-16-fc
   org_id: openai
+  parents:
+  - id: openai/o4-mini-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-2025-04-16-high
   display_name: openai/o4-mini-2025-04-16-high
   resolution_source: inferred
@@ -16163,6 +15578,10 @@
   aliases:
   - openai/o4-mini-2025-04-16-high
   org_id: openai
+  parents:
+  - id: openai/o4-mini-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-2025-04-16-low
   display_name: openai/o4-mini-2025-04-16-low
   resolution_source: inferred
@@ -16172,6 +15591,10 @@
   aliases:
   - openai/o4-mini-2025-04-16-low
   org_id: openai
+  parents:
+  - id: openai/o4-mini-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-2025-04-16-medium
   display_name: openai/o4-mini-2025-04-16-medium
   resolution_source: inferred
@@ -16181,6 +15604,10 @@
   aliases:
   - openai/o4-mini-2025-04-16-medium
   org_id: openai
+  parents:
+  - id: openai/o4-mini-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-2025-04-16-prompt
   display_name: openai/o4-mini-2025-04-16-prompt
   resolution_source: inferred
@@ -16190,6 +15617,10 @@
   aliases:
   - openai/o4-mini-2025-04-16-prompt
   org_id: openai
+  parents:
+  - id: openai/o4-mini-2025-04-16
+    relationship: variant
+    axis: mode
 - id: openai/o4-mini-high-april-2025
   display_name: openai/o4-mini-high-april-2025
   resolution_source: inferred
@@ -16721,15 +16152,6 @@
   aliases:
   - sethuiyer/Llamazing-3.1-8B-Instruct
   org_id: sethuiyer
-- id: shanghai-ai-lab/internlm3-8b-instruct
-  display_name: shanghai-ai-lab/internlm3-8b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - shanghai-ai-lab/internlm3-8b-instruct
-  org_id: shanghai-ai-lab
 - id: shastraai/Shastra-LLAMA2-Math-Commonsense-SFT
   display_name: shastraai/Shastra-LLAMA2-Math-Commonsense-SFT
   resolution_source: inferred
@@ -17305,24 +16727,6 @@
   aliases:
   - sthenno/tempestissimo-14b-0309
   org_id: sthenno
-- id: swiss-ai-initiative/apertus-70b-instruct
-  display_name: swiss-ai-initiative/apertus-70b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - swiss-ai-initiative/apertus-70b-instruct
-  org_id: swiss-ai-initiative
-- id: swiss-ai-initiative/apertus-8b-instruct
-  display_name: swiss-ai-initiative/apertus-8b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - swiss-ai-initiative/apertus-8b-instruct
-  org_id: swiss-ai-initiative
 - id: tangledgroup/tangled-llama-pints-1.5b-v0.1-instruct
   display_name: tangledgroup/tangled-llama-pints-1.5b-v0.1-instruct
   resolution_source: inferred
@@ -17381,84 +16785,6 @@
   aliases:
   - tii-uae/falcon-h1r-7b
   org_id: tiiuae
-- id: together/RedPajama-INCITE-Base-v1-3B
-  display_name: together/RedPajama-INCITE-Base-v1-3B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - together/RedPajama-INCITE-Base-v1-3B
-  org_id: together
-- id: together/RedPajama-INCITE-Instruct-v1-3B
-  display_name: together/RedPajama-INCITE-Instruct-v1-3B
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - together/RedPajama-INCITE-Instruct-v1-3B
-  org_id: together
-- id: together/redpajama-incite-3b-chat
-  display_name: together/redpajama-incite-3b-chat
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - together/redpajama-incite-3b-chat
-  org_id: together
-- id: together/redpajama-incite-3b-instruct
-  display_name: together/redpajama-incite-3b-instruct
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - together/redpajama-incite-3b-instruct
-  org_id: together
-- id: togethercomputer/falcon-40b
-  display_name: togethercomputer/falcon-40b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - togethercomputer/falcon-40b
-  org_id: togethercomputer
-- id: togethercomputer/falcon-7b
-  display_name: togethercomputer/falcon-7b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - togethercomputer/falcon-7b
-  org_id: togethercomputer
-- id: togethercomputer/llama-2-13b
-  display_name: togethercomputer/llama-2-13b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - togethercomputer/llama-2-13b
-  org_id: togethercomputer
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
-- id: togethercomputer/llama-2-7b
-  display_name: togethercomputer/llama-2-7b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - togethercomputer/llama-2-7b
-  org_id: togethercomputer
-  parents:
-  - id: meta-llama/llama-2
-    relationship: finetune
 - id: trillionlabs/tri-21b-think-v0-5
   display_name: trillionlabs/tri-21b-think-v0-5
   resolution_source: inferred
@@ -17794,36 +17120,6 @@
   - unknown/Honeycomb
   tags:
   - org-unknown
-- id: unknown/hunyuan-a13b
-  display_name: unknown/hunyuan-a13b
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/hunyuan-a13b
-  tags:
-  - org-unknown
-- id: unknown/hunyuan-large
-  display_name: unknown/hunyuan-large
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/hunyuan-large
-  tags:
-  - org-unknown
-- id: unknown/hunyuanturbos
-  display_name: unknown/hunyuanturbos
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/hunyuanturbos
-  tags:
-  - org-unknown
 - id: unknown/internmath-20b-plus
   display_name: unknown/internmath-20b-plus
   resolution_source: inferred
@@ -17935,36 +17231,6 @@
   - unknown/mimo-7b-rl
   tags:
   - org-unknown
-- id: unknown/nemotron-3-nano-30b-a3b-base
-  display_name: unknown/nemotron-3-nano-30b-a3b-base
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/nemotron-3-nano-30b-a3b-base
-  tags:
-  - org-unknown
-- id: unknown/nemotron-h-56b-base
-  display_name: unknown/nemotron-h-56b-base
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/nemotron-h-56b-base
-  tags:
-  - org-unknown
-- id: unknown/nemotron-h-8b-base
-  display_name: unknown/nemotron-h-8b-base
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/nemotron-h-8b-base
-  tags:
-  - org-unknown
 - id: unknown/neo-7b
   display_name: unknown/neo-7b
   resolution_source: inferred
@@ -18013,16 +17279,6 @@
   metadata: '{}'
   aliases:
   - unknown/NV-EmbedCode
-  tags:
-  - org-unknown
-- id: unknown/o4-mini-2025-04-16
-  display_name: unknown/o4-mini-2025-04-16
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/o4-mini-2025-04-16
   tags:
   - org-unknown
 - id: unknown/openchat-3.5-8b
@@ -18096,36 +17352,6 @@
   metadata: '{}'
   aliases:
   - unknown/seed1.6-thinking
-  tags:
-  - org-unknown
-- id: unknown/seed2.0-lite
-  display_name: unknown/seed2.0-lite
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/seed2.0-lite
-  tags:
-  - org-unknown
-- id: unknown/seed2.0-mini
-  display_name: unknown/seed2.0-mini
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/seed2.0-mini
-  tags:
-  - org-unknown
-- id: unknown/seed2.0-pro
-  display_name: unknown/seed2.0-pro
-  resolution_source: inferred
-  review_status: draft
-  resolution_granularity: variant
-  metadata: '{}'
-  aliases:
-  - unknown/seed2.0-pro
   tags:
   - org-unknown
 - id: unknown/skythought-t1
@@ -18338,7 +17564,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-13b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-2-8x22b
   display_name: wizardlm/wizardlm-2-8x22b
   resolution_source: inferred
@@ -18347,7 +17573,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-2-8x22b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: wizardlm/wizardlm-30b
   display_name: wizardlm/wizardlm-30b
   resolution_source: inferred
@@ -18356,7 +17582,7 @@
   metadata: '{}'
   aliases:
   - wizardlm/wizardlm-30b
-  org_id: wizardlm
+  org_id: WizardLMTeam
 - id: writer/InstructPalmyra-30B
   display_name: writer/InstructPalmyra-30B
   resolution_source: inferred
@@ -19030,9 +18256,6 @@
 - id: CohereLabs/c4ai-command-r-v01
   aliases:
   - cohere/c4ai-command-r-v01
-- id: CohereLabs/tiny-aya-global
-  aliases:
-  - cohere/tiny-aya-global
 - id: HuggingFaceH4/zephyr-7b-beta
   aliases:
   - unknown/zephyr-7b-beta
@@ -19068,12 +18291,24 @@
 - id: MadeAgents/Hammer2.1-7b
   aliases:
   - madeagents/hammer2-1-7b-fc
+- id: MiniMaxAI/MiniMax-M1-80k
+  aliases:
+  - unknown/minimax-m1
+- id: MiniMaxAI/MiniMax-M2
+  aliases:
+  - unknown/minimax-m2
 - id: MiniMaxAI/MiniMax-M2.1
   aliases:
   - unknown/minimax-m2.1
 - id: MiniMaxAI/MiniMax-M2.5
   aliases:
   - unknown/minimax-m2.5
+- id: MiniMaxAI/MiniMax-Text-01
+  aliases:
+  - unknown/minimax-text-01
+- id: NousResearch/deephermes-3-llama-3.1-8b
+  aliases:
+  - nous-research/deephermes-3-llama-3-1-8b-preview
 - id: Qwen/QwQ-32B
   aliases:
   - unknown/qwq-32b
@@ -19169,14 +18404,6 @@
 - id: Qwen/Qwen3-VL-4B-Instruct
   aliases:
   - alibaba/qwen3-vl-4b-instruct
-- id: Qwen/Qwen3.5-0.8B
-  aliases:
-  - alibaba/qwen3-5-0-8b
-  - alibaba/qwen3.5-0.8b
-- id: Qwen/Qwen3.5-2B
-  aliases:
-  - alibaba/qwen3-5-2b
-  - alibaba/qwen3.5-2b
 - id: Salesforce/xLAM-2-1b-fc-r
   aliases:
   - salesforce/xlam-2-1b-fc-r-fc
@@ -19195,33 +18422,77 @@
 - id: abacusai/Llama-3-Smaug-8B
   aliases:
   - abacus-ai/llama3-smaug-8b
-- id: alibaba/qwen-3-6-max-preview
+- id: ai21/jamba-large-1-6
   aliases:
-  - alibaba/qwen3.6-max-preview
+  - ai21labs/jamba-large-1.6
+- id: ai21/jamba-mini-1-6
+  aliases:
+  - ai21labs/jamba-mini-1.6
+- id: aleph-alpha/luminous-base
+  aliases:
+  - aleph-alpha/Luminous-Base-13B
+- id: aleph-alpha/luminous-extended
+  aliases:
+  - aleph-alpha/Luminous-Extended-30B
+- id: aleph-alpha/luminous-supreme
+  aliases:
+  - aleph-alpha/Luminous-Supreme-70B
 - id: alibaba/qwen2.5-vl-32b
   aliases:
   - qwen/qwen2.5-vl-32b
 - id: alibaba/qwen3-30b-instruct
   aliases:
   - alibaba/qwen-3-30b-instruct
+- id: allenai/OLMo-2-1124-7B
+  aliases:
+  - ai2/olmo-2-7b
 - id: allenai/Olmo-3.1-32B-Instruct
   aliases:
   - ai2/olmo-3-1-32b-instruct
 - id: allenai/Olmo-3.1-32B-Think
   aliases:
   - ai2/olmo-3-1-32b-think
+- id: allenai/molmo-7b-d
+  aliases:
+  - ai2/molmo-7b-d
+- id: allenai/olmo-3-7b-think
+  aliases:
+  - ai2/olmo-3-7b-think
+- id: allenai/tulu-2-7b-rm-v0-nectar-binarized-3.8m-check
+  aliases:
+  - ai2/tulu-2-7b-rm-v0-nectar-binarized-3.8m-check...
 - id: amazon/nova-2-lite
   aliases:
   - amazon/amazon-nova-2-lite-v1-0-fc
+  - aws/nova-2-0-lite
+- id: amazon/nova-2-omni
+  aliases:
+  - aws/nova-2-0-omni
+- id: amazon/nova-2-pro
+  aliases:
+  - aws/nova-2-0-pro
+- id: amazon/nova-lite
+  aliases:
+  - amazon/amazon.nova-lite-v1:0
+  - amazon/nova-lite-v1:0
+  - aws/nova-lite
 - id: amazon/nova-micro
   aliases:
   - amazon/amazon-nova-micro-v1-0-fc
+  - amazon/amazon.nova-micro-v1:0
+  - amazon/nova-micro-v1:0
+  - aws/nova-micro
 - id: amazon/nova-premier
   aliases:
+  - amazon/nova-premier-v1:0
+  - aws/nova-premier
   - unknown/amazon.nova-premier-v1:0
 - id: amazon/nova-pro
   aliases:
   - amazon/amazon-nova-pro-v1-0-fc
+  - amazon/amazon.nova-pro-v1:0
+  - amazon/nova-pro-v1:0
+  - aws/nova-pro
 - id: baidu/ernie-4-5-300b-a47b
   aliases:
   - unknown/ernie-4.5-300b-a47b
@@ -19258,6 +18529,9 @@
 - id: cohere/command-beta-6b
   aliases:
   - cohere/Cohere-Command-beta-6.1B
+- id: cohere/command-r7b
+  aliases:
+  - cohere/CommandR7B
 - id: deepseek-ai/DeepSeek-R1
   aliases:
   - fireworks/deepseek-r1
@@ -19270,6 +18544,9 @@
 - id: google/gemini-2-0-flash-thinking-exp-01-21
   aliases:
   - google/gemini-2-0-flash-thinking-exp-0121
+- id: google/gemini-2.5-pro-0506
+  aliases:
+  - google/gemini-2-5-pro-05-06
 - id: google/gemma-4-E2B
   aliases:
   - google/gemma4-e2b
@@ -19315,6 +18592,9 @@
 - id: ibm-granite/granite-3.2-8b-instruct
   aliases:
   - ibm/granite-3-2-8b-instruct-fc
+- id: ibm-granite/granite-4.0-h-nano
+  aliases:
+  - ibm/granite-4-0-h-nano-1b
 - id: internlm/intern-s1
   aliases:
   - unknown/intern-s1
@@ -19387,6 +18667,9 @@
 - id: nvidia/nemotron-3-nano-4b
   aliases:
   - nvidia/nvidia-nemotron-3-nano-4b
+- id: openai/gpt-3.5-turbo
+  aliases:
+  - openai/gpt-35-turbo
 - id: openai/gpt-5-2025-08-07
   aliases:
   - openai/gpt-5-2025-08-07-high
@@ -19425,18 +18708,15 @@
   aliases:
   - qwen/qwen3-4b-instruct-2507-fc
   - qwen/qwen3-4b-instruct-2507-prompt
+- id: tencent/Tencent-Hunyuan-Large
+  aliases:
+  - unknown/hunyuan-large
 - id: tencent/hunyuan-t1
   aliases:
   - unknown/hunyuan-t1
 - id: thudm/glm-130b
   aliases:
   - zhipu-ai/GLM-130B
-- id: together/redpajama-incite-7b
-  aliases:
-  - together/RedPajama-INCITE-Base-7B
-  - together/RedPajama-INCITE-Instruct-7B
-  - together/redpajama-incite-base-7b
-  - together/redpajama-incite-instruct-7b
 - id: togethercomputer/RedPajama-INCITE-7B-Chat
   aliases:
   - together/redpajama-incite-7b-chat
