@@ -387,3 +387,25 @@ def test_generate_reports_missing_org_ids(mod):
 
 # Override merging happens in the seed loader (`_load_models_merged`), not in
 # this script; it is covered in test_cli_seed.py.
+
+
+# Bare models.dev ids (Fireworks spot routers, Tencent TokenHub listings) take
+# their developer from the leading name token. The token must end at a digit or
+# separator, so a longer word that starts with it is not claimed.
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("hy-mt3-lite", "tencent"),
+        ("Hy4 flash Spot", "tencent"),
+        ("inkling-2-mini-spot", "thinkingmachines"),
+        ("inkling-256k", "thinkingmachines"),
+        ("muse-spark-open-spot", "meta"),
+        ("ember-1-spot", "fireworks"),
+        ("hydra-7b", None),
+        ("embedding-3-large", None),
+        ("museum-guide", None),
+        ("orion-plus", None),
+    ],
+)
+def test_developer_from_name_leading_token(mod, name, expected):
+    assert mod.developer_from_name(name) == expected

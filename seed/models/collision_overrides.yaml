@@ -46,3 +46,8 @@ merge:
   # date), minted as `alibaba/qwen-4-max`. The org prefixes differ, so the
   # automatic fold cannot key them together.
   alibaba/qwen-4-max: qwen/qwen4-max
+  # models.dev lists Inkling 256K and Muse Ember 1.0 under bare ids as well as
+  # under their labs. The bare ids stay committed (refresh stability rule), so
+  # fold each into its lab's id.
+  inkling-256k: thinkingmachines/inkling-256k
+  muse-ember-1-0: meta/muse-ember-1-0

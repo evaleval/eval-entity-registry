@@ -290,6 +290,10 @@ _NAME_VENDOR_MAP: list[tuple[str, str]] = sorted([
     ("kimi", "moonshotai"), ("moonshot", "moonshotai"), ("minimax", "minimax"),
     ("phi", "microsoft"), ("nemotron", "nvidia"), ("nvlm", "nvidia"), ("mimo", "xiaomi"),
     ("hunyuan", "tencent"), ("ernie", "baidu"), ("doubao", "bytedance"), ("seed", "bytedance"),
+    # Tencent renamed Hunyuan to Hy (Hy3, Hy4, Hy-MT2/3); every `hy` model on models.dev is theirs.
+    ("hy", "tencent"),
+    # Each of these names is used by one lab only (models.dev, 2026-12).
+    ("inkling", "thinkingmachines"), ("muse", "meta"), ("ember", "fireworks"),
     ("command", "cohere"), ("aya", "cohere"), ("nova", "amazon"), ("titan", "amazon"),
     ("solar", "upstage"), ("jamba", "ai21"), ("jurassic", "ai21"), ("sonar", "perplexity"),
     ("sarvam", "sarvam-ai"),
