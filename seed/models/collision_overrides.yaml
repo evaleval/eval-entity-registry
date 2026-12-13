@@ -51,3 +51,8 @@ merge:
   # fold each into its lab's id.
   inkling-256k: thinkingmachines/inkling-256k
   muse-ember-1-0: meta/muse-ember-1-0
+  # Amazon Bedrock ids name the vendor twice (`openai.gpt-6.3-astra`), which the
+  # refresh mints as `openai/openai.gpt-6-3-astra` beside the vendor's own id.
+  # The doubled vendor token keeps the automatic fold from keying them together.
+  openai/openai.gpt-6-3-astra: openai/gpt-6.3-astra
+  zai/zai.glm-5-4: zai/glm-5-4
