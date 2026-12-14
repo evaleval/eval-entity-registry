@@ -140,8 +140,8 @@ def test_family_name_prefix_resolves_to_the_labs_model(resolver):
         ("inception/mercury-2", "artificial-analysis-llms", "inception/mercury-2"),
         ("shanghai-ai-lab/internlm3-8b-instruct", "mmlu-pro", "internlm/internlm3-8b-instruct"),
         ("lg-ai/exaone-3.5-32b-instruct", "mmlu-pro", "LGAI-EXAONE/EXAONE-3.5-32B-Instruct"),
-        ("longcat/longcat-flash-lite", "artificial-analysis-llms", "meituan/longcat-flash-lite"),
-        ("meituan/longcat-flash-lite", "llm-stats", "meituan/longcat-flash-lite"),
+        ("longcat/longcat-flash-lite", "artificial-analysis-llms", "meituan-longcat/LongCat-Flash-Lite"),
+        ("meituan/longcat-flash-lite", "llm-stats", "meituan-longcat/LongCat-Flash-Lite"),
         ("spacexai/grok-4", "artificial-analysis-llms", "xai/grok-4"),
         ("arcee/arcee-trinity-large-preview", "livebench", "arcee-ai/trinity-large-preview"),
     ],
@@ -179,6 +179,15 @@ def test_one_model_row_per_model_under_a_folded_developer_spelling(
         ("Qwen 4 Max", "paperswithcode", "qwen/qwen4-max"),
         ("qwen-4-max", None, "qwen/qwen4-max"),
         ("qwen/qwen4-max", "vals-ai", "qwen/qwen4-max"),
+        # Bare models.dev ids folded into their lab's id.
+        ("inkling-256k", None, "thinkingmachines/inkling-256k"),
+        ("muse-ember-1.0", None, "meta/muse-ember-1-0"),
+        ("muse-ember-1-0", None, "meta/muse-ember-1-0"),
+        # Amazon Bedrock ids, which name the vendor twice.
+        ("us.openai.gpt-6.3-astra", None, "openai/gpt-6.3-astra"),
+        ("openai.gpt-6.3-astra", None, "openai/gpt-6.3-astra"),
+        ("global.zai.glm-5.4", None, "zai/glm-5-4"),
+        ("us.zai.glm-5.4", None, "zai/glm-5-4"),
     ],
 )
 def test_reupload_and_lab_id_resolve_to_one_model(resolver, raw_model, source_config, expected):
