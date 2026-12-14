@@ -100,3 +100,21 @@ jobs:
           uv run python scripts/publish_registry_data.py --skip-seed \
             --require-origin-main-head --skip-if-superseded \
             ${EXPECTED_SHA:+--expected-head "$EXPECTED_SHA"}
+
+      # Starts the backend's Registry Watch now instead of at its next hourly
+      # check, which GitHub can run hours late. The watch starts a Sync
+      # Pipeline run only if the published data changed, so a publish that
+      # was skipped as unchanged starts nothing. GITHUB_TOKEN cannot start
+      # workflows in another repo: WORKFLOW_DISPATCH_TOKEN is a fine-grained
+      # token with Actions write on evaleval/eval_cards_backend_pipeline.
+      - name: Start the backend's Registry Watch
+        if: steps.fresh.outputs.superseded != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.WORKFLOW_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WORKFLOW_DISPATCH_TOKEN is not set; the backend's hourly Registry Watch will pick this up."
+            exit 0
+          fi
+          gh workflow run registry-watch.yml --repo evaleval/eval_cards_backend_pipeline --ref main
