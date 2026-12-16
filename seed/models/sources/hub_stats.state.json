@@ -1,5 +1,5 @@
 {
-  "parquet_sha256": "4f934038d792e78d8a530a03ad15b95c04802587abbffce40ab189b6b945902e",
+  "parquet_sha256": "d389b66cc1c06de9aea4a8af5de16d55db94325898b54ed74fc46edbacbbd1ba",
   "rows_checked_at_sha256": [
     "0-hero/Matter-0.1-7B-DPO-preview",
     "0-hero/Matter-0.1-7B-boost-DPO-preview",
@@ -3943,6 +3943,7 @@
     "alibaba/qwen3.8-flash-next",
     "alibaba/qwen3.8-max",
     "alibaba/qwen3.8-omni-flash",
+    "alibaba/qwen35-122b-a10b",
     "alibaba/qwen35-397b-a17b",
     "alibaba/qwen3guard-gen-0-6b",
     "alibaba/qwen3guard-gen-8b",
@@ -8936,6 +8937,7 @@
     "jsfs11/L3-8B-Stheno-slerp",
     "jsfs11/MixtureofMerges-MoE-4x7b-v4",
     "jsfs11/MixtureofMerges-MoE-4x7b-v5",
+    "juice/juice-1",
     "kaist-ai/janus-7b",
     "kaist-ai/janus-dpo-7b",
     "kaist-ai/janus-rm-7b",
