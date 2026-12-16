@@ -15691,6 +15691,16 @@
   review_status: reviewed
   params_billions: 21.83
   open_weights: true
+- id: OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED
+  release_date: '2026-12-04'
+  tags:
+  - license:other
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 248, "hf_id": "OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED", "library_name": "transformers", "license": "other", "likes": 91, "pipeline_tag": "text-generation", "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 2780.11
+  open_weights: true
 - id: OEvortex/Emotional-llama-8B
   release_date: '2024-05-05'
   tags:
@@ -16498,6 +16508,21 @@
   - id: meta-llama/Llama-3.1-8B
     relationship: finetune
   lineage_origin_model_org_id: meta
+- id: OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored
+  release_date: '2026-12-14'
+  tags:
+  - license:mit
+  - safetensors
+  aliases: []
+  metadata: '{"downloads_all_time": 1966, "hf_id": "OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored", "library_name": "transformers", "license": "mit", "likes": 318, "pipeline_tag": "image-text-to-text",
+    "source": "hub_stats"}'
+  review_status: reviewed
+  params_billions: 763.21
+  open_weights: true
+  parents:
+  - id: deepseek-ai/DeepSeek-V4.1-Flash-1214
+    relationship: finetune
+  lineage_origin_model_org_id: deepseek
 - id: OpenUncensored/Inkling-2-Mini-Uncensored
   release_date: '2026-11-20'
   tags:
