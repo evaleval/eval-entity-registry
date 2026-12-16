@@ -6413,3 +6413,10 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
+- id: juice
+  display_name: juice
+  hf_org: juice
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
