@@ -29734,3 +29734,15 @@
   aliases:
     - euaio_thirdparty
     - Prolific Deployer Manipulation
+
+- id: workgrade
+  display_name: Workgrade
+  description: "Workgrade by Utlyze evaluates models on simulated work in construction, hospitality, finance and operations. Wave 1 reports four suite scores over 12 core scenarios, separately for runs with and without tools. The public development set contains 72 cases."
+  dataset_repo: Cryptojim/workgrade
+  parent_benchmark_id: null
+  preferred_metric: workgrade-score
+  preferred_metric_llm_judged: true
+  aliases: ["Workgrade Wave 1", "Workgrade Benchmarks"]
+  tags: '["agents", "tool-use", "business"]'
+  metadata: '{"org": "Utlyze", "source_urls": ["https://workgrade.org/", "https://workgrade.org/methodology/"], "code_repo": "https://github.com/WorkgradeAI/workgrade-benchmarks"}'
+  review_status: draft
