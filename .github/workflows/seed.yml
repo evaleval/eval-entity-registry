@@ -85,6 +85,7 @@ jobs:
         run: LOCAL_MODE=true uv run eval-entity-registry seed --local
 
       - name: Run pytest
+        timeout-minutes: 30
         if: steps.fresh.outputs.superseded != 'true'
         run: LOCAL_MODE=true uv run pytest -n auto -q
 
