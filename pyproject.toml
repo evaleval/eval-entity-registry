@@ -35,7 +35,7 @@ eval-entity-resolver = { workspace = true }
 
 [dependency-groups]
 dev = [
-    "pytest>=8.0.0",
+    "pytest>=8.4",
     "pytest-asyncio>=0.23.0",
     "pytest-xdist>=3.5",
     "httpx>=0.27.0",
@@ -44,6 +44,12 @@ dev = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests", "packages/eval-entity-resolver/tests"]
+# A test still running after 600s has every thread's stack printed and its
+# process exited, so a hang fails by name instead of using up the CI job
+# limit: under xdist the run reports the test that worker was running and
+# carries on. The whole suite takes about 6 minutes in CI.
+faulthandler_timeout = 600
+faulthandler_exit_on_timeout = true
 markers = [
     "slow: heavy gate sweeps over the full 6,720 EEE ids / 4,074 oracle ids (still CI-runnable; deselect with -m 'not slow')",
 ]

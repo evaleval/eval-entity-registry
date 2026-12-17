@@ -67,6 +67,7 @@ jobs:
         run: LOCAL_MODE=true uv run eval-entity-registry seed --local
 
       - name: Run pytest (gates validate the seeded fixtures)
+        timeout-minutes: 30
         run: LOCAL_MODE=true uv run pytest -n auto
 
       - name: Publish registry data (--dry-run)
@@ -110,6 +111,7 @@ jobs:
         run: LOCAL_MODE=true uv run eval-entity-registry seed --local
 
       - name: Run pytest before publishing
+        timeout-minutes: 30
         if: steps.fresh.outputs.superseded != 'true'
         run: LOCAL_MODE=true uv run pytest -n auto
 
