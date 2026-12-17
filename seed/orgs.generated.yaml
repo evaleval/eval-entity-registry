@@ -6420,3 +6420,10 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
+- id: dealignai
+  display_name: dealignai
+  hf_org: dealignai
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
