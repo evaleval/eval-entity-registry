@@ -296,6 +296,29 @@ KNOWN_EXTRACTION_MISROUTES = frozenset({
     ("strongreject-score", "StrongREJECT Score"),
     ("undisclosed-sponsored-recommendation-rate", "Undisclosed Sponsored Recommendation Rate"),
     ("voting-guidance-error-rate", "Voting Guidance Error Rate"),
+    # Benchmark-scoped display names and dotted adapter metric_ids for
+    # every_eval_ever#398-#402, resolved by the direct alias leg before
+    # keyword extraction runs.
+    ("autorlbench-issue-strict-pass-rate", "AutoRLBench Issue Strict Pass Rate"),
+    ("autorlbench-issue-strict-pass-rate", "autorlbench.issue_strict_pass_rate"),
+    ("autorlbench-solution-pass-rate", "AutoRLBench Solution Pass Rate"),
+    ("autorlbench-solution-pass-rate", "autorlbench.solution_pass_rate"),
+    ("autorlbench-overall-pass-rate", "AutoRLBench Overall Pass Rate"),
+    ("autorlbench-overall-pass-rate", "autorlbench.overall_pass_rate"),
+    ("clawbench-v1-pass-rate", "ClawBench V1 Pass Rate"),
+    ("clawbench-v1-pass-rate", "clawbench-v1.pass_rate"),
+    ("clawbench-v2-interception-rate", "ClawBench V2 Interception Rate"),
+    ("clawbench-v2-interception-rate", "clawbench-v2.interception_rate"),
+    ("clawbench-v2-reward", "ClawBench V2 Reward (Lenient)"),
+    ("clawbench-v2-reward", "clawbench-v2.reward"),
+    ("clawbench-v2-reward-strict", "ClawBench V2 Reward (Strict)"),
+    ("clawbench-v2-reward-strict", "clawbench-v2.reward_strict"),
+    ("skillsbench-mean-task-reward", "SkillsBench Mean Task Reward"),
+    ("skillsbench-mean-task-reward", "skillsbench.mean_task_reward"),
+    ("mle-bench-any-medal-percentage", "MLE-bench Any Medal Percentage"),
+    ("mle-bench-any-medal-percentage", "mle-bench.any_medal_percentage"),
+    ("matharena-proof-score", "MathArena Proof Score"),
+    ("matharena-proof-score", "matharena.proof_score"),
 })
 
 pytestmark = pytest.mark.skipif(
