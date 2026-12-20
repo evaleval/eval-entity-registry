@@ -1344,3 +1344,18 @@ def test_display_name_keeps_a_decimal_point_an_alias_or_the_id_states(entry, ali
     from eval_entity_registry.cli import _humanized_display
 
     assert _humanized_display(entry, aliases) == expected
+
+
+@pytest.mark.parametrize(
+    "label, expected",
+    [
+        # Once the tag is gone the label has no space, but it stays a label:
+        # humanizing it as a slug would turn the hyphen into a space.
+        ("LFM3-1.7B (free)", "LFM3-1.7B"),
+        ("LiquidAI: LFM3-1.7B (free)", "LFM3-1.7B"),
+    ],
+)
+def test_display_name_drops_a_pricing_tag_without_reshaping_the_label(label, expected):
+    from eval_entity_registry.cli import _humanized_display
+
+    assert _humanized_display({"id": "liquid/lfm-3-1.7b", "display_name": label}) == expected

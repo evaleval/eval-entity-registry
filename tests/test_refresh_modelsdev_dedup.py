@@ -1184,6 +1184,46 @@ def test_carry_forward_respelled_reappearance_committed_id_wins(cf_mod, tmp_path
     assert batch2 == batch and claims2 == claims
 
 
+def _run_refresh_stages(cf_mod, tmp_path, fresh, committed):
+    core = tmp_path / "sources-core.yaml"
+    core.write_text("entries: []\n")
+    generated = cf_mod._finalize_entries(cf_mod._reconcile_intra_output(fresh))
+    batch, claims = cf_mod._carry_forward_committed(generated, committed)
+    out = cf_mod.reconcile_generated_against_existing(
+        batch, sources=(core,), committed_claims=claims
+    )
+    return {e["id"]: e for e in out}
+
+
+def test_name_taken_by_a_mint_that_folds_back_is_restored(cf_mod, tmp_path):
+    """Regression (2026-12-19): a provider began listing a committed model
+    under a glued spelling. The new mint took the shared display name, then
+    folded onto the committed entry, which was left named by its id."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/zeo3-1-7b", "zeo3-1-7b", "Zeo3-1.7B"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b", ["zeo-3-1-7b"]), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b", ["zeo3-1-7b"]), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert "ZorgLabs/zeo3-1-7b" not in by_id, "the mint folds onto the committed entry"
+    assert by_id["zorg/zeo-3-1.7b"]["display_name"] == "Zeo3-1.7B"
+
+
+def test_folding_mint_does_not_rename_an_upstream_removed_entry(cf_mod, tmp_path):
+    """An entry retained after upstream removal is named by its id on purpose;
+    a differently named mint folding onto it donates an alias, not the name."""
+    committed = [_cf_entry("zorg/Zeo.1-fast", ["ZorgLabs/zeo-1-fast", "zeo-1-fast"])]
+    fresh = [dict(_cf_entry("ZorgLabs/zeo-1-fast", ["zeo-1-fast"]), display_name="Zeo.1 [fast]")]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert "ZorgLabs/zeo-1-fast" not in by_id
+    kept = by_id["zorg/Zeo.1-fast"]
+    assert kept["display_name"] == "Zeo.1-fast"
+    assert "Zeo.1 [fast]" in kept["aliases"]
+
+
 def test_carry_forward_respelled_reappearance_migration_flag_inverts(cf_mod, tmp_path):
     """With `--adopt-openrouter-ids-migration` the fresh spelling wins and the
     committed id, display_name and aliases become aliases on it, surviving

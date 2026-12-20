@@ -2653,6 +2653,7 @@ def reconcile_generated_against_existing(
     sibling_ids = {e["id"] for e in survivors}
     enrich_aliases: dict[str, set[str]] = defaultdict(set)
     enrich_scalars: dict[str, dict] = defaultdict(dict)
+    folded_names: dict[str, str] = {}
     for e in sorted(suppressed, key=lambda x: x["id"]):
         cid = e["id"]
         owner = suppressed_owner[cid]
@@ -2706,6 +2707,25 @@ def reconcile_generated_against_existing(
             if co is not None and co not in (owner, cid):
                 continue
             enrich_aliases[owner].add(a)
+            if a == e.get("display_name") and owner != cid:
+                folded_names.setdefault(owner, a)
+
+    # _reconcile_intra_output hands a display name two mints share to one of
+    # them and leaves the other named by its id. When the mint that kept the
+    # name then folds onto the other, the name comes back with it; without
+    # this the survivor stays named by its id although no other entry holds
+    # the name. Only an entry generated this run can have lost its name this
+    # run: one retained after upstream removal keeps its committed name. The
+    # hygiene pass below still vetoes a name owned elsewhere.
+    for e in survivors:
+        cid = e["id"]
+        name = folded_names.get(cid)
+        if (
+            name
+            and e.get("display_name") in (cid, cid.split("/", 1)[-1])
+            and _entry_meta(e).get("upstream_status") != "removed"
+        ):
+            e["display_name"] = name
 
     for e in survivors:
         parents = e.get("parents")
