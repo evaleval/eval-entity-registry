@@ -29783,7 +29783,7 @@
 
 - id: clawbench-v1
   display_name: "ClawBench V1"
-  description: "ClawBench V1 corpus (153 tasks) scored under the original paper rubric."
+  description: "ClawBench V1 corpus (152 tasks) scored under the original paper rubric."
   dataset_repo: null
   parent_benchmark_id: clawbench
   tags: '["agent", "browser"]'
@@ -29794,7 +29794,7 @@
 
 - id: clawbench-v2
   display_name: "ClawBench V2"
-  description: "ClawBench V2 corpus (130 tasks) scored by final-request interception and lenient/strict LLM-judge rubrics."
+  description: "ClawBench V2 corpus (129 tasks) scored by final-request interception and lenient/strict LLM-judge rubrics."
   dataset_repo: null
   parent_benchmark_id: clawbench
   tags: '["agent", "browser"]'
