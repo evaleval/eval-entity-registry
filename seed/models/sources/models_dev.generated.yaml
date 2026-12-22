@@ -20220,7 +20220,7 @@
   review_status: draft
   resolution_source: models_dev
 - id: liquid/lfm-3-1.7b
-  display_name: lfm-3-1.7b
+  display_name: LFM3-1.7B
   org_id: LiquidAI
   family: lfm-3-1-7b
   architecture: null

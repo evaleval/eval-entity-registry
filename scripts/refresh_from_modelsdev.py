@@ -1369,6 +1369,19 @@ def _hf_defer_target(
     return None
 
 
+def _is_group_developer(
+    provider: str | None, org_id: str | None, alias_index: dict[str, str]
+) -> bool:
+    """True when `provider` is the author lab of the model's own developer;
+    an author lab also resells other developers' models."""
+    if provider not in STRICT_AUTHOR or org_id is None:
+        return False
+    return (
+        PROVIDER_TO_ORG.get(provider) == org_id
+        or normalize_org_slug(AUTHOR_PROV_ORG.get(provider), alias_index) == org_id
+    )
+
+
 def _group_hf_target(
     mint_id: str,
     org_id: str | None,
@@ -1442,6 +1455,19 @@ def _group_hf_target(
         for c in ((r.get("record") or {}).get("canonical_model_id"),)
         if isinstance(c, str) and c
     )
+    # A reseller's key is one host's claim about what it serves; it cannot
+    # re-identify a group whose other records key it differently. Only the
+    # group's most common keys and its developer's own key name the repo.
+    if cmid_counts:
+        top = max(cmid_counts.values())
+        developer_keys = {
+            (r.get("record") or {}).get("canonical_model_id")
+            for r in group_recs
+            if _is_group_developer(r.get("provider"), org_id, alias_index)
+        }
+        cmid_counts = Counter({
+            c: n for c, n in cmid_counts.items() if n == top or c in developer_keys
+        })
     # A verbatim HF repo id is tried before any name match, so a same-named
     # repo in a sibling namespace cannot outrank it on downloads.
     if authority is None:
@@ -1768,6 +1794,12 @@ def _pick_winner(group: list[dict]) -> dict:
     return sorted(group, key=key)[0]
 
 
+# Key `_reconcile_intra_output` sets on an entry it renames to its id leaf
+# because another entry keeps the shared display name. Never written: the
+# reconcile and catalog paths pop it.
+_DISPLACED_NAME = "_displaced_display_name"
+
+
 def _reconcile_intra_output(entries: list[dict]) -> list[dict]:
     """Reconcile one generation's output so no emitted alias equals (exact or
     normalized) another canonical's id: merge same-model dups (same org_id and
@@ -1911,6 +1943,9 @@ def _reconcile_intra_output(entries: list[dict]) -> list[dict]:
             dn = e.get("display_name")
             if isinstance(dn, str) and dn in keeper and keeper[dn] != cid:
                 e["display_name"] = cid.split("/", 1)[-1]
+                # Transient: reconcile_generated_against_existing gives the
+                # name back if its keeper folds onto this entry, then drops it.
+                e[_DISPLACED_NAME] = {"name": dn, "keeper": keeper[dn], "as": e["display_name"]}
 
     return sorted(merged, key=lambda e: e["id"])
 
@@ -2517,7 +2552,12 @@ def reconcile_generated_against_existing(
     ):
         if e.get("id") and "display_name" in e:
             owner_defining.add(e["id"])
+    displaced: dict[int, dict] = {}
     for e in entries:
+        if isinstance(e, dict):
+            lost = e.pop(_DISPLACED_NAME, None)
+            if lost:
+                displaced[id(e)] = lost
         if isinstance(e, dict) and e.get("id") and "display_name" in e:
             owner_defining.add(e["id"])
 
@@ -2653,6 +2693,7 @@ def reconcile_generated_against_existing(
     sibling_ids = {e["id"] for e in survivors}
     enrich_aliases: dict[str, set[str]] = defaultdict(set)
     enrich_scalars: dict[str, dict] = defaultdict(dict)
+    donated_forms: set[tuple[str, str, str]] = set()  # (owner, donor id, form)
     for e in sorted(suppressed, key=lambda x: x["id"]):
         cid = e["id"]
         owner = suppressed_owner[cid]
@@ -2706,6 +2747,24 @@ def reconcile_generated_against_existing(
             if co is not None and co not in (owner, cid):
                 continue
             enrich_aliases[owner].add(a)
+            if owner != cid:
+                donated_forms.add((owner, cid, a))
+
+    # _reconcile_intra_output hands a display name two mints share to one of
+    # them and renames the other to its id leaf, recording what it displaced.
+    # When the entry that kept the name (as its display name or as an alias)
+    # folds onto the renamed one and donates that name, the name comes back;
+    # without this the survivor stays named by its id although no other entry
+    # holds the name. Only that exact name from that exact keeper is restored.
+    # The hygiene pass below still vetoes a name owned elsewhere.
+    for e in survivors:
+        lost = displaced.get(id(e))
+        if (
+            lost
+            and e.get("display_name") == lost["as"]
+            and (e["id"], lost["keeper"], lost["name"]) in donated_forms
+        ):
+            e["display_name"] = lost["name"]
 
     for e in survivors:
         parents = e.get("parents")
@@ -2850,6 +2909,8 @@ def regenerate_catalog(full: list[dict], adopt_migration: bool = False) -> None:
     models are minted."""
     from eval_entity_resolver.normalization import normalize as _norm
 
+    for e in full:
+        e.pop(_DISPLACED_NAME, None)
     existing_form_to_cid: dict[str, str] = {}
     existing_exact: dict[str, str] = {}
     existing_norm: dict[str, str] = {}

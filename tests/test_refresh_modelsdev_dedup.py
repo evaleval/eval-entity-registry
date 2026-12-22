@@ -1184,6 +1184,99 @@ def test_carry_forward_respelled_reappearance_committed_id_wins(cf_mod, tmp_path
     assert batch2 == batch and claims2 == claims
 
 
+def _run_refresh_stages(cf_mod, tmp_path, fresh, committed):
+    core = tmp_path / "sources-core.yaml"
+    core.write_text("entries: []\n")
+    generated = cf_mod._finalize_entries(cf_mod._reconcile_intra_output(fresh))
+    batch, claims = cf_mod._carry_forward_committed(generated, committed)
+    out = cf_mod.reconcile_generated_against_existing(
+        batch, sources=(core,), committed_claims=claims
+    )
+    return {e["id"]: e for e in out}
+
+
+def test_name_taken_by_a_mint_that_folds_back_is_restored(cf_mod, tmp_path):
+    """Regression (2026-12-19): a provider began listing a committed model
+    under a glued spelling. The new mint took the shared display name, then
+    folded onto the committed entry, which was left named by its id."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/zeo3-1-7b", "zeo3-1-7b", "Zeo3-1.7B"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b", ["zeo-3-1-7b"]), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b", ["zeo3-1-7b"]), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert "ZorgLabs/zeo3-1-7b" not in by_id, "the mint folds onto the committed entry"
+    assert by_id["zorg/zeo-3-1.7b"]["display_name"] == "Zeo3-1.7B"
+
+
+def test_folded_back_name_is_the_one_lost_not_another_donors(cf_mod, tmp_path):
+    """Two mints fold onto one entry. The one sorting first by id has its own
+    display name; the entry gets back the name the other mint took from it."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/Zeo3-1.7B-hf", "ZorgLabs/zeo3-1-7b", "zeo3-1-7b"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/Zeo3-1.7B-hf"), display_name="Zeo3 1.7B HF", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"zorg/zeo-3-1.7b"}, "both mints fold onto the committed entry"
+    kept = by_id["zorg/zeo-3-1.7b"]
+    assert kept["display_name"] == "Zeo3-1.7B"
+    assert "Zeo3 1.7B HF" in kept["aliases"]
+
+
+def test_folded_back_name_is_restored_when_the_mint_held_it_as_an_alias(cf_mod, tmp_path):
+    """The mint that took the entry's display name held it as an alias, under
+    a display name of its own. Folding back restores the name the entry lost,
+    not the mint's display name."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/zeo3-1-7b", "zeo3-1-7b"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b", ["Zeo3-1.7B"]), display_name="Zeo3 Preview", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"zorg/zeo-3-1.7b"}, "the mint folds onto the committed entry"
+    kept = by_id["zorg/zeo-3-1.7b"]
+    assert kept["display_name"] == "Zeo3-1.7B"
+    assert "Zeo3 Preview" in kept["aliases"]
+
+
+def test_folding_mint_does_not_rename_an_entry_upstream_names_by_its_id(cf_mod, tmp_path):
+    """Nothing took this entry's name: upstream names it by its id leaf. A
+    differently named mint folding onto it donates an alias, not the name."""
+    committed = [_cf_entry("acme/widget-7b", ["Acme/WidgetLM-7B"])]
+    fresh = [
+        _cf_entry("acme/widget-7b"),
+        dict(_cf_entry("Acme/WidgetLM-7B"), display_name="WidgetLM 7B (preview build)"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"acme/widget-7b"}
+    kept = by_id["acme/widget-7b"]
+    assert kept["display_name"] == "widget-7b"
+    assert "WidgetLM 7B (preview build)" in kept["aliases"]
+
+
+def test_folding_mint_does_not_rename_an_upstream_removed_entry(cf_mod, tmp_path):
+    """An entry retained after upstream removal is named by its id on purpose;
+    a differently named mint folding onto it donates an alias, not the name."""
+    committed = [_cf_entry("zorg/Zeo.1-fast", ["ZorgLabs/zeo-1-fast", "zeo-1-fast"])]
+    fresh = [dict(_cf_entry("ZorgLabs/zeo-1-fast", ["zeo-1-fast"]), display_name="Zeo.1 [fast]")]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert "ZorgLabs/zeo-1-fast" not in by_id
+    kept = by_id["zorg/Zeo.1-fast"]
+    assert kept["display_name"] == "Zeo.1-fast"
+    assert "Zeo.1 [fast]" in kept["aliases"]
+
+
 def test_carry_forward_respelled_reappearance_migration_flag_inverts(cf_mod, tmp_path):
     """With `--adopt-openrouter-ids-migration` the fresh spelling wins and the
     committed id, display_name and aliases become aliases on it, surviving
@@ -2266,6 +2359,96 @@ def test_group_hf_target_key_precedence(mod):
     assert mod._group_hf_target(
         "unslopnemo-12b-v4-1", None, [_rec("TheDrummer/UnslopNemo-12B-v4.1", "x")], [], ai, auth,
     ) is None
+
+
+# Base release served by most hosts; only the -RL and -MOPD checkpoints have repos.
+_RESELLER_KEY_AUTH = {
+    "xiaomi": {
+        "mimo z9 pro rl": "XiaomiMiMo/MiMo-Z9-Pro-RL",
+        "mimo z9 pro mopd": "XiaomiMiMo/MiMo-Z9-Pro-MOPD",
+    },
+    "mistralai": {"ministral 4 9b instruct 2601": "mistralai/Ministral-4-9B-Instruct-2601"},
+}
+
+
+def _mimo_z9_group(variant_key="xiaomi/mimo-z9-pro-mopd"):
+    recs = [_rec("mimo-z9-pro", "MiMo-Z9-Pro", "xiaomi/mimo-z9-pro", provider=p)
+            for p in ("xiaomi", "openrouter", "kilo", "requesty")]
+    recs.append(_rec("mimo-z9-pro", "MiMo-Z9-Pro", variant_key, provider="neuralwatt"))
+    return recs
+
+
+def test_group_hf_target_reseller_key_never_names_the_repo(mod):
+    """One reseller keying the base release to a variant checkpoint does not
+    move the group onto that variant's repo."""
+    ai = mod._build_org_alias_index()
+    assert mod._group_hf_target(
+        "xiaomi/mimo-z9-pro", "xiaomi", _mimo_z9_group(),
+        ["mimo-z9-pro", "MiMo-Z9-Pro"], ai, _RESELLER_KEY_AUTH,
+    ) is None
+
+
+def test_group_hf_target_reseller_verbatim_key_never_names_the_repo(mod, monkeypatch):
+    """The verbatim-key path (live index) obeys the same rule."""
+    ai = mod._build_org_alias_index()
+    monkeypatch.setattr(mod, "_oracle_authority", lambda: {})
+    monkeypatch.setattr(mod, "_hf_authority", lambda: _RESELLER_KEY_AUTH)
+    monkeypatch.setattr(mod, "_index_ids", lambda: {
+        "xiaomimimo/mimo-z9-pro-mopd": "XiaomiMiMo/MiMo-Z9-Pro-MOPD",
+        "xiaomimimo/mimo-z9-pro-rl": "XiaomiMiMo/MiMo-Z9-Pro-RL",
+    })
+    assert mod._group_hf_target(
+        "xiaomi/mimo-z9-pro", "xiaomi", _mimo_z9_group("XiaomiMiMo/MiMo-Z9-Pro-MOPD"),
+        ["mimo-z9-pro", "MiMo-Z9-Pro"], ai,
+    ) is None
+
+
+def _ministral_4_9b_group(minority_provider):
+    recs = [_rec("ministral-9b-2601", "Ministral 4 9B", "mistral/ministral-9b-2601", provider=p)
+            for p in ("openrouter", "kilo", "cortecs", "nano-gpt")]
+    recs.append(_rec("ministral-9b-2601", "Ministral 4 9B",
+                     "mistral/ministral-4-9b-instruct-2601", provider=minority_provider))
+    return recs
+
+
+def test_group_hf_target_developer_minority_key_names_the_repo(mod):
+    """The developer's own key names the repo even when resellers outnumber it."""
+    ai = mod._build_org_alias_index()
+    assert mod._group_hf_target(
+        "mistralai/ministral-9b-2601", "mistralai", _ministral_4_9b_group("mistral"),
+        ["ministral-9b-2601", "Ministral 4 9B"], ai, _RESELLER_KEY_AUTH,
+    ) == "mistralai/Ministral-4-9B-Instruct-2601"
+
+
+def test_group_hf_target_other_developers_author_lab_is_a_reseller(mod):
+    """An author lab serving another developer's model is a reseller here."""
+    ai = mod._build_org_alias_index()
+    assert "alibaba" in mod.STRICT_AUTHOR
+    assert mod._group_hf_target(
+        "mistralai/ministral-9b-2601", "mistralai", _ministral_4_9b_group("alibaba"),
+        ["ministral-9b-2601", "Ministral 4 9B"], ai, _RESELLER_KEY_AUTH,
+    ) is None
+
+
+def test_carry_forward_keeps_reviewed_id_over_reseller_keyed_variant(cf_mod):
+    """End to end: a reseller's variant key leaves the committed reviewed id in
+    place instead of absorbing it into the variant's repo."""
+    ai = cf_mod._build_org_alias_index()
+    cf_mod._oracle_authority = lambda: {}
+    cf_mod._hf_authority = lambda: _RESELLER_KEY_AUTH
+    cf_mod._index_ids = lambda: {}
+    head = {"display_name": "MiMo-Z9-Pro", "head_spelling": "mimo-z9-pro",
+            "open_weights": True, "release_date": "2026-09-22",
+            "has_author_lab_entry": True}
+    fresh = cf_mod._mint_or_defer_rehost("mimo-z9-pro", "xiaomi", head, _mimo_z9_group(), ai)
+    for e in fresh:  # the caller attaches the provider spellings
+        e["aliases"] = sorted(set(e.get("aliases") or []) | {"xiaomi/mimo-z9-pro"} - {e["id"]})
+    committed = [dict(_cf_entry("xiaomi/mimo-z9-pro"), display_name="MiMo-Z9-Pro",
+                      review_status="reviewed")]
+    batch, _claims = cf_mod._carry_forward_committed(fresh, committed)
+    ids = {e["id"] for e in batch}
+    assert "xiaomi/mimo-z9-pro" in ids
+    assert "XiaomiMiMo/MiMo-Z9-Pro-MOPD" not in ids
 
 
 def test_group_hf_target_never_drops_mint_tokens_or_adds_variants(mod):
