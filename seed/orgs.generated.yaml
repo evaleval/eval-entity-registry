@@ -6427,3 +6427,10 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
+- id: sn120
+  display_name: sn120
+  hf_org: sn120
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
