@@ -1212,6 +1212,59 @@ def test_name_taken_by_a_mint_that_folds_back_is_restored(cf_mod, tmp_path):
     assert by_id["zorg/zeo-3-1.7b"]["display_name"] == "Zeo3-1.7B"
 
 
+def test_folded_back_name_is_the_one_lost_not_another_donors(cf_mod, tmp_path):
+    """Two mints fold onto one entry. The one sorting first by id has its own
+    display name; the entry gets back the name the other mint took from it."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/Zeo3-1.7B-hf", "ZorgLabs/zeo3-1-7b", "zeo3-1-7b"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/Zeo3-1.7B-hf"), display_name="Zeo3 1.7B HF", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"zorg/zeo-3-1.7b"}, "both mints fold onto the committed entry"
+    kept = by_id["zorg/zeo-3-1.7b"]
+    assert kept["display_name"] == "Zeo3-1.7B"
+    assert "Zeo3 1.7B HF" in kept["aliases"]
+
+
+def test_folded_back_name_is_restored_when_the_mint_held_it_as_an_alias(cf_mod, tmp_path):
+    """The mint that took the entry's display name held it as an alias, under
+    a display name of its own. Folding back restores the name the entry lost,
+    not the mint's display name."""
+    committed = [dict(
+        _cf_entry("zorg/zeo-3-1.7b", ["ZorgLabs/zeo3-1-7b", "zeo3-1-7b"]),
+        display_name="Zeo3-1.7B (free)", org_id="ZorgLabs",
+    )]
+    fresh = [
+        dict(_cf_entry("zorg/zeo-3-1.7b"), display_name="Zeo3-1.7B", org_id="ZorgLabs"),
+        dict(_cf_entry("ZorgLabs/zeo3-1-7b", ["Zeo3-1.7B"]), display_name="Zeo3 Preview", org_id="ZorgLabs"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"zorg/zeo-3-1.7b"}, "the mint folds onto the committed entry"
+    kept = by_id["zorg/zeo-3-1.7b"]
+    assert kept["display_name"] == "Zeo3-1.7B"
+    assert "Zeo3 Preview" in kept["aliases"]
+
+
+def test_folding_mint_does_not_rename_an_entry_upstream_names_by_its_id(cf_mod, tmp_path):
+    """Nothing took this entry's name: upstream names it by its id leaf. A
+    differently named mint folding onto it donates an alias, not the name."""
+    committed = [_cf_entry("acme/widget-7b", ["Acme/WidgetLM-7B"])]
+    fresh = [
+        _cf_entry("acme/widget-7b"),
+        dict(_cf_entry("Acme/WidgetLM-7B"), display_name="WidgetLM 7B (preview build)"),
+    ]
+    by_id = _run_refresh_stages(cf_mod, tmp_path, fresh, committed)
+    assert set(by_id) == {"acme/widget-7b"}
+    kept = by_id["acme/widget-7b"]
+    assert kept["display_name"] == "widget-7b"
+    assert "WidgetLM 7B (preview build)" in kept["aliases"]
+
+
 def test_folding_mint_does_not_rename_an_upstream_removed_entry(cf_mod, tmp_path):
     """An entry retained after upstream removal is named by its id on purpose;
     a differently named mint folding onto it donates an alias, not the name."""
