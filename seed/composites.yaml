@@ -222,6 +222,13 @@ scale-seal-hle:
   configs:
     - {config: hle, org: scale-ai}
 
+inesia-evaluations:
+  display: INESIA evaluations
+  configs:
+    - {config: hle,          org: inesia}
+    - {config: gpqa_diamond, org: inesia}
+    - {config: IFEval,       org: inesia}
+
 # --- aiXamine (QCRI) trust-evaluation service leaderboards ---
 aixamine-adversarial-robustness:
   display: aiXamine Adversarial Robustness

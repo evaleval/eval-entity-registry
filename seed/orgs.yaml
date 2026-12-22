@@ -337,6 +337,19 @@
   metadata: '{}'
   review_status: reviewed
 
+# French government AI evaluation and security institute; no site of its own, so website is its SGDSN page.
+- id: inesia
+  display_name: INESIA
+  website: https://www.sgdsn.gouv.fr/nos-missions/anticiper-et-prevenir/evaluer-et-securiser-lia
+  aliases:
+    - "Institut national pour l'évaluation et la sécurité de l'intelligence artificielle"
+    - "National Institute for the Evaluation and Security of Artificial Intelligence"
+    - "French National Institute for the Evaluation and Security of Artificial Intelligence"
+  tags: '["government", "evaluator"]'
+  kind: lab
+  metadata: '{}'
+  review_status: reviewed
+
 - id: stanford-crfm
   display_name: Stanford CRFM
   parent_org_id: stanford
