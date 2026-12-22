@@ -83,3 +83,26 @@ def test_gpqa_accuracy_resolves(resolver):
     # GPQA's metric_id is the bare `accuracy`, which the namespaced pre-step
     # declines; it resolves by name.
     assert resolver.resolve("accuracy", "metric", "gpqa_diamond").canonical_id == "accuracy"
+
+
+@pytest.mark.parametrize(
+    "resolve",
+    [
+        lambda r: r.resolve_structured_metric_id("inspect_ai.inspect_evals/cerr", "hle"),
+        lambda r: r.resolve("cerr", "metric", "hle").canonical_id,
+    ],
+    ids=["metric_id", "segment"],
+)
+def test_hle_cerr_resolves_to_its_own_metric(resolver, resolve):
+    # Was no_match: the pipeline guessed `score` and a hotfix re-keyed it to
+    # the leaderboard's calibration-error, which bins differently.
+    assert resolve(resolver) == "all-bins-calibration-error"
+
+
+def test_hle_leaderboard_calibration_error_unchanged(resolver):
+    assert resolver.resolve_structured_metric_id("hle.calibration_error", "hle") == "calibration-error"
+
+
+@pytest.mark.parametrize("config", [None, "IFEval", "gpqa_diamond"])
+def test_cerr_stays_in_hle(resolver, config):
+    assert resolver.resolve("cerr", "metric", config).canonical_id is None

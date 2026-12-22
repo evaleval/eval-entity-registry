@@ -4467,6 +4467,16 @@
   max_score: 100.0
   metadata: '{}'
   review_status: reviewed
+- id: all-bins-calibration-error
+  display_name: All-Bins Calibration Error
+  aliases: []
+  scoped_aliases: {hle: ['cerr']}
+  score_type: continuous
+  lower_is_better: true
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "real", "confidence": "high", "source": "inspect_evals hle/metrics.py cerr()", "definition": "Root mean square of the gap between mean stated confidence and accuracy per bin, weighted by bin size. Confidence is truncated to an integer, clamped to 0 to 100 and divided by 100. Scored answers (per-epoch attempts, when the score carries them) are sorted by confidence into bins of nominal size min(100, n), any remainder joins the last bin, and every bin is kept. Unscored answers are excluded. With fewer than 200 scored answers there is one bin, so the value is the absolute gap between mean confidence and accuracy.", "note": "Not comparable with calibration-error, the HLE leaderboard figure: the CAIS implementation drops the top-confidence bin and reports integer percent, and the harness documentation reports about a 2x difference on identical judgments.", "code": "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/hle/metrics.py"}'
+  review_status: draft
 - id: task-success-rate
   display_name: Task Success Rate
   aliases: ["Task success rate", "task_success_rate", "Task Success Rate (TSR)"]
