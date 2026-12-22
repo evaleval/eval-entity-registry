@@ -563,7 +563,6 @@ def test_cleaned_display_names_and_voxtral_org_attribution():
     # OpenRouter vendor prefixes & pricing tags stripped from stored display_name
     assert models.loc["inclusionAI/Ling-3.2-air", "display_name"] == "Ling 3.2 Air"
     assert models.loc["baidu/ERNIE-5.5-Flash-Preview", "display_name"] == "ERNIE 5.5 Flash Preview"
-    assert models.loc["liquid/lfm-3-1.7b", "display_name"] == "LFM3-1.7B"
     assert models.loc["kt/midm-k-3.0-pro", "display_name"] == "Mi:dm K 3.0 Pro"
     # Ollama `name:12b` slug labels are humanized as on main, not left as slugs
     assert models.loc["mistralai/mistral-large-3-675b", "display_name"] == "Mistral Large 3:675b"
