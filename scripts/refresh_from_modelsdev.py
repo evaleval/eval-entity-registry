@@ -1369,6 +1369,19 @@ def _hf_defer_target(
     return None
 
 
+def _is_group_developer(
+    provider: str | None, org_id: str | None, alias_index: dict[str, str]
+) -> bool:
+    """True when `provider` is the author lab of the model's own developer;
+    an author lab also resells other developers' models."""
+    if provider not in STRICT_AUTHOR or org_id is None:
+        return False
+    return (
+        PROVIDER_TO_ORG.get(provider) == org_id
+        or normalize_org_slug(AUTHOR_PROV_ORG.get(provider), alias_index) == org_id
+    )
+
+
 def _group_hf_target(
     mint_id: str,
     org_id: str | None,
@@ -1442,6 +1455,19 @@ def _group_hf_target(
         for c in ((r.get("record") or {}).get("canonical_model_id"),)
         if isinstance(c, str) and c
     )
+    # A reseller's key is one host's claim about what it serves; it cannot
+    # re-identify a group whose other records key it differently. Only the
+    # group's most common keys and its developer's own key name the repo.
+    if cmid_counts:
+        top = max(cmid_counts.values())
+        developer_keys = {
+            (r.get("record") or {}).get("canonical_model_id")
+            for r in group_recs
+            if _is_group_developer(r.get("provider"), org_id, alias_index)
+        }
+        cmid_counts = Counter({
+            c: n for c, n in cmid_counts.items() if n == top or c in developer_keys
+        })
     # A verbatim HF repo id is tried before any name match, so a same-named
     # repo in a sibling namespace cannot outrank it on downloads.
     if authority is None:

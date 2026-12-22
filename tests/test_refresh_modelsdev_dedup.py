@@ -2268,6 +2268,96 @@ def test_group_hf_target_key_precedence(mod):
     ) is None
 
 
+# Base release served by most hosts; only the -RL and -MOPD checkpoints have repos.
+_RESELLER_KEY_AUTH = {
+    "xiaomi": {
+        "mimo z9 pro rl": "XiaomiMiMo/MiMo-Z9-Pro-RL",
+        "mimo z9 pro mopd": "XiaomiMiMo/MiMo-Z9-Pro-MOPD",
+    },
+    "mistralai": {"ministral 4 9b instruct 2601": "mistralai/Ministral-4-9B-Instruct-2601"},
+}
+
+
+def _mimo_z9_group(variant_key="xiaomi/mimo-z9-pro-mopd"):
+    recs = [_rec("mimo-z9-pro", "MiMo-Z9-Pro", "xiaomi/mimo-z9-pro", provider=p)
+            for p in ("xiaomi", "openrouter", "kilo", "requesty")]
+    recs.append(_rec("mimo-z9-pro", "MiMo-Z9-Pro", variant_key, provider="neuralwatt"))
+    return recs
+
+
+def test_group_hf_target_reseller_key_never_names_the_repo(mod):
+    """One reseller keying the base release to a variant checkpoint does not
+    move the group onto that variant's repo."""
+    ai = mod._build_org_alias_index()
+    assert mod._group_hf_target(
+        "xiaomi/mimo-z9-pro", "xiaomi", _mimo_z9_group(),
+        ["mimo-z9-pro", "MiMo-Z9-Pro"], ai, _RESELLER_KEY_AUTH,
+    ) is None
+
+
+def test_group_hf_target_reseller_verbatim_key_never_names_the_repo(mod, monkeypatch):
+    """The verbatim-key path (live index) obeys the same rule."""
+    ai = mod._build_org_alias_index()
+    monkeypatch.setattr(mod, "_oracle_authority", lambda: {})
+    monkeypatch.setattr(mod, "_hf_authority", lambda: _RESELLER_KEY_AUTH)
+    monkeypatch.setattr(mod, "_index_ids", lambda: {
+        "xiaomimimo/mimo-z9-pro-mopd": "XiaomiMiMo/MiMo-Z9-Pro-MOPD",
+        "xiaomimimo/mimo-z9-pro-rl": "XiaomiMiMo/MiMo-Z9-Pro-RL",
+    })
+    assert mod._group_hf_target(
+        "xiaomi/mimo-z9-pro", "xiaomi", _mimo_z9_group("XiaomiMiMo/MiMo-Z9-Pro-MOPD"),
+        ["mimo-z9-pro", "MiMo-Z9-Pro"], ai,
+    ) is None
+
+
+def _ministral_4_9b_group(minority_provider):
+    recs = [_rec("ministral-9b-2601", "Ministral 4 9B", "mistral/ministral-9b-2601", provider=p)
+            for p in ("openrouter", "kilo", "cortecs", "nano-gpt")]
+    recs.append(_rec("ministral-9b-2601", "Ministral 4 9B",
+                     "mistral/ministral-4-9b-instruct-2601", provider=minority_provider))
+    return recs
+
+
+def test_group_hf_target_developer_minority_key_names_the_repo(mod):
+    """The developer's own key names the repo even when resellers outnumber it."""
+    ai = mod._build_org_alias_index()
+    assert mod._group_hf_target(
+        "mistralai/ministral-9b-2601", "mistralai", _ministral_4_9b_group("mistral"),
+        ["ministral-9b-2601", "Ministral 4 9B"], ai, _RESELLER_KEY_AUTH,
+    ) == "mistralai/Ministral-4-9B-Instruct-2601"
+
+
+def test_group_hf_target_other_developers_author_lab_is_a_reseller(mod):
+    """An author lab serving another developer's model is a reseller here."""
+    ai = mod._build_org_alias_index()
+    assert "alibaba" in mod.STRICT_AUTHOR
+    assert mod._group_hf_target(
+        "mistralai/ministral-9b-2601", "mistralai", _ministral_4_9b_group("alibaba"),
+        ["ministral-9b-2601", "Ministral 4 9B"], ai, _RESELLER_KEY_AUTH,
+    ) is None
+
+
+def test_carry_forward_keeps_reviewed_id_over_reseller_keyed_variant(cf_mod):
+    """End to end: a reseller's variant key leaves the committed reviewed id in
+    place instead of absorbing it into the variant's repo."""
+    ai = cf_mod._build_org_alias_index()
+    cf_mod._oracle_authority = lambda: {}
+    cf_mod._hf_authority = lambda: _RESELLER_KEY_AUTH
+    cf_mod._index_ids = lambda: {}
+    head = {"display_name": "MiMo-Z9-Pro", "head_spelling": "mimo-z9-pro",
+            "open_weights": True, "release_date": "2026-09-22",
+            "has_author_lab_entry": True}
+    fresh = cf_mod._mint_or_defer_rehost("mimo-z9-pro", "xiaomi", head, _mimo_z9_group(), ai)
+    for e in fresh:  # the caller attaches the provider spellings
+        e["aliases"] = sorted(set(e.get("aliases") or []) | {"xiaomi/mimo-z9-pro"} - {e["id"]})
+    committed = [dict(_cf_entry("xiaomi/mimo-z9-pro"), display_name="MiMo-Z9-Pro",
+                      review_status="reviewed")]
+    batch, _claims = cf_mod._carry_forward_committed(fresh, committed)
+    ids = {e["id"] for e in batch}
+    assert "xiaomi/mimo-z9-pro" in ids
+    assert "XiaomiMiMo/MiMo-Z9-Pro-MOPD" not in ids
+
+
 def test_group_hf_target_never_drops_mint_tokens_or_adds_variants(mod):
     ai = mod._build_org_alias_index()
     auth = _PROMO_AUTH
