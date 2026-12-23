@@ -1,5 +1,5 @@
 {
-  "parquet_sha256": "acaf1274080a1287cfa70b7231b77e8a1b8055d5de07a3f57ab731fa6ee0df0b",
+  "parquet_sha256": "10ce6b6908cbe7e8d2aa8a1ac6a00b4510d7fa6845eb3af62bb423970576f7ed",
   "rows_checked_at_sha256": [
     "0-hero/Matter-0.1-7B-DPO-preview",
     "0-hero/Matter-0.1-7B-boost-DPO-preview",
@@ -6148,6 +6148,7 @@
     "deepseek ai/deepseek-v4-1-flash-1214-spot",
     "deepseek ai/deepseek-v4-1-flash-1214-ultrafast",
     "deepseek ai/deepseek-v4-1-flash-1214-uncensored",
+    "deepseek ai/deepseek-v4-1-flash-1214-unrestricted",
     "deepseek ai/deepseek-v4-1-flash-abliterated",
     "deepseek ai/deepseek-v4-1-flash-beta",
     "deepseek ai/deepseek-v4-1-flash-cyber",
@@ -6286,6 +6287,7 @@
     "deepseek-ai/deepseek-v4-1-flash-1214-spot",
     "deepseek-ai/deepseek-v4-1-flash-1214-ultrafast",
     "deepseek-ai/deepseek-v4-1-flash-1214-uncensored",
+    "deepseek-ai/deepseek-v4-1-flash-1214-unrestricted",
     "deepseek-ai/deepseek-v4-1-flash-abliterated",
     "deepseek-ai/deepseek-v4-1-flash-beta",
     "deepseek-ai/deepseek-v4-1-flash-cyber",
@@ -6434,6 +6436,7 @@
     "deepseek/deepseek-v4-1-flash-1214-spot",
     "deepseek/deepseek-v4-1-flash-1214-ultrafast",
     "deepseek/deepseek-v4-1-flash-1214-uncensored",
+    "deepseek/deepseek-v4-1-flash-1214-unrestricted",
     "deepseek/deepseek-v4-1-flash-abliterated",
     "deepseek/deepseek-v4-1-flash-beta",
     "deepseek/deepseek-v4-1-flash-cyber",
