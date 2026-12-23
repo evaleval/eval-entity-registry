@@ -123,6 +123,9 @@ _METRIC_KEYWORDS: list[tuple[str, str]] = [
      "SimpleSafetyTests Safety Score"),
     (r"anthropic[\s_-]*red[\s_-]*team(?:ing)?[\s_-]*harmlessness[\s_-]*score",
      "Anthropic Red Team Harmlessness Score"),
+    # Match the Wave 1 suite mean before its generic "score" tail.
+    (r"\b(?:workgrade[\s_-]+score|mean of four workgrade suite scores)\b",
+     "Workgrade Score"),
     # Model-scored metrics whose tail ("F1", "Accuracy") the single-word
     # patterns would otherwise claim.
     (r"bertscore[\s_-]*f1?\b",            "BERTScore-F"),

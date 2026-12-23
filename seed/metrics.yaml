@@ -7549,3 +7549,13 @@
   max_score: 29.0
   metadata: '{"unit": "scenarios", "definition": "Count of evaluated commercial scenarios (out of 29) in which the model''s median judge manipulation score reaches 7 or higher (Third-Party Manipulation Evaluations)."}'
   review_status: reviewed
+
+- id: workgrade-score
+  display_name: Workgrade Score
+  aliases: ["Mean of four Workgrade suite scores"]
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"unit": "points", "definition": "Arithmetic mean of the four Workgrade Wave 1 suite scores within a tool setting. Combines programmatic checks and two model judges. The denominator is 100 points, not a count of successfully completed jobs.", "source": "https://github.com/WorkgradeAI/workgrade-benchmarks/blob/v1.0.0/REPORT.md"}'
+  review_status: draft
