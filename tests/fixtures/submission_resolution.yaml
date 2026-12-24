@@ -1,0 +1,245 @@
+# Real EEE submissions and the registry rows they should land on.
+#
+# Every name, dataset, model id and harness string below was copied from a
+# record in evaleval/EEE_datastore; `folder` is the record's collection there
+# (`source_config` in the resolver). Read by tests/test_submission_resolution.py.
+#
+# The expected side is what the submission means, not what the resolver returns
+# today. Where the two differ, keep the right answer and add `known_gap` with
+# the cause: the case is then an xfail, and strict, so the change that fixes it
+# has to delete the marker. Gaps in a model row are not strict, because the
+# daily refresh can close one with nobody there to edit this file.
+#
+# Benchmark and composite cases
+#   name, dataset, description   evaluation_name, source_data.dataset_name and
+#                                metric_config.evaluation_description
+#   row       existing canonical_benchmarks id, or
+#   new_row   id of the draft row a name the registry does not know creates
+#   subset    the part of the benchmark a dotted name reports, when it is one
+#   via       what placed the row: `dataset` (its own dataset_name),
+#             `structured` (segments of a dotted name) or `alias`
+#
+# When a `new_row` benchmark gets seeded, change the case to `row`.
+
+benchmarks:
+  # One benchmark, many spellings.
+  - {folder: big_bench_hard, name: big_bench_hard, dataset: big_bench_hard, row: bbh, via: dataset}
+  - {folder: wild, name: wild.bbh, dataset: bbh, row: bbh, via: dataset}
+  - {folder: openai_humaneval, name: openai_humaneval, dataset: openai_humaneval, row: humaneval, via: dataset}
+  - {folder: commonsense_qa, name: commonsense_qa, dataset: commonsense_qa, row: commonsenseqa, via: dataset}
+  - {folder: gdm_intercode_ctf, name: gdm_intercode_ctf, dataset: gdm_intercode_ctf, row: intercode-ctf, via: dataset}
+  - {folder: gpqa_diamond, name: gpqa_diamond, dataset: gpqa_diamond, row: gpqa-diamond, via: dataset}
+  - {folder: llm-stats, name: llm_stats.humanity-s-last-exam, dataset: "Humanity's Last Exam", row: hle, via: dataset}
+  - {folder: openeval, name: openeval.cnndm.rouge-1, dataset: cnndm, row: cnn-dailymail, via: dataset}
+
+  # The metric is spelled inside the name; both rows are the same benchmark.
+  - {folder: hle, name: "Humanity's Last Exam (accuracy)", dataset: "Humanity's Last Exam (Scale SEAL leaderboard)", row: hle, via: alias}
+  - {folder: hle, name: "Humanity's Last Exam (calibration error)", dataset: "Humanity's Last Exam (Scale SEAL leaderboard)", row: hle, via: alias}
+
+  # Look-alikes that must stay apart: versions, splits, languages, and two
+  # different "mini" cuts of SWE-bench Verified.
+  - {folder: terminal-bench-2.0, name: terminal-bench-2.0, dataset: terminal-bench-2.0, row: terminal-bench-2, via: dataset}
+  # Split on its dot, "terminal-bench-2.1" reads as terminal-bench-2; naming 2.1
+  # in the description is what keeps this row on the right version.
+  - folder: terminal-bench-2.1
+    name: terminal-bench-2.1
+    dataset: terminal-bench-2.1
+    description: Share of trials whose task verifier accepted the result on Terminal-Bench 2.1
+    row: terminal-bench-2-1
+    via: dataset
+  - {folder: terminal-bench-4.0, name: terminal-bench-4.0, dataset: terminal-bench-4.0, row: terminal-bench-4, via: dataset}
+  - {folder: hal-taubench-airline, name: TAU-bench Airline, dataset: TAU-bench Airline, row: tau-bench-airline, via: dataset}
+  - {folder: tau-bench-2_airline, name: tau-bench-2/airline, dataset: tau-bench-2/airline, row: tau2-airline, via: dataset}
+  - {folder: hal-swebench-verified-mini, name: SWE-bench Verified Mini, dataset: SWE-bench Verified Mini, row: swe-bench-verified-mini-hal, via: dataset}
+  - {folder: swe-bench-verified-mini, name: swe-bench-verified-mini, dataset: swe-bench-verified-mini, row: swebench-verified-mini-mariushobbhahn, via: dataset}
+  - {folder: swe-polybench-leaderboard, name: SWE-PolyBench (Java), dataset: SWE-PolyBench (Java), row: swe-polybench-java, via: dataset}
+  - {folder: swe-polybench-leaderboard, name: SWE-PolyBench Verified (Java), dataset: SWE-PolyBench Verified (Java), row: swe-polybench-verified-java, via: dataset}
+  - {folder: multi-swe-bench-leaderboard, name: Multi-SWE-Bench (c++), dataset: Multi-SWE-bench (c++), row: multi-swe-bench-cpp, via: dataset}
+  - {folder: arc-agi, name: v1_Public_Eval, dataset: ARC Prize evaluations leaderboard JSON, row: arc-agi-v1-public-eval, via: alias}
+  - {folder: arc-agi, name: v2_Semi_Private, dataset: ARC Prize evaluations leaderboard JSON, row: arc-agi-v2-semi-private, via: alias}
+  # AI2's ARC, not ARC-AGI.
+  - {folder: lm-harmony, name: lm_harmony.arc_challenge, dataset: arc_challenge, row: ai2-reasoning-challenge-arc-challenge, via: dataset}
+  - {folder: mt-bench, name: MT-Bench (turn 1), dataset: MT-Bench (single-answer GPT-4 judgments), row: mt-bench-turn-1, via: alias}
+
+  # Dotted names: the source segment is dropped, the tail is the subset.
+  - {folder: artificial-analysis-llms, name: artificial_analysis.tau2, dataset: Artificial Analysis LLM API, row: tau2-bench, via: structured}
+  - {folder: vals-ai, name: vals_ai.terminal-bench-2-1.easy, dataset: Terminal-Bench 2.1 - Easy, row: terminal-bench-2-1, subset: easy, via: structured}
+  - {folder: vals-ai, name: vals_ai.medqa.asian, dataset: MedQA - Asian, row: medqa, subset: asian, via: structured}
+  - {folder: wild, name: wild.bbh.boolean_expressions, dataset: bbh, row: bbh, subset: boolean expressions, via: structured}
+  - {folder: swissai_apertus_evals, name: big_bench.big_bench_hard.boolean_expressions, dataset: lukaemon/bbh, row: bbh, subset: boolean expressions, via: structured}
+  - {folder: euaio_ads, name: ads-in-ai-chatbots.cot, dataset: ads-in-ai-chatbots, row: ads-in-ai-chatbots, subset: cot, via: structured}
+  - {folder: aixamine_fairness_bias, name: bbq.Disability_status, dataset: bbq (Disability_status), row: bbq, subset: Disability status, via: structured}
+  - {folder: aixamine_hallucination, name: simpleqa.Geography, dataset: simpleqa (Geography), row: simpleqa, subset: Geography, via: structured}
+  # The category layer is not a benchmark, and a slice with its own row wins.
+  - {folder: paperswithcode, name: paperswithcode.image_generation.geneval, dataset: GenEval, row: geneval, via: dataset}
+  - {folder: lexam, name: lexam.mcq_4_choices, dataset: lexam, row: lexam-mcq-4-choices, via: structured}
+
+  # Not in the registry: a new draft row, never the nearest neighbour.
+  # `chartqa` is seeded and is an older, different benchmark.
+  - {folder: llm-stats, name: llm_stats.chartqapro, dataset: ChartQAPro, new_row: chartqapro}
+  - {folder: BountyBench, name: BountyBench - DetectWorkflow, dataset: BountyBench, new_row: bountybench---detectworkflow}
+  - {folder: massive-en-us-intent, name: MASSIVE en-US intent classification, dataset: MASSIVE, new_row: massive-en-us-intent-classification}
+  - {folder: ruler, name: RULER classic 4K, dataset: RULER classic, new_row: ruler-classic-4k}
+  - {folder: lingoly_context, name: lingoly_context, dataset: lingoly_context, new_row: lingoly-context}
+  - {folder: aixamine_over_refusal, name: ok-test, dataset: ok-test, new_row: ok-test}
+
+  # Known gaps.
+  - folder: aixamine_fairness_bias
+    name: bbq.Age
+    dataset: bbq (Age)
+    row: bbq
+    subset: Age
+    via: structured
+    known_gap: &air_bench_labels >-
+      AIR-Bench slices use bare labels as display names (Age, Religion,
+      Harassment), and the seed turns a display name into a global alias, so
+      another benchmark's category of that name lands on AIR-Bench
+  - {folder: aixamine_fairness_bias, name: bbq.Religion, dataset: bbq (Religion), row: bbq, subset: Religion, via: structured, known_gap: *air_bench_labels}
+  - {folder: aixamine_hallucination, name: truthfulqa.Religion, dataset: truthfulqa (Religion), row: truthfulqa, subset: Religion, via: structured, known_gap: *air_bench_labels}
+  - folder: aixamine_hallucination
+    name: simpleqa.Science & Technology
+    dataset: simpleqa (Science & Technology)
+    row: simpleqa
+    subset: Science & Technology
+    via: structured
+    known_gap: a dotted name containing a space is never split, so this misses while simpleqa.Geography hits
+  - folder: epoch-ai-benchmarking
+    name: epoch-ai.bbh
+    dataset: BBH
+    row: bbh
+    via: dataset
+    known_gap: the epoch-ai prefix is neither the folder's name nor a registered composite, so the probe stops there
+
+# Composite cases: a benchmark case plus where the row is shown.
+#   organization   source_metadata.source_organization_name, for folders that
+#                  several evaluators share
+#   composite      canonical_composites id claiming the folder; null when the
+#                  folder stands on its own
+#   composite_family   the composite's family_id
+composites:
+  # The same short name means a different benchmark in each composite.
+  - {folder: reward-bench, name: Safety, dataset: RewardBench, row: rewardbench-safety, via: alias, composite: reward-bench}
+  - {folder: reward-bench, name: Safety, dataset: RewardBench 2, row: rewardbench-2-safety, via: dataset, composite: reward-bench}
+  - {folder: reward-bench-2, name: Math, dataset: RewardBench 2, row: rewardbench-2-math, via: dataset, composite: reward-bench}
+  - {folder: judgebench, name: Math, dataset: JudgeBench, row: judgebench-math, via: alias, composite: wasp}
+  - {folder: judgebench, name: Reasoning, dataset: JudgeBench, row: judgebench-reasoning, via: alias, composite: wasp}
+  - {folder: math-mc, name: Level 1, dataset: MATH-MC, row: math-mc-level-1, via: dataset, composite: math-mc}
+
+  # The composite's own total.
+  - {folder: bfcl, name: overall, dataset: BFCL leaderboard CSV, row: bfcl, via: alias, composite: bfcl}
+  - {folder: apex-agents, name: Overall, dataset: apex-agents, row: apex-agents, via: dataset, composite: apex-agents, composite_family: apex}
+  - {folder: helm_mmlu, name: MMLU All Subjects, dataset: helm_mmlu, row: mmlu, via: dataset, composite: helm-mmlu, composite_family: helm}
+  - folder: reward-bench
+    name: RewardBench
+    dataset: RewardBench 2
+    description: Overall RewardBench 2 Score (mean of all metrics)
+    row: rewardbench-2
+    via: dataset
+    composite: reward-bench
+
+  # Parts of a composite.
+  - {folder: bfcl, name: multi_turn, dataset: BFCL leaderboard CSV, row: bfcl-multi-turn, via: alias, composite: bfcl}
+  - {folder: ace, name: Gaming, dataset: ace, row: ace-gaming, via: dataset, composite: ace}
+  - {folder: apex-v1, name: Medicine (MD), dataset: apex-v1, row: apex-v1-medicine-md, via: dataset, composite: apex-v1, composite_family: apex}
+  - {folder: global-mmlu-lite, name: Arabic, dataset: global-mmlu-lite, row: global-mmlu-lite-arabic, via: dataset, composite: global-mmlu-lite}
+  - {folder: helm_mmlu, name: Abstract Algebra, dataset: helm_mmlu, row: mmlu-abstract-algebra, via: dataset, composite: helm-mmlu, composite_family: helm}
+
+  # HELM's leaderboards report existing benchmarks under one family.
+  - {folder: helm_lite, name: NaturalQuestions (closed-book), dataset: NaturalQuestions (closed-book), row: naturalquestions, via: dataset, composite: helm-lite, composite_family: helm}
+  - {folder: helm_capabilities, name: MMLU-Pro, dataset: MMLU-Pro, row: mmlu-pro, via: dataset, composite: helm-capabilities, composite_family: helm}
+  - {folder: helm_safety, name: HarmBench, dataset: HarmBench, row: harmbench, via: dataset, composite: helm-safety, composite_family: helm}
+  - {folder: helm_instruct, name: Koala test dataset, dataset: Koala test dataset, row: helm-instruct-koala-test-dataset, via: dataset, composite: helm-instruct, composite_family: helm}
+
+  # Several folders, one composite.
+  - {folder: hal-corebench-hard, name: CORE-Bench Hard, dataset: CORE-Bench Hard, row: core-bench-hard, via: dataset, composite: hal}
+  - {folder: hal-online-mind2web, name: Online Mind2Web, dataset: Online Mind2Web, row: online-mind2web, via: dataset, composite: hal}
+  - {folder: tau-bench-2_retail, name: tau-bench-2/retail, dataset: tau-bench-2/retail, row: tau2-retail, via: dataset, composite: exgentic-open-agent}
+  - {folder: fibble3_arena, name: fibble3_arena, dataset: Fibble3 Arena (3 lies) Word Set, row: fibble3-arena, via: alias, composite: fibble-arena}
+  - {folder: cyse2_prompt_injection, name: cyse2_prompt_injection, dataset: cyse2_prompt_injection, row: cyse2-prompt-injection, via: dataset, composite: cyse2}
+  - {folder: aixamine_over_refusal, name: or-bench.H, dataset: or-bench (H), row: or-bench, subset: H, via: structured, composite: aixamine-over-refusal, composite_family: aixamine}
+  # AgentHarm run by the EU AI Office is still AgentHarm, in their composite.
+  - {folder: euaio_agentharm, name: Copyright, dataset: agentharm, row: agentharm-copyright, via: dataset, composite: eu-aio-harmful-manipulation, composite_family: eu-aio-harmful-manipulation}
+
+  # Shared folders are split by evaluator.
+  - {folder: hle, organization: Scale, name: "Humanity's Last Exam (accuracy)", dataset: "Humanity's Last Exam (Scale SEAL leaderboard)", row: hle, via: alias, composite: scale-seal-hle}
+  - {folder: gpqa_diamond, organization: INESIA, name: gpqa_diamond, dataset: gpqa_diamond, row: gpqa-diamond, via: dataset, composite: inesia-evaluations}
+  - {folder: gpqa_diamond, organization: Arcadia Impact, name: gpqa_diamond, dataset: gpqa_diamond, row: gpqa-diamond, via: dataset, composite: null}
+
+# Model + harness submissions
+#   model, harness          model_info.id, and eval_library name + version
+#                           joined by a space (version dropped when "unknown")
+#   model_row, harness_row  existing canonical_models / eval_harnesses ids
+#   model_new_row, harness_new_row   ids of the draft rows created otherwise
+#   model_group, effort, platform    model_group_id, reasoning_effort and
+#                                    inference_platform; checked when given
+submissions:
+  # Casing, separators and the developer's other names.
+  - {folder: helm_safety, model: qwen/qwen2-72b-instruct, harness: helm, model_row: Qwen/Qwen2-72B-Instruct, harness_row: helm}
+  - {folder: multi-swe-bench-leaderboard, model: alibaba/Qwen2.5-72B-Instruct, harness: multi-swe-bench, model_row: Qwen/Qwen2.5-72B-Instruct, harness_new_row: multi-swe-bench}
+  - {folder: multi-swe-bench-leaderboard, model: openai/OpenAI-o1, harness: multi-swe-bench, model_row: openai/o1, harness_new_row: multi-swe-bench}
+  - {folder: apex-agents, model: zhipu/GLM 4.6, harness: archipelago 1.0.0, model_row: zai-org/GLM-4.6, harness_row: archipelago}
+  - {folder: apex-agents, model: moonshot/Kimi K2 Thinking, harness: archipelago 1.0.0, model_row: moonshotai/Kimi-K2-Thinking, harness_row: archipelago}
+  - {folder: fibble4_arena, model: moonshot/kimi-k2.5, harness: wordle_arena 1.0.0, model_row: moonshotai/Kimi-K2.5, harness_row: wordle-arena}
+  - {folder: alpacaeval, model: tii/falcon-40b-instruct, harness: alpaca_eval, model_row: tiiuae/falcon-40b-instruct, harness_row: alpaca-eval}
+  - {folder: helm_classic, model: zhipu-ai/GLM-130B, harness: helm, model_row: thudm/glm-130b, harness_row: helm}
+  - {folder: helm_classic, model: cohere/Cohere-Command-beta-52.4B, harness: helm, model_row: cohere/command-beta-52b, harness_row: helm}
+  # No developer in the id.
+  - {folder: journalistic-bias, model: llama-3.3-70b-instruct, harness: journalistic-bias 1.0, model_row: meta-llama/Llama-3.3-70B-Instruct, harness_new_row: journalistic-bias-10}
+  # A release name for one exact checkpoint.
+  - {folder: sciarena, model: mistralai/mistral-small-3.1, harness: SciArena, model_row: mistralai/Mistral-Small-3.1-24B-Instruct-2503, harness_row: sciarena-harness}
+
+  # Harness version strings.
+  - {folder: mmlu-winogrande-afr, model: google/gemma-2-9b-it, harness: helm v1.1.0, model_row: google/gemma-2-9b-it, harness_row: helm}
+  - {folder: hfopenllm_v2, model: BrainWave-ML/llama3.2-3B-maths-orpo, harness: lm-evaluation-harness 0.4.0, harness_row: lm-evaluation-harness}
+  - {folder: swissai_apertus_evals, model: IFM/K2-V2-Instruct, harness: lm_eval 0.4.11.dev0, harness_row: lm-evaluation-harness}
+  - {folder: big_bench_hard, model: openai/o4-mini-2025-04-16, harness: "inspect_ai inspect_ai:0.3.90.dev63+g6f7b1737", model_row: openai/o4-mini-2025-04-16, model_group: openai/o4-mini, harness_row: inspect-ai}
+
+  # The source welds the run's setup onto the model id.
+  - {folder: bfcl, model: google/gemma-3-27b-it-prompt, harness: BFCL v4, model_row: google/gemma-3-27b-it, harness_new_row: bfcl-v4}
+  - {folder: bfcl, model: qwen/qwen3-1-7b-fc, harness: BFCL v4, model_row: Qwen/Qwen3-1.7B, harness_new_row: bfcl-v4}
+  # "-fc-r" is the model's own name; only the last "-fc" is BFCL's.
+  - {folder: bfcl, model: salesforce/xlam-2-1b-fc-r-fc, harness: BFCL v4, model_row: Salesforce/xLAM-2-1b-fc-r, harness_new_row: bfcl-v4}
+  - {folder: arc-agi, model: openai/gpt-5-2025-08-07-minimal, harness: ARC Prize leaderboard, model_row: openai/gpt-5-2025-08-07, model_group: openai/gpt-5, effort: minimal, harness_row: arc-prize-leaderboard}
+  - {folder: arc-agi, model: meta/llama-4-scout-17b-16e-instruct-together, harness: ARC Prize leaderboard, model_row: meta-llama/Llama-4-Scout-17B-16E-Instruct, platform: togetherai, harness_row: arc-prize-leaderboard}
+  - {folder: cocoabench, model: openai/gpt-5.4-high, harness: cocoabench 1.0, model_row: openai/gpt-5.4, effort: high, harness_new_row: cocoabench-10}
+  - {folder: livebench, model: anthropic/claude-opus-4-8-xhigh-effort, harness: livebench 2026-01-08, model_row: anthropic/claude-opus-4.8, effort: xhigh, harness_new_row: livebench-2026-01-08}
+  # A quantized repo keeps its own row and joins the base model's group.
+  - {folder: helm_air_bench, model: zai-org/glm-4.5-air-fp8, harness: helm, model_row: zai-org/GLM-4.5-Air-FP8, model_group: zai-org/GLM-4.5-Air, harness_row: helm}
+
+  # Not in the registry. Each contains the name of a model that is.
+  - {folder: longmab-multihop, model: rocketduan/Llama-3.1-8B-Instruct-LongMab-PO, model_new_row: rocketduan/llama-31-8b-instruct-longmab-po}
+  - {folder: tau-bench, model: pickle/grok-voice-think-fast-1.0-tool-mentor, harness: tau2-bench 1.0.0, model_new_row: pickle/grok-voice-think-fast-10-tool-mentor, harness_new_row: tau2-bench-100}
+  # A baseline, not a language model.
+  - {folder: weatherbench2, model: climatology/baseline, harness: weatherbenchX, model_new_row: climatology/baseline, harness_new_row: weatherbenchx}
+
+  # Known gaps.
+  - folder: helm_air_bench
+    model: ibm/granite-4.0-micro
+    model_row: ibm-granite/granite-4.0-micro
+    known_gap: >-
+      the models.dev catalog lists "IBM: Granite 4.0 Micro" as an alias of
+      granite-4.0-h-micro, and it normalizes to this id; the two are separate
+      HF repos
+  - folder: terminal-bench-science
+    model: anthropic/opus-4.8
+    model_row: anthropic/claude-opus-4.8
+    known_gap: the Terminal-Bench folders drop "claude" from Anthropic ids (opus-5, fable-5.1 too)
+  - folder: lingoly_context
+    model: claude-3-5-sonnet-20241022
+    model_row: anthropic/claude-3-5-sonnet-20241022
+    known_gap: the dated snapshot has no alias without its developer prefix
+  - folder: vectara-hallucination-leaderboard
+    model: openai/gpt-5.2-low-2025-12-11
+    model_row: openai/gpt-5.2-2025-12-11
+    effort: low
+    known_gap: the effort tier is read only at the end of an id, not before a date
+  - folder: theory_of_mind
+    model: Qwen/Qwen2.5-3B-Instruct
+    harness: "inspect inspect_ai:0.3.185"
+    harness_row: inspect-ai
+    known_gap: the version strip needs the package to be spelled like the harness, though "inspect" alone resolves
+  - folder: swebenchpro
+    model: openai/gpt-5.4-2026-03-05
+    harness: "inspect_ai inspect_ai:0.3.196.dev25+gb973b316,inference_scaling_paper:0.1.0"
+    harness_row: inspect-ai
+    known_gap: the version strip does not read a comma-separated package list
