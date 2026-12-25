@@ -29734,3 +29734,88 @@
   aliases:
     - euaio_thirdparty
     - Prolific Deployer Manipulation
+
+- id: forecastbench
+  display_name: "ForecastBench"
+  description: "ForecastBench is a benchmark from the Forecasting Research Institute that scores LLM probability forecasts on questions unresolved when the forecast was made. Questions are either generated from time-series datasets or taken from prediction markets."
+  dataset_repo: null
+  parent_benchmark_id: null
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases: []
+
+- id: forecastbench-tournament
+  display_name: "ForecastBench: Tournament"
+  description: "The ForecastBench tournament board tracks ForecastBench's own LLM runs whose prompts included context (crowd forecast and/or news), alongside external submissions."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.tournament.overall
+    - ForecastBench tournament leaderboard
+
+- id: forecastbench-tournament-dataset
+  display_name: "ForecastBench: Tournament, Dataset Questions"
+  description: "The ForecastBench dataset slice scores forecasts on questions generated from time-series datasets."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench-tournament
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.tournament.dataset
+
+- id: forecastbench-tournament-market
+  display_name: "ForecastBench: Tournament, Market Questions"
+  description: "The ForecastBench market slice scores forecasts on questions taken from prediction markets."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench-tournament
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.tournament.market
+
+- id: forecastbench-baseline
+  display_name: "ForecastBench: Baseline"
+  description: "The ForecastBench baseline board tracks LLM runs evaluated with no crowd forecast and no tools. ForecastBench retired this board in November 2026, leaving it frozen."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.baseline.overall
+    - ForecastBench baseline leaderboard
+
+- id: forecastbench-baseline-dataset
+  display_name: "ForecastBench: Baseline, Dataset Questions"
+  description: "The ForecastBench dataset slice scores forecasts on questions generated from time-series datasets."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench-baseline
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.baseline.dataset
+
+- id: forecastbench-baseline-market
+  display_name: "ForecastBench: Baseline, Market Questions"
+  description: "The ForecastBench market slice scores forecasts on questions taken from prediction markets."
+  dataset_repo: null
+  parent_benchmark_id: forecastbench-baseline
+  preferred_metric: brier-index
+  tags: '["forecasting", "calibration"]'
+  metadata: '{"org": "Forecasting Research Institute", "source_urls": ["https://www.forecastbench.org", "https://arxiv.org/abs/2409.19839"], "code_repo": "https://github.com/forecastingresearch/forecastbench"}'
+  review_status: draft
+  aliases:
+    - forecastbench.baseline.market
