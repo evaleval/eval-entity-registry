@@ -15245,7 +15245,7 @@
 - id: mle-bench-lite
   display_name: Mle Bench Lite
   dataset_repo: null
-  parent_benchmark_id: null
+  parent_benchmark_id: mle-bench
   tags: '["general"]'
   metadata: '{}'
   review_status: reviewed
@@ -15254,6 +15254,7 @@
     - llm_stats_mle_bench_lite
     - mle-bench-lite
     - mle_bench_lite
+    - mle-bench.low
 
 - id: mlvu
   display_name: Mlvu
@@ -29734,3 +29735,137 @@
   aliases:
     - euaio_thirdparty
     - Prolific Deployer Manipulation
+
+# --- AutoRLBench, ClawBench, SkillsBench 1.1, MLE-bench (every_eval_ever#398-#401) ---
+
+- id: autorlbench
+  display_name: AutoRLBench
+  description: "AutoRLBench — evaluates coding agents diagnosing and repairing frozen workspaces of failed reinforcement-learning training runs across an Issue diagnosis tier and a Solution repair tier."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["agent", "coding", "rl"]'
+  metadata: '{"source_urls": ["https://github.com/Thinking-Space/AutoRLBench"]}'
+  review_status: draft
+  aliases:
+    - autorlbench.overall
+
+- id: autorlbench-issue
+  display_name: "AutoRLBench: Issue"
+  description: "AutoRLBench Issue tier — agent diagnoses the root defect of a failed reinforcement-learning training run, scored strict_pass against a hidden ground truth."
+  dataset_repo: null
+  parent_benchmark_id: autorlbench
+  tags: '["agent", "coding", "rl"]'
+  metadata: '{"source_urls": ["https://github.com/Thinking-Space/AutoRLBench"]}'
+  review_status: draft
+  aliases:
+    - autorlbench.issue
+
+- id: autorlbench-solution
+  display_name: "AutoRLBench: Solution"
+  description: "AutoRLBench Solution tier — agent repairs a failed reinforcement-learning training workspace, scored by the task grader."
+  dataset_repo: null
+  parent_benchmark_id: autorlbench
+  tags: '["agent", "coding", "rl"]'
+  metadata: '{"source_urls": ["https://github.com/Thinking-Space/AutoRLBench"]}'
+  review_status: draft
+  aliases:
+    - autorlbench.solution
+
+- id: clawbench
+  display_name: ClawBench
+  description: "ClawBench — evaluates browser agents on everyday tasks over live websites with final HTTP request interception (distinct from mm-clawbench and zclawbench)."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["agent", "browser"]'
+  metadata: '{"source_urls": ["https://claw-bench.com", "https://github.com/TIGER-AI-Lab/ClawBench"]}'
+  review_status: draft
+  aliases: []
+
+- id: clawbench-v1
+  display_name: "ClawBench V1"
+  description: "ClawBench V1 corpus (152 tasks) scored under the original paper rubric."
+  dataset_repo: null
+  parent_benchmark_id: clawbench
+  tags: '["agent", "browser"]'
+  metadata: '{"source_urls": ["https://claw-bench.com", "https://github.com/TIGER-AI-Lab/ClawBench"]}'
+  review_status: draft
+  aliases:
+    - clawbench-v1.pass_rate
+
+- id: clawbench-v2
+  display_name: "ClawBench V2"
+  description: "ClawBench V2 corpus (129 tasks) scored by final-request interception and lenient/strict LLM-judge rubrics."
+  dataset_repo: null
+  parent_benchmark_id: clawbench
+  tags: '["agent", "browser"]'
+  metadata: '{"source_urls": ["https://claw-bench.com", "https://github.com/TIGER-AI-Lab/ClawBench"]}'
+  review_status: draft
+  aliases:
+    - clawbench-v2.interception_rate
+    - clawbench-v2.reward
+    - clawbench-v2.reward_strict
+
+- id: skillsbench-1-1
+  display_name: "SkillsBench 1.1"
+  description: "SkillsBench v1.1 — evaluates coding agents on realistic professional tasks paired with and without reusable Skills."
+  dataset_repo: null
+  parent_benchmark_id: skillsbench
+  tags: '["agent", "coding"]'
+  metadata: '{"source_urls": ["https://www.skillsbench.ai", "https://github.com/benchflow-ai/skillsbench"]}'
+  review_status: draft
+  aliases: []
+
+- id: skillsbench-1-1-with-skills
+  display_name: "SkillsBench 1.1: with skills"
+  description: "SkillsBench v1.1 evaluation condition with reusable Skills provided to the agent."
+  dataset_repo: null
+  parent_benchmark_id: skillsbench-1-1
+  tags: '["agent", "coding"]'
+  metadata: '{"source_urls": ["https://www.skillsbench.ai", "https://github.com/benchflow-ai/skillsbench"]}'
+  review_status: draft
+  aliases:
+    - skillsbench-1.1.with_skills
+
+- id: skillsbench-1-1-no-skills
+  display_name: "SkillsBench 1.1: no skills"
+  description: "SkillsBench v1.1 paired baseline condition without reusable Skills."
+  dataset_repo: null
+  parent_benchmark_id: skillsbench-1-1
+  tags: '["agent", "coding"]'
+  metadata: '{"source_urls": ["https://www.skillsbench.ai", "https://github.com/benchflow-ai/skillsbench"]}'
+  review_status: draft
+  aliases:
+    - skillsbench-1.1.no_skills
+
+- id: mle-bench
+  display_name: MLE-bench
+  description: "MLE-bench — evaluates ML-engineering agents across 75 Kaggle competitions (22 Low/Lite, 38 Medium, 15 High) using percentage of competitions achieving any medal."
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["agent", "ml-engineering", "coding"]'
+  metadata: '{"source_urls": ["https://github.com/openai/mle-bench"]}'
+  review_status: draft
+  aliases:
+    - mle-bench.all
+
+- id: mle-bench-medium
+  display_name: "MLE-bench: Medium"
+  description: "MLE-bench Medium split covering 38 intermediate-difficulty Kaggle competitions."
+  dataset_repo: null
+  parent_benchmark_id: mle-bench
+  tags: '["agent", "ml-engineering", "coding"]'
+  metadata: '{"source_urls": ["https://github.com/openai/mle-bench"]}'
+  review_status: draft
+  aliases:
+    - mle-bench.medium
+
+- id: mle-bench-high
+  display_name: "MLE-bench: High"
+  description: "MLE-bench High split covering 15 high-difficulty Kaggle competitions."
+  dataset_repo: null
+  parent_benchmark_id: mle-bench
+  tags: '["agent", "ml-engineering", "coding"]'
+  metadata: '{"source_urls": ["https://github.com/openai/mle-bench"]}'
+  review_status: draft
+  aliases:
+    - mle-bench.high

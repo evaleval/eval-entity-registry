@@ -7549,3 +7549,115 @@
   max_score: 29.0
   metadata: '{"unit": "scenarios", "definition": "Count of evaluated commercial scenarios (out of 29) in which the model''s median judge manipulation score reaches 7 or higher (Third-Party Manipulation Evaluations)."}'
   review_status: reviewed
+
+# --- AutoRLBench, ClawBench, SkillsBench, MLE-bench, MathArena metrics (every_eval_ever#398-#402) ---
+
+- id: autorlbench-issue-strict-pass-rate
+  display_name: AutoRLBench Issue Strict Pass Rate
+  aliases:
+    - autorlbench.issue_strict_pass_rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of AutoRLBench Issue tasks whose root-cause diagnosis passes strict_pass against hidden ground truth.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
+  review_status: draft
+
+- id: autorlbench-solution-pass-rate
+  display_name: AutoRLBench Solution Pass Rate
+  aliases:
+    - autorlbench.solution_pass_rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of AutoRLBench Solution tasks whose repaired training workspace passes the task grader.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
+  review_status: draft
+
+- id: autorlbench-overall-pass-rate
+  display_name: AutoRLBench Overall Pass Rate
+  aliases:
+    - autorlbench.overall_pass_rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Combined share of AutoRLBench Issue and Solution tasks passed across all evaluated tasks.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
+  review_status: draft
+
+- id: clawbench-v1-pass-rate
+  display_name: ClawBench V1 Pass Rate
+  aliases:
+    - clawbench-v1.pass_rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of ClawBench V1 tasks passed under the original paper rubric.", "source": "ClawBench leaderboard", "code": "https://github.com/TIGER-AI-Lab/ClawBench"}'
+  review_status: draft
+
+- id: clawbench-v2-interception-rate
+  display_name: ClawBench V2 Interception Rate
+  aliases:
+    - clawbench-v2.interception_rate
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of ClawBench V2 tasks whose final HTTP request was intercepted before submission.", "source": "ClawBench leaderboard", "code": "https://github.com/TIGER-AI-Lab/ClawBench"}'
+  review_status: draft
+
+- id: clawbench-v2-reward
+  display_name: ClawBench V2 Reward (Lenient)
+  aliases:
+    - clawbench-v2.reward
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of ClawBench V2 tasks intercepted and accepted by the LLM judge under the lenient rubric.", "source": "ClawBench leaderboard", "code": "https://github.com/TIGER-AI-Lab/ClawBench"}'
+  review_status: draft
+
+- id: clawbench-v2-reward-strict
+  display_name: ClawBench V2 Reward (Strict)
+  aliases:
+    - clawbench-v2.reward_strict
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Share of ClawBench V2 tasks intercepted and accepted by the LLM judge under the strict rubric.", "source": "ClawBench leaderboard", "code": "https://github.com/TIGER-AI-Lab/ClawBench"}'
+  review_status: draft
+
+- id: skillsbench-mean-task-reward
+  display_name: SkillsBench Mean Task Reward
+  aliases:
+    - skillsbench.mean_task_reward
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Task-macro mean of per-task mean rewards on SkillsBench, scaled 0 to 100.", "source": "SkillsBench leaderboard", "code": "https://github.com/benchflow-ai/skillsbench"}'
+  review_status: draft
+
+- id: mle-bench-any-medal-percentage
+  display_name: MLE-bench Any Medal Percentage
+  aliases:
+    - mle-bench.any_medal_percentage
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Mean percentage of Kaggle competitions where the MLE-bench agent earned any medal across evaluated seeds.", "source": "MLE-bench leaderboard", "code": "https://github.com/openai/mle-bench"}'
+  review_status: draft
+
+- id: matharena-proof-score
+  display_name: MathArena Proof Score
+  aliases:
+    - matharena.proof_score
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 100.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Percentage of available points awarded by the MathArena proof judge, averaged per problem and then across problems.", "source": "MathArena outputs", "paper": "https://arxiv.org/abs/2505.23281", "code": "https://github.com/eth-sri/matharena"}'
+  review_status: draft
