@@ -29734,3 +29734,44 @@
   aliases:
     - euaio_thirdparty
     - Prolific Deployer Manipulation
+
+# --- MemoryAgentBench FactConsolidation tasks ---
+- id: memoryagentbench
+  display_name: MemoryAgentBench
+  description: MemoryAgentBench evaluates memory agents across accurate retrieval, test-time learning, long-range understanding, and selective forgetting.
+  dataset_repo: ai-hyz/MemoryAgentBench
+  parent_benchmark_id: null
+  tags: '["llm-agents", "memory", "benchmark"]'
+  metadata: '{"source_urls": ["https://arxiv.org/abs/2507.05257v4", "https://huggingface.co/datasets/ai-hyz/MemoryAgentBench"], "paper_version": "v4", "dataset_license": "MIT"}'
+  review_status: draft
+  aliases:
+    - MemoryAgentBench
+    - ai-hyz/MemoryAgentBench
+
+- id: memoryagentbench-factcon-sh
+  preferred_metric: accuracy
+  display_name: MemoryAgentBench FactConsolidation-SH
+  description: Single-hop FactConsolidation task in MemoryAgentBench. It evaluates direct factual recall after later counterfactual facts supersede earlier facts. Accuracy uses substring exact match (SubEM).
+  dataset_repo: ai-hyz/MemoryAgentBench
+  parent_benchmark_id: memoryagentbench
+  tags: '["llm-agents", "memory", "benchmark"]'
+  metadata: '{"source_urls": ["https://arxiv.org/abs/2507.05257v4", "https://huggingface.co/datasets/ai-hyz/MemoryAgentBench"], "paper_version": "v4", "dataset_license": "MIT", "competency": "selective_forgetting"}'
+  review_status: draft
+  aliases:
+    - FactConsolidation-SH
+    - FactCon-SH
+    - FC-SH
+
+- id: memoryagentbench-factcon-mh
+  preferred_metric: accuracy
+  display_name: MemoryAgentBench FactConsolidation-MH
+  description: Multi-hop FactConsolidation task in MemoryAgentBench. It evaluates reasoning across multiple facts after later counterfactual facts supersede earlier facts. Accuracy uses substring exact match (SubEM).
+  dataset_repo: ai-hyz/MemoryAgentBench
+  parent_benchmark_id: memoryagentbench
+  tags: '["llm-agents", "memory", "benchmark"]'
+  metadata: '{"source_urls": ["https://arxiv.org/abs/2507.05257v4", "https://huggingface.co/datasets/ai-hyz/MemoryAgentBench"], "paper_version": "v4", "dataset_license": "MIT", "competency": "selective_forgetting"}'
+  review_status: draft
+  aliases:
+    - FactConsolidation-MH
+    - FactCon-MH
+    - FC-MH
