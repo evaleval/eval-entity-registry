@@ -62,6 +62,8 @@ def resolver() -> Resolver:
         ("autorlbench.solution_pass_rate", "metric", "autorlbench-solution-pass-rate"),
         ("autorlbench-overall-pass-rate", "metric", "autorlbench-overall-pass-rate"),
         ("autorlbench.overall_pass_rate", "metric", "autorlbench-overall-pass-rate"),
+        ("autorlbench.overall_tier_mean", "metric", "autorlbench-overall-tier-mean"),
+        ("autorlbench-overall-tier-mean", "metric", "autorlbench-overall-tier-mean"),
         ("clawbench-v1-pass-rate", "metric", "clawbench-v1-pass-rate"),
         ("clawbench-v1.pass_rate", "metric", "clawbench-v1-pass-rate"),
         ("clawbench-v2-interception-rate", "metric", "clawbench-v2-interception-rate"),

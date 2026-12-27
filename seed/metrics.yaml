@@ -7572,7 +7572,18 @@
   lower_is_better: false
   min_score: 0.0
   max_score: 1.0
-  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Combined share of AutoRLBench Issue and Solution tasks passed across all evaluated tasks.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Combined share of AutoRLBench Issue and Solution tasks passed across all evaluated tasks. The leaderboard''s overall score before 2026-12-24.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
+  review_status: draft
+
+- id: autorlbench-overall-tier-mean
+  display_name: AutoRLBench Overall Tier Mean
+  aliases:
+    - autorlbench.overall_tier_mean
+  score_type: continuous
+  lower_is_better: false
+  min_score: 0.0
+  max_score: 1.0
+  metadata: '{"kind": "dataset_specific", "confidence": "high", "definition": "Mean of the AutoRLBench Issue and Solution avg@3 scores, each tier weighted equally. The leaderboard''s overall score since 2026-12-24.", "source": "AutoRLBench leaderboard", "code": "https://github.com/Thinking-Space/AutoRLBench"}'
   review_status: draft
 
 - id: clawbench-v1-pass-rate

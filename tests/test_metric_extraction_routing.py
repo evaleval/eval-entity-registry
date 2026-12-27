@@ -305,6 +305,8 @@ KNOWN_EXTRACTION_MISROUTES = frozenset({
     ("autorlbench-solution-pass-rate", "autorlbench.solution_pass_rate"),
     ("autorlbench-overall-pass-rate", "AutoRLBench Overall Pass Rate"),
     ("autorlbench-overall-pass-rate", "autorlbench.overall_pass_rate"),
+    ("autorlbench-overall-tier-mean", "AutoRLBench Overall Tier Mean"),
+    ("autorlbench-overall-tier-mean", "autorlbench.overall_tier_mean"),
     ("clawbench-v1-pass-rate", "ClawBench V1 Pass Rate"),
     ("clawbench-v1-pass-rate", "clawbench-v1.pass_rate"),
     ("clawbench-v2-interception-rate", "ClawBench V2 Interception Rate"),
