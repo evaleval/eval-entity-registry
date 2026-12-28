@@ -29745,7 +29745,6 @@
   metadata: '{"source_urls": ["https://arxiv.org/abs/2507.05257v4", "https://huggingface.co/datasets/ai-hyz/MemoryAgentBench"], "paper_version": "v4", "dataset_license": "MIT"}'
   review_status: draft
   aliases:
-    - MemoryAgentBench
     - ai-hyz/MemoryAgentBench
 
 - id: memoryagentbench-factcon-sh
@@ -29759,8 +29758,10 @@
   review_status: draft
   aliases:
     - FactConsolidation-SH
-    - FactCon-SH
-    - FC-SH
+  scoped_aliases:
+    memoryagentbench:
+      - FactCon-SH
+      - FC-SH
 
 - id: memoryagentbench-factcon-mh
   preferred_metric: accuracy
@@ -29773,5 +29774,7 @@
   review_status: draft
   aliases:
     - FactConsolidation-MH
-    - FactCon-MH
-    - FC-MH
+  scoped_aliases:
+    memoryagentbench:
+      - FactCon-MH
+      - FC-MH

@@ -126,3 +126,12 @@
   fork_url: null
   metadata: '{"org": "cordademocracy", "code_repo": "https://github.com/cordademocracy/Polistemics"}'
   review_status: draft
+
+- id: memoryagentbench
+  display_name: MemoryAgentBench
+  # EEE can join the library name to its reported version.
+  aliases: ["HUST-AI-HYZ/MemoryAgentBench", "memoryagentbench unknown"]
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/HUST-AI-HYZ/MemoryAgentBench", "paper_url": "https://arxiv.org/abs/2507.05257v4"}'
+  review_status: draft
