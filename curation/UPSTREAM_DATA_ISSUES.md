@@ -60,6 +60,13 @@ remove the corresponding local override and this entry.
     or when the generator gains display/id size-consistency hygiene.
   - **Action: flag to models.dev to correct the catalog label.**
 
+- **`xai/grok-4`** — models.dev lists `release_date: '2024-07-09'` (one year
+  early); xAI's official launch page and release notes date Grok 4 to
+  `2025-07-09`.
+  - Local handling: override `release_date` to `2025-07-09`
+    (`upstream_corrections.yaml`).
+  - **Action: flag to models.dev to correct the release date.**
+
 - **Vendor-prefix noise (`alibaba/cogview4`, `openai/wizardlm-2-8x22b`)** —
   models.dev keys some models under a vendor that did not make them: CogView4 is
   ZhipuAI/Z.AI (real repo `THUDM/CogView4-6B`), and WizardLM-2 is Microsoft, not
