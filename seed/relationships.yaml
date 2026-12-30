@@ -556,6 +556,11 @@ relationships:
     relationship_type: version_of
     is_confirmed: true
 
+  - entity_a: finance-agent-v2-1
+    entity_b: finance-agent-v2
+    relationship_type: version_of
+    is_confirmed: true
+
   - entity_a: terminal-bench-2-1
     entity_b: terminal-bench-2
     relationship_type: version_of
