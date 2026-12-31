@@ -73,8 +73,9 @@ def _table_with_pending(registry_store: RegistryStore, name: str) -> "pd.DataFra
 
 
 def _build_alias_store(registry_store: RegistryStore) -> AliasStore:
-    """Build an AliasStore from the registry's in-memory aliases table."""
-    aliases_df = registry_store.table("aliases")
+    """Build an AliasStore from the registry's in-memory aliases table,
+    pending rows overlaid so unflushed aliases are immediately visible."""
+    aliases_df = _table_with_pending(registry_store, "aliases")
     return AliasStore(aliases_df, read_only=True)
 
 
@@ -135,7 +136,9 @@ class ResolutionService:
         self.store = registry_store
         self._resolver: Optional[Resolver] = None
         # Duplicate strings ("Accuracy" appears in every record) skip the chain.
-        self._resolve_cache: dict[tuple[str, str, Optional[str]], dict] = {}
+        self._resolve_cache: dict[tuple[str, str, Optional[str], str], dict] = {}
+        self._cache_lock = threading.Lock()
+        self._cache_generation = 0
         # Hub-stats indices snapshot the aliases / orgs tables; cleared by
         # `invalidate_resolver()` so later lookups see just-added canonicals.
         # The lock guards the lazy build under FastAPI's threadpool.
@@ -151,24 +154,31 @@ class ResolutionService:
         self._hf_id_verifier = HfIdVerifier(index_provider=self._build_hf_id_index)
 
     def _get_resolver(self) -> Resolver:
-        if self._resolver is None:
+        resolver = self._resolver
+        if resolver is None:
             alias_store = _build_alias_store(self.store)
             canonical_store = _build_canonical_store(self.store)
             config = ResolverConfig(threshold=settings.resolver_auto_merge_threshold)
-            self._resolver = Resolver(
+            resolver = Resolver(
                 alias_store, config, canonical_store=canonical_store,
                 hf_id_checker=self._hf_id_verifier.check,
             )
-        return self._resolver
+            self._resolver = resolver
+        return resolver
 
-    def invalidate_resolver(self) -> None:
+    def invalidate_resolver(self) -> int:
         """Force a resolver rebuild after alias or entity changes. Also clears
-        the hub-stats indices so a child seen later in the same run can
-        resolve its `baseModels` parent to a just-created draft."""
-        self._resolver = None
+        the resolve memoization cache and hub-stats indices so later lookups
+        see updated aliases, entities, and just-created drafts."""
+        with self._cache_lock:
+            self._cache_generation += 1
+            self._resolve_cache.clear()
+            self._resolver = None
+            gen = self._cache_generation
         with self._hub_stats_indices_lock:
             self._hub_stats_indices = None
             self._hf_id_index = None
+        return gen
 
     def resolve(
         self,
@@ -190,8 +200,10 @@ class ResolutionService:
             return _no_match_result()
 
         cache_key = (raw_value, entity_type, source_config, mode)
-        if not rerun and cache_key in self._resolve_cache:
-            return self._resolve_cache[cache_key]
+        with self._cache_lock:
+            gen = self._cache_generation
+            if not rerun and cache_key in self._resolve_cache:
+                return self._resolve_cache[cache_key]
 
         # Read-only: no side effects. The HF id check runs inside the chain,
         # so a real-but-unminted HF id resolves to itself without minting.
@@ -204,7 +216,7 @@ class ResolutionService:
                 _result_to_dict(result, created_new=False)
                 if result.canonical_id is not None else _no_match_result()
             )
-            self._memoize(cache_key, result_dict)
+            self._memoize(cache_key, result_dict, generation=gen)
             return result_dict
 
         # An existing alias is not served from the alias row: it carries only
@@ -258,7 +270,7 @@ class ResolutionService:
                     )
                 if prefetched is None:
                     result_dict = _result_to_dict(enriched, created_new=False)
-                    self._memoize(cache_key, result_dict)
+                    self._memoize(cache_key, result_dict, generation=gen)
                     return result_dict
 
         resolver = self._get_resolver()
@@ -274,10 +286,11 @@ class ResolutionService:
                 _result_to_dict(result, created_new=False)
                 if result.canonical_id is not None else _no_match_result()
             )
-            self._memoize(cache_key, result_dict)
+            self._memoize(cache_key, result_dict, generation=gen)
             return result_dict
 
         created_new = False
+        auto_resolved = False
         alias_status = "auto"
 
         if result.canonical_id is not None and result.hf_attested_unregistered:
@@ -294,17 +307,19 @@ class ResolutionService:
             else:
                 # Mint under the checker's HF-true id, never a slugified
                 # re-derivation, so no alias or eval_results row dangles.
-                canonical_id = self._auto_create_entity(
+                canonical_id, created_new = self._auto_create_or_reuse_entity(
                     entity_type, raw_value, preset_hf_id=result.canonical_id
                 )
-                created_new = True
+                auto_resolved = True
         elif result.canonical_id is not None:
             canonical_id = result.canonical_id
             alias_status = "auto"
         else:
-            canonical_id = self._auto_create_entity(entity_type, raw_value)
+            canonical_id, created_new = self._auto_create_or_reuse_entity(
+                entity_type, raw_value
+            )
             alias_status = "uncertain"
-            created_new = True
+            auto_resolved = True
 
         strategy_used = result.strategy if result.canonical_id else "auto_draft"
 
@@ -391,13 +406,13 @@ class ResolutionService:
 
         # A new entity changes the alias index and the canonical-store snapshot.
         if created_new:
-            self.invalidate_resolver()
+            gen = self.invalidate_resolver()
 
         # On a match `result` already carries the leaf and its metadata, and
         # `build_result` from the id alone would lose the leaf. On auto-create
-        # the new canonical is the leaf; it may still sit in the pending
-        # buffer, so a missed review_status is forced to 'draft'.
-        if created_new:
+        # (or reuse via auto-create), build from the resolved canonical id; an
+        # unflushed draft may still miss review_status, so default to 'draft'.
+        if auto_resolved:
             resolver = self._get_resolver()
             enriched = resolver.build_result(
                 raw_value, entity_type, source_config,
@@ -408,10 +423,15 @@ class ResolutionService:
         result_dict = _result_to_dict(enriched, created_new=created_new)
         if created_new and result_dict.get("review_status") is None:
             result_dict["review_status"] = "draft"
-        self._memoize(cache_key, result_dict)
+        self._memoize(cache_key, result_dict, generation=gen)
         return result_dict
 
-    def _memoize(self, cache_key: tuple, result_dict: dict) -> None:
+    def _memoize(
+        self,
+        cache_key: tuple,
+        result_dict: dict,
+        generation: Optional[int] = None,
+    ) -> None:
         """Memoize for duplicate raw values. A no_match for an HF-shaped model
         value is not memoized: the HF id checker may confirm it later
         (negative-TTL expiry, index refresh, breaker close)."""
@@ -422,13 +442,17 @@ class ResolutionService:
             and self._looks_like_hf_id(raw_value)
         ):
             return
-        self._resolve_cache[cache_key] = result_dict
+        with self._cache_lock:
+            if generation is not None and self._cache_generation != generation:
+                return
+            self._resolve_cache[cache_key] = result_dict
 
     def _find_case_variant_model(self, hf_id: str) -> Optional[str]:
         """Registered canonical model id equal to `hf_id` up to casing, or
-        None. Linear scan; only reached on the rare attested-but-unregistered path."""
-        df = self.store.table("canonical_models")
-        if df is None or df.empty:
+        None. Scans pending rows too so an unflushed draft is reused rather
+        than duplicated."""
+        df = _table_with_pending(self.store, "canonical_models")
+        if df is None or df.empty or "id" not in df.columns:
             return None
         lower = hf_id.lower()
         for existing_id in df["id"]:
@@ -451,6 +475,14 @@ class ResolutionService:
     def _auto_create_entity(
         self, entity_type: str, raw_value: str, preset_hf_id: Optional[str] = None,
     ) -> str:
+        candidate_id, _ = self._auto_create_or_reuse_entity(
+            entity_type, raw_value, preset_hf_id=preset_hf_id,
+        )
+        return candidate_id
+
+    def _auto_create_or_reuse_entity(
+        self, entity_type: str, raw_value: str, preset_hf_id: Optional[str] = None,
+    ) -> tuple[str, bool]:
         table = _ENTITY_TABLE[entity_type]
 
         # Hub-stats runs before id finalisation because it may return the
@@ -493,9 +525,17 @@ class ResolutionService:
             else:
                 display = raw_value
 
-        df = self.store.table(table)
-        if (df["id"] == candidate_id).any():
-            candidate_id = f"{candidate_id}-{str(uuid.uuid4())[:8]}"
+        df = _table_with_pending(self.store, table)
+        if not df.empty and "id" in df.columns:
+            existing = df[df["id"] == candidate_id]
+            if not existing.empty:
+                existing_display = existing.iloc[0].get("display_name")
+                if (
+                    isinstance(existing_display, str)
+                    and existing_display.strip().lower() == display.strip().lower()
+                ):
+                    return candidate_id, False
+                candidate_id = f"{candidate_id}-{str(uuid.uuid4())[:8]}"
 
         base = {
             "id": candidate_id,
@@ -568,7 +608,7 @@ class ResolutionService:
             })
 
         queries.upsert_entity(self.store, table, base, buffered=True)
-        return candidate_id
+        return candidate_id, True
 
     def _maybe_infer_family_parent(
         self, base: dict, raw_value: str, candidate_id: str,
@@ -736,8 +776,8 @@ class ResolutionService:
                 return self._hub_stats_indices
             from eval_entity_registry.services.hub_stats import normalize as _hsnorm
 
-            aliases_df = self.store.table("aliases")
-            models_df = self.store.table("canonical_models")
+            aliases_df = _table_with_pending(self.store, "aliases")
+            models_df = _table_with_pending(self.store, "canonical_models")
 
             a2c: dict[str, str] = {}
             # Canonical ids first: an id outranks another canonical's alias on
@@ -812,14 +852,15 @@ class ResolutionService:
         column, so the curated alias tier reaches the live path too."""
         from eval_entity_resolver.fold import build_org_dev_map_from_store
 
-        adf = self.store.table("aliases")
+        adf = _table_with_pending(self.store, "aliases")
         org_alias_pairs = (
             zip(adf[adf["entity_type"] == "org"]["raw_value"],
                 adf[adf["entity_type"] == "org"]["canonical_id"])
             if adf is not None and not adf.empty else []
         )
+        orgs_df = _table_with_pending(self.store, "canonical_orgs")
         return build_org_dev_map_from_store(
-            self.store.table("canonical_orgs").to_dict("records"), org_alias_pairs
+            orgs_df.to_dict("records"), org_alias_pairs
         )
 
     def _ensure_hf_org(self, org_id: Optional[str]) -> None:
@@ -828,8 +869,8 @@ class ResolutionService:
         the row exists. Mirrors the `orgs.generated.yaml` shape."""
         if not org_id or settings.read_only:
             return
-        orgs_df = self.store.table("canonical_orgs")
-        if (orgs_df["id"] == org_id).any():
+        orgs_df = _table_with_pending(self.store, "canonical_orgs")
+        if not orgs_df.empty and (orgs_df["id"] == org_id).any():
             return
         now = _now()
         queries.upsert_entity(
@@ -873,7 +914,9 @@ class ResolutionService:
         entity_type: str,
         source_config: Optional[str],
     ) -> Optional[str]:
-        df = self.store.table("aliases")
+        df = _table_with_pending(self.store, "aliases")
+        if df.empty:
+            return None
         mask = (df["raw_value"] == raw_value) & (df["entity_type"] == entity_type)
         if source_config:
             mask = mask & (df["source_config"] == source_config)

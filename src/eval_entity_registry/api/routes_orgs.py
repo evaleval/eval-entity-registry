@@ -1,9 +1,12 @@
 import json
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from eval_entity_registry.api.deps import writable as _writable
+from eval_entity_registry.api.deps import (
+    invalidate_resolver as _invalidate_resolver,
+    writable as _writable,
+)
 from eval_entity_registry.api.schemas import OrgCreate, OrgPatch, ReviewStatus
 from eval_entity_registry.store.hf_store import get_store, RegistryStore
 from eval_entity_registry.store import queries
@@ -59,13 +62,17 @@ def get_org(org_id: str, store: RegistryStore = Depends(get_store)):
 
 
 @router.post("/orgs", status_code=201, dependencies=_writable)
-def create_org(body: OrgCreate, store: RegistryStore = Depends(get_store)):
-    return _decode(queries.upsert_entity(store, "canonical_orgs", _encode(body.model_dump())))
+def create_org(body: OrgCreate, request: Request, store: RegistryStore = Depends(get_store)):
+    result = _decode(queries.upsert_entity(store, "canonical_orgs", _encode(body.model_dump())))
+    _invalidate_resolver(request)
+    return result
 
 
 @router.patch("/orgs/{org_id}", dependencies=_writable)
-def patch_org(org_id: str, body: OrgPatch, store: RegistryStore = Depends(get_store)):
+def patch_org(org_id: str, body: OrgPatch, request: Request, store: RegistryStore = Depends(get_store)):
     _get_or_404(store, org_id)
     data = {k: v for k, v in body.model_dump().items() if v is not None}
     data["id"] = org_id
-    return _decode(queries.upsert_entity(store, "canonical_orgs", _encode(data)))
+    result = _decode(queries.upsert_entity(store, "canonical_orgs", _encode(data)))
+    _invalidate_resolver(request)
+    return result

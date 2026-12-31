@@ -534,6 +534,7 @@ def get_alias(
         return None
 
     df = store.table("aliases")
+    pending = _get_pending(store, "aliases")
     mask = (
         (df["raw_value"] == raw_value)
         & (df["entity_type"] == entity_type)
@@ -543,9 +544,25 @@ def get_alias(
         scoped = df[mask & (df["source_config"] == source_config)]
         if not scoped.empty:
             return _row_to_dict(scoped.iloc[0])
+        for p in pending:
+            if (
+                p.get("entity_type") == entity_type
+                and p.get("raw_value") == raw_value
+                and _source_config_key(p.get("source_config")) == source_config
+                and p.get("status") != "rejected"
+            ):
+                return dict(p)
     global_ = df[mask & df["source_config"].isna()]
     if not global_.empty:
         return _row_to_dict(global_.iloc[0])
+    for p in pending:
+        if (
+            p.get("entity_type") == entity_type
+            and p.get("raw_value") == raw_value
+            and _source_config_key(p.get("source_config")) is None
+            and p.get("status") != "rejected"
+        ):
+            return dict(p)
     return None
 
 
@@ -620,14 +637,25 @@ def add_alias(store: RegistryStore, data: dict, buffered: bool = False) -> dict:
 
 def update_alias(store: RegistryStore, alias_id: str, updates: dict) -> Optional[dict]:
     df = store.table("aliases")
-    if not (df["id"] == alias_id).any():
-        return None
-    for col, val in updates.items():
-        if col in df.columns:
-            df.loc[df["id"] == alias_id, col] = val
-    df.loc[df["id"] == alias_id, "updated_at"] = _now()
-    store.set_table("aliases", df)
-    updated = _row_to_dict(df[df["id"] == alias_id].iloc[0])
+    if (df["id"] == alias_id).any():
+        for col, val in updates.items():
+            if col in df.columns:
+                df.loc[df["id"] == alias_id, col] = val
+        df.loc[df["id"] == alias_id, "updated_at"] = _now()
+        store.set_table("aliases", df)
+        updated = _row_to_dict(df[df["id"] == alias_id].iloc[0])
+    else:
+        updated = None
+        for p in _get_pending(store, "aliases"):
+            if p.get("id") == alias_id:
+                for col, val in updates.items():
+                    if col in df.columns or col in p:
+                        p[col] = val
+                p["updated_at"] = _now()
+                updated = dict(p)
+                break
+        if updated is None:
+            return None
     # Keep a built index in sync so a follow-up lookup does not see stale data.
     if _alias_index:
         key = (

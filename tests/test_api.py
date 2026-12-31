@@ -201,3 +201,82 @@ class TestNonFiniteBounds:
         r = client.post("/api/v1/metrics", content=b"[1e400]",
                         headers={"content-type": "application/json"})
         assert r.status_code == 422, r.text
+
+
+class TestMutationInvalidatesResolverCache:
+    def test_patch_benchmark_invalidates_cached_resolution(self, client, fresh_store):
+        from eval_entity_registry.store import queries
+
+        created = client.post("/api/v1/benchmarks", json={
+            "id": "cached-bench",
+            "display_name": "Cached Bench",
+            "review_status": "draft",
+        })
+        assert created.status_code == 201
+        queries.add_alias(fresh_store, {
+            "raw_value": "Cached Bench",
+            "entity_type": "benchmark",
+            "canonical_id": "cached-bench",
+            "source_config": None,
+            "source_field": None,
+            "status": "auto",
+            "strategy": "exact",
+            "confidence": 1.0,
+            "notes": None,
+        })
+
+        r1 = client.post("/api/v1/resolve", json={
+            "raw_value": "Cached Bench",
+            "entity_type": "benchmark",
+        })
+        assert r1.status_code == 200
+        assert r1.json()["review_status"] == "draft"
+
+        patched = client.patch("/api/v1/benchmarks/cached-bench", json={
+            "review_status": "reviewed",
+        })
+        assert patched.status_code == 200
+
+        r2 = client.post("/api/v1/resolve", json={
+            "raw_value": "Cached Bench",
+            "entity_type": "benchmark",
+        })
+        assert r2.status_code == 200
+        assert r2.json()["review_status"] == "reviewed"
+
+    def test_patch_alias_invalidates_cached_resolution(self, client, fresh_store):
+        from eval_entity_registry.store import queries
+
+        client.post("/api/v1/benchmarks", json={"id": "bench-old", "display_name": "Old"})
+        client.post("/api/v1/benchmarks", json={"id": "bench-new", "display_name": "New"})
+        alias = queries.add_alias(fresh_store, {
+            "raw_value": "AliasTarget",
+            "entity_type": "benchmark",
+            "canonical_id": "bench-old",
+            "source_config": None,
+            "source_field": None,
+            "status": "auto",
+            "strategy": "exact",
+            "confidence": 1.0,
+            "notes": None,
+        })
+
+        r1 = client.post("/api/v1/resolve", json={
+            "raw_value": "AliasTarget",
+            "entity_type": "benchmark",
+        })
+        assert r1.status_code == 200
+        assert r1.json()["canonical_id"] == "bench-old"
+
+        patched = client.patch(f"/api/v1/aliases/{alias['id']}", json={
+            "canonical_id": "bench-new",
+            "status": "confirmed",
+        })
+        assert patched.status_code == 200
+
+        r2 = client.post("/api/v1/resolve", json={
+            "raw_value": "AliasTarget",
+            "entity_type": "benchmark",
+        })
+        assert r2.status_code == 200
+        assert r2.json()["canonical_id"] == "bench-new"

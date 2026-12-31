@@ -370,3 +370,120 @@ class TestTier3Inference:
         r = svc.resolve("01-ai/yi-lightning", "model", None, None)
         assert r["created_new"] is True
         assert (r["parents"] or []) == []
+
+
+class TestPendingVisibilityAndCacheInvalidation:
+    def test_unflushed_pending_alias_visible_to_get_alias_and_alias_store(self):
+        from eval_entity_registry.services.resolution_service import _build_alias_store
+        from eval_entity_registry.store import queries
+
+        store = _fresh_store()
+        _seed_benchmark(store, "bench-a", "Bench A")
+        queries.add_alias(
+            store,
+            {
+                "raw_value": "Buffered Alias A",
+                "entity_type": "benchmark",
+                "canonical_id": "bench-a",
+                "source_config": "cfg1",
+                "source_field": None,
+                "status": "auto",
+                "strategy": "exact",
+                "confidence": 1.0,
+                "notes": None,
+            },
+            buffered=True,
+        )
+
+        found = queries.get_alias(store, "Buffered Alias A", "benchmark", "cfg1")
+        assert found is not None
+        assert found["canonical_id"] == "bench-a"
+
+        alias_store = _build_alias_store(store)
+        assert alias_store.lookup("Buffered Alias A", "benchmark", "cfg1") == "bench-a"
+
+    def test_find_case_variant_model_sees_unflushed_pending_draft(self):
+        from eval_entity_registry.store import queries
+
+        store = _fresh_store()
+        queries.upsert_entity(
+            store,
+            "canonical_models",
+            {
+                "id": "acme/my-model-7b",
+                "display_name": "My Model 7B",
+                "metadata": "{}",
+                "review_status": "draft",
+            },
+            buffered=True,
+        )
+        svc = ResolutionService(store)
+        assert svc._find_case_variant_model("Acme/My-Model-7B") == "acme/my-model-7b"
+
+    def test_auto_create_entity_slug_collision_in_pending_does_not_overwrite(self):
+        from eval_entity_registry.store import queries
+
+        store = _fresh_store()
+        svc = ResolutionService(store)
+        first_id = svc._auto_create_entity("benchmark", "Alpha_Bench")
+        second_id = svc._auto_create_entity("benchmark", "Alpha Bench!")
+
+        assert first_id != second_id
+        queries.flush_pending(store)
+        first_row = queries.get_entity(store, "canonical_benchmarks", first_id)
+        second_row = queries.get_entity(store, "canonical_benchmarks", second_id)
+        assert first_row is not None and first_row["display_name"] == "Alpha_Bench"
+        assert second_row is not None and second_row["display_name"] == "Alpha Bench!"
+
+    def test_resolve_reusing_existing_entity_sets_created_new_false(self):
+        from eval_entity_registry.store import queries
+
+        store = _fresh_store()
+        # Seed a pending canonical benchmark without an alias so resolve() reaches
+        # _auto_create_or_reuse_entity and finds the matching id + display_name.
+        queries.upsert_entity(
+            store,
+            "canonical_benchmarks",
+            {
+                "id": "gamma-bench",
+                "display_name": "Gamma Bench",
+                "description": None,
+                "dataset_repo": None,
+                "parent_benchmark_id": None,
+                "tags": "[]",
+                "metadata": "{}",
+                "review_status": "draft",
+            },
+            buffered=True,
+        )
+        svc = ResolutionService(store)
+        res = svc.resolve("Gamma Bench", "benchmark", None, None)
+        assert res["canonical_id"] == "gamma-bench"
+        assert res["created_new"] is False
+
+    def test_invalidate_resolver_clears_resolve_cache(self):
+        store = _fresh_store()
+        svc = ResolutionService(store)
+
+        miss = svc.resolve("LateSeedBench", "benchmark", None, None, mode="exact")
+        assert miss["canonical_id"] is None
+
+        _seed_benchmark(store, "late-seed-bench", "LateSeedBench")
+        svc.invalidate_resolver()
+
+        hit = svc.resolve("LateSeedBench", "benchmark", None, None, mode="exact")
+        assert hit["canonical_id"] == "late-seed-bench"
+
+    def test_concurrent_invalidation_blocks_stale_memoize(self):
+        store = _fresh_store()
+        svc = ResolutionService(store)
+        key = ("RaceBench", "benchmark", None, "exact")
+
+        gen_before = svc._cache_generation
+        svc.invalidate_resolver()
+        svc._memoize(key, {"canonical_id": None, "strategy": "no_match"}, generation=gen_before)
+        assert key not in svc._resolve_cache
+
+        gen_after = svc._cache_generation
+        svc._memoize(key, {"canonical_id": "race-bench", "strategy": "exact"}, generation=gen_after)
+        assert svc._resolve_cache[key]["canonical_id"] == "race-bench"
