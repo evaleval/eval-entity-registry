@@ -6553,13 +6553,6 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
-- id: Alibaba-DAMO-Academy
-  display_name: Alibaba-DAMO-Academy
-  hf_org: Alibaba-DAMO-Academy
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
 - id: Alicezrzhao
   display_name: Alicezrzhao
   hf_org: Alicezrzhao

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional
 
+from eval_entity_resolver.fold import _norm_org_key
 from eval_entity_resolver.models import looks_like_hf_id
 
 from eval_entity_registry.lib.model_identity import nearmiss_changes_identity
@@ -224,6 +225,7 @@ NOT_ON_THE_HUB = "not on the Hub"
 HELD_OUT = "held out by core.yaml"
 ANOTHER_MODEL = "the Hub answers with another model's repo"
 NAME_IN_USE = "the repo or its name already resolves to a model"
+OWNER_NAMED = "the repo's owner already resolves to another organisation"
 
 
 def is_held_out(model_id: str, hf_id: Optional[str], held_out: frozenset[str]) -> bool:
@@ -237,12 +239,28 @@ def model_already_named(hf_id: str, owner_of: Callable[[str], Optional[str]]) ->
     return owner_of(hf_id) or owner_of(hf_id.rpartition("/")[2])
 
 
+def owner_named_otherwise(
+    hf_id: str, hf_to_dev: dict[str, str], org_of: Callable[[str], Optional[str]]
+) -> Optional[str]:
+    """The organisation the tables already resolve the owner of Hub repo
+    `hf_id` to, when it is not the one the generators give the repo: its
+    curated developer (`hf_to_dev`), else the owner itself. `org_of` is the
+    resolver's exact or normalized answer over those tables."""
+    owner = hf_id.partition("/")[0]
+    named = org_of(owner)
+    given = hf_to_dev.get(owner.lower(), owner)
+    if named is None or _norm_org_key(named) == _norm_org_key(given):
+        return None
+    return named
+
+
 def why_not_recorded(
     model_id: str,
     hf_id: Optional[str],
     hf_to_dev: dict[str, str],
     held_out: frozenset[str],
     owner_of: Callable[[str], Optional[str]],
+    org_of: Callable[[str], Optional[str]],
 ) -> Optional[str]:
     """None when `model_id` names a Hub repo that is new to the registry, else
     the reason the id is left unresolved.
@@ -256,7 +274,10 @@ def why_not_recorded(
     repo core.yaml drops is a curator's decision. A repo the tables already
     answer for, by its id or by its bare name, is an existing entry's second
     name, its re-upload or its namesake: minting it would add a duplicate or
-    take that name from the entry, and which it is needs a curator."""
+    take that name from the entry, and which it is needs a curator. A repo
+    whose owner the tables already resolve to another organisation would be
+    minted under a second organisation for that developer: its owner is one
+    alias in `seed/orgs.yaml` away from the curated one."""
     if hf_id is None:
         return NOT_ON_THE_HUB
     if is_held_out(model_id, hf_id, held_out):
@@ -265,6 +286,8 @@ def why_not_recorded(
         return ANOTHER_MODEL
     if model_already_named(hf_id, owner_of):
         return NAME_IN_USE
+    if owner_named_otherwise(hf_id, hf_to_dev, org_of):
+        return OWNER_NAMED
     return None
 
 

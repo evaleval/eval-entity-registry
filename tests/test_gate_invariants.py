@@ -542,6 +542,26 @@ def test_no_separator_split_orgs(orgs_df):
     assert split == {}, f"{len(split)} separator/case-split org group(s): {list(split.values())[:8]}"
 
 
+def test_no_org_id_is_a_curated_orgs_name(orgs_df, hf_to_dev):
+    """No org id outside the curated map equals a curated org's id, `hf_org`
+    or alias once case and separators are collapsed (`Alibaba-DAMO-Academy`
+    beside alibaba's "Alibaba DAMO Academy"): the resolver's normalized tier
+    reads the two as one developer, so the second row splits it. List the
+    spelling in that org's `aliases`, or in seed/orgs_distinct_allowlist.yaml
+    when the uploader is verified distinct."""
+    allow_path = REGISTRY_ROOT / "seed" / "orgs_distinct_allowlist.yaml"
+    allow = set(yaml.safe_load(allow_path.read_text()) or []) if allow_path.exists() else set()
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", str(x).lower())
+    curated: dict = defaultdict(set)
+    for name, org_id in hf_to_dev.items():
+        curated[norm(name)].add(org_id)
+    split = {
+        str(oid): sorted(curated[norm(oid)]) for oid in orgs_df["id"]
+        if str(oid).lower() not in hf_to_dev and str(oid) not in allow and curated.get(norm(oid))
+    }
+    assert split == {}, f"{len(split)} org id(s) that a curated org already names: {split}"
+
+
 def test_no_real_hf_id_duplicated_by_slug(models_df):
     """A real HF id must never be duplicated by a non-real folded/slug variant
     (`alibaba/qwen-2-5-7b-instruct`). Two distinct real repos that normalize

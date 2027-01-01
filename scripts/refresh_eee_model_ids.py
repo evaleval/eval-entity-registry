@@ -97,8 +97,9 @@ def _moved_since(before: Path, resolver, ids: dict[str, list[str]]) -> list[tupl
 
 def _report_left(left: dict[str, list[str]], ids: dict[str, list[str]], named: dict[str, str]) -> None:
     """Ids left unresolved, by the reason and then by the collections that
-    carry them, most ids first. An id in `named` is listed with the canonical
-    that already answers for its repo: each is one alias or one entry away."""
+    carry them, most ids first. An id in `named` is listed with the model or
+    the organisation that already answers for its repo or its owner: each is
+    one alias or one entry away."""
     for reason in sorted(left, key=lambda r: (-len(left[r]), r)):
         print(f"  left unresolved, {reason}: {len(left[reason])}")
         by_collection = Counter(c for model_id in left[reason] for c in ids[model_id])
@@ -185,17 +186,25 @@ def main(argv: list[str] | None = None) -> int:
     def owner_of(form: str):
         return resolver.resolve(form, "model").canonical_id
 
+    def org_of(name: str):
+        hit = resolver.resolve(name, "org")
+        return hit.canonical_id if hit.strategy in ("exact", "normalized") else None
+
     records: dict[str, dict] = {}
     left: dict[str, list[str]] = {}
     named: dict[str, str] = {}
     for model_id, hf_id in answers.items():
-        reason = eee_intake.why_not_recorded(model_id, hf_id, hf_to_dev, held_out, owner_of)
+        reason = eee_intake.why_not_recorded(
+            model_id, hf_id, hf_to_dev, held_out, owner_of, org_of
+        )
         if reason is None:
             records[model_id] = eee_intake.intake_record(model_id, hf_id, ids[model_id])
             continue
         left.setdefault(reason, []).append(model_id)
         if reason == eee_intake.NAME_IN_USE:
             named[model_id] = eee_intake.model_already_named(hf_id, owner_of)
+        elif reason == eee_intake.OWNER_NAMED:
+            named[model_id] = eee_intake.owner_named_otherwise(hf_id, hf_to_dev, org_of)
     added = eee_intake.append_records(INTAKE_PATH, records)
     by_status = Counter(r["resolution_status"] for r in records.values())
     print(f"  recorded in curation/{INTAKE_PATH.name}: {added}")

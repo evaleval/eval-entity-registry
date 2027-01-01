@@ -475,25 +475,25 @@
   metadata: '{"hf_id": "Alexislhb/StreamAPD-9B"}'
 - id: Alibaba-DAMO-Academy/ClinFusion-32B
   display_name: ClinFusion-32B
-  org_id: Alibaba-DAMO-Academy
+  org_id: alibaba
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "Alibaba-DAMO-Academy/ClinFusion-32B"}'
 - id: Alibaba-DAMO-Academy/RynnVLA-Latent-4B
   display_name: RynnVLA-Latent-4B
-  org_id: Alibaba-DAMO-Academy
+  org_id: alibaba
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "Alibaba-DAMO-Academy/RynnVLA-Latent-4B"}'
 - id: Alibaba-DAMO-Academy/RynnWorld-Latent
   display_name: RynnWorld-Latent
-  org_id: Alibaba-DAMO-Academy
+  org_id: alibaba
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "Alibaba-DAMO-Academy/RynnWorld-Latent"}'
 - id: Alibaba-DAMO-Academy/T2I-Distill
   display_name: T2I-Distill
-  org_id: Alibaba-DAMO-Academy
+  org_id: alibaba
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "Alibaba-DAMO-Academy/T2I-Distill"}'

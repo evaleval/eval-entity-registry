@@ -108,12 +108,15 @@ class _Hit:
 
 
 class _Resolver:
-    """Resolves `known` everywhere and `scoped` only under its collection."""
+    """Resolves `known` everywhere and `scoped` only under its collection;
+    `orgs` maps an organisation's name to its id."""
 
-    def __init__(self, known, scoped=()):
-        self.known, self.scoped = set(known), set(scoped)
+    def __init__(self, known, scoped=(), orgs=None):
+        self.known, self.scoped, self.orgs = set(known), set(scoped), dict(orgs or {})
 
     def resolve(self, raw, entity_type, source_config=None):
+        if entity_type == "org":
+            return _Hit(self.orgs.get(raw))
         assert entity_type == "model"
         hit = raw in self.known or (raw, source_config) in self.scoped
         return _Hit(raw if hit else None)
@@ -290,13 +293,20 @@ def test_lookup_waits_one_schedule_when_the_hub_is_down():
         ("acme/serving-name", "Acme/Held-Out-Repo", eee_intake.HELD_OUT),
         ("acme/old-name", "acme/renamed-7b", eee_intake.NAME_IN_USE),       # the repo has an entry
         ("reupload/base-7b", "reupload/base-7b", eee_intake.NAME_IN_USE),   # its name has one
+        # The tables resolve the owner to a curated org the generators do not give it.
+        ("Big-Lab-Research/model-7b", "Big-Lab-Research/model-7b", eee_intake.OWNER_NAMED),
+        ("acme-labs/model-7b", "acme-labs/model-7b", None),   # the curated org is the one given
+        ("New-Lab/model-7b", "new-lab/model-7b", None),       # its own community org, recased
     ],
 )
 def test_an_id_is_recorded_only_when_it_names_a_repo_new_to_the_registry(model_id, hf_id, reason):
     held_out = frozenset({"acme/held-out", "acme/held-out-repo"})
     hf_to_dev = {"acme-labs": "acme"}
     tables = {"acme/renamed-7b": "acme/renamed-7b", "base-7b": "base-lab/base-7b"}
-    assert eee_intake.why_not_recorded(model_id, hf_id, hf_to_dev, held_out, tables.get) == reason
+    orgs = {"Big-Lab-Research": "big-lab", "acme-labs": "acme", "new-lab": "New-Lab"}
+    assert eee_intake.why_not_recorded(
+        model_id, hf_id, hf_to_dev, held_out, tables.get, orgs.get
+    ) == reason
 
 
 def test_model_already_named_is_the_owner_of_the_repo_id_or_of_its_bare_name():
@@ -389,12 +399,12 @@ def _scan_file(tmp_path, ids: dict[str, list[str]]):
     return str(path)
 
 
-def _use_resolver(monkeypatch, known):
+def _use_resolver(monkeypatch, known, orgs=None):
     import eval_entity_resolver
 
     monkeypatch.setattr(
         eval_entity_resolver.Resolver, "from_parquet",
-        classmethod(lambda cls, path, config=None: _Resolver(known)),
+        classmethod(lambda cls, path, config=None: _Resolver(known, orgs=orgs)),
     )
 
 
@@ -538,7 +548,10 @@ def _stub_hub(script, monkeypatch, indexed: list[str], live: dict):
 
 
 def test_default_mode_records_only_ids_that_name_a_new_hub_repo(script, tmp_path, monkeypatch, capsys):
-    _use_resolver(monkeypatch, {"openai/gpt-x", "base-7b", "acme/renamed-7b"})
+    _use_resolver(
+        monkeypatch, {"openai/gpt-x", "base-7b", "acme/renamed-7b"},
+        orgs={"Big-Lab-Research": "big-lab"},
+    )
     monkeypatch.setattr(script, "load_eee_id_resolutions", lambda: {
         "acme/on-record": {"fixed_hf_model_id": "acme/on-record"},
     })
@@ -547,6 +560,7 @@ def test_default_mode_records_only_ids_that_name_a_new_hub_repo(script, tmp_path
         "acme-labs/moved": ("found", "acme/moved"),
         "acme/taken-over": ("found", "other-lab/taken-over"),
         "acme/old-name": ("found", "acme/renamed-7b"),
+        "Big-Lab-Research/model-7b": ("found", "Big-Lab-Research/model-7b"),
         "acme/gone": ("missing", None),
         "vit-b/vit-b-16": ("missing", None),
         "acme/down": ("unknown", None),
@@ -561,6 +575,7 @@ def test_default_mode_records_only_ids_that_name_a_new_hub_repo(script, tmp_path
         "acme/held-out": ["hle"],           # the Hub has it; core.yaml drops it
         "acme/old-name": ["hle"],           # the Hub redirects to a repo that has an entry
         "reupload/base-7b": ["hle"],        # a repo whose bare name an entry answers for
+        "Big-Lab-Research/model-7b": ["hle"],  # a repo whose owner a curated org answers for
         "acme/gone": ["hle", "pwc"],
         "vit-b/vit-b-16": ["pwc"],          # a patch size split at its slash
         "bare-name": ["pwc"],               # not a repo id: never asked
@@ -574,7 +589,7 @@ def test_default_mode_records_only_ids_that_name_a_new_hub_repo(script, tmp_path
         "acme/live": ("fixed_exact", "acme/live"),
     }
     out = capsys.readouterr().out
-    assert "  do not resolve: 12" in out
+    assert "  do not resolve: 13" in out
     assert "on record, not yet minted by the generators: 1" in out
     assert "recorded in curation/eee_model_ids.json: 3" in out
     assert "no answer from the Hub, left for the next run: 1" in out
@@ -586,6 +601,11 @@ def test_default_mode_records_only_ids_that_name_a_new_hub_repo(script, tmp_path
         "    hle: 2\n"
         "    acme/old-name: acme/renamed-7b\n"
         "    reupload/base-7b: base-7b\n"
+    ) in out
+    assert (
+        "left unresolved, the repo's owner already resolves to another organisation: 1\n"
+        "    hle: 1\n"
+        "    Big-Lab-Research/model-7b: big-lab\n"
     ) in out
 
 

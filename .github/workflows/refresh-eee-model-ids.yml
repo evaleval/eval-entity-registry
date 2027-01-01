@@ -9,8 +9,9 @@ name: Refresh EEE model ids
 
 on:
   schedule:
-    # Off the hour, after the morning models.dev and hub-stats refreshes.
-    - cron: "23 13 * * *"
+    # Off the hour, ahead of the 11:37 hub-stats refresh: that run fills in
+    # the release date, size, licence and lineage of the entries minted here.
+    - cron: "41 10 * * *"
   workflow_dispatch: {}
 
 permissions:
