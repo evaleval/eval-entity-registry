@@ -84,6 +84,8 @@ _METRIC_KEYWORDS: list[tuple[str, str]] = [
     (r"prefix[\s_-]*exact[\s_-]*match",  "Prefix Exact Match"),
     (r"exact[\s_-]*match",               "Exact Match"),
     (r"equivalent[\s_-]*\(?chain[\s_-]*of[\s_-]*thought", "Equivalent (CoT)"),
+    # Higher is better, unlike the Brier score the next pattern claims.
+    (r"\bbrier[\s_-]+index\b",           "Brier Index"),
     (r"\bbrier\b",                       "Brier Score"),
     # Its own canonical, not the generic score. The LEXam header "Judge Scores
     # on Open Questions" is deliberately NOT matched: it is a source-scoped
