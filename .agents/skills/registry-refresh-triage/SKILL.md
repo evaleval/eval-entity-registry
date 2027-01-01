@@ -2,7 +2,7 @@
 name: registry-refresh-triage
 description: >-
   Diagnose and fix failed eval-entity-registry refresh cron runs
-  (refresh-models, refresh-hub-stats, seed + publish), stall beacon issues,
+  (refresh-models, refresh-hub-stats, refresh-eee-model-ids, seed + publish), stall beacon issues,
   fixpoint mismatches, and regression gate failures. Use when a scheduled
   registry workflow fails or blocks on test_gate_invariants.py.
 metadata:
@@ -11,7 +11,7 @@ metadata:
 
 # Registry refresh triage — agent procedure
 
-Use this runbook when a scheduled `eval-entity-registry` workflow (`Refresh models.dev source`, `Refresh hub-stats source`, or `Seed + publish`) fails or opens a `refresh-*-stalled` issue.
+Use this runbook when a scheduled `eval-entity-registry` workflow (`Refresh models.dev source`, `Refresh hub-stats source`, `Refresh EEE model ids`, or `Seed + publish`) fails or opens a `refresh-*-stalled` issue.
 
 ## 1. Inspect the failure and classify the tier
 
@@ -80,6 +80,23 @@ export FIXTURES_PATH="$WT/fixtures"
   ```
 - **`Refresh hub-stats source` (`refresh-hub-stats.yml`)**:
   From `$WT` (with `PYTHONPATH` and `FIXTURES_PATH` exported above), run `HF_TOKEN="$HF_TOKEN" "$PY" scripts/refresh_from_hub_stats.py --live`, prune `fixtures/*.parquet` (keeping `hub_stats_index.parquet`), run `LOCAL_MODE=true "$CLI" seed --local --seed-dir seed`, and run `LOCAL_MODE=true "$PT" tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q`.
+- **`Refresh EEE model ids` (`refresh-eee-model-ids.yml`)** (label `refresh-eee-model-ids-stalled`):
+  ```bash
+  (
+    cd "$WT"
+    LOCAL_MODE=true bash -euo pipefail -c '
+      seed() { find fixtures -name "*.parquet" ! -name "hub_stats_index.parquet" -delete; "$1" seed --local --seed-dir seed; }
+      seed "$1"; rm -rf /tmp/registry-tables-before; cp -r fixtures /tmp/registry-tables-before
+      "$0" scripts/refresh_eee_model_ids.py --scan-file /tmp/eee_scan.json
+      "$0" scripts/generate_hf_oracle_seed.py --append
+      "$0" scripts/refresh_from_modelsdev.py --reconcile-orgs
+      seed "$1"
+      "$0" scripts/refresh_eee_model_ids.py --check --scan-file /tmp/eee_scan.json --before /tmp/registry-tables-before
+      "$2" tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
+    ' "$PY" "$CLI" "$PT"
+  )
+  ```
+  The run records an id only when it names a Hub repo new to the registry; the ids it prints under "left unresolved" are not failures. Those printed with a canonical ("the repo or its name already resolves to a model") are each one decision away: alias the id onto that canonical in `enrichments/aliases.yaml` when the two are one model, or add the repo as its own entry in `core.yaml` when they are not. The fix for a blocked run is a curated record (an alias or a `core.yaml` hold-out), keyed by the id the check or the gate printed. After adding records, run `git checkout -- seed/models/sources seed/orgs.generated.yaml` and rerun the whole block.
 - **`Seed + publish` (`seed.yml`) / `Publish registry data` (`publish-registry-data.yml`)**:
   From `$WT` (with `PYTHONPATH` and `FIXTURES_PATH` exported above), inspect `scripts/publish_registry_data.py` (`--freshness-check-only` / `--dry-run --skip-seed`) and `scripts/ci_dispatch_seed.py`; run `LOCAL_MODE=true "$PT" tests/test_ci_dispatch_seed.py -q` and the full `LOCAL_MODE=true "$PT" tests/ -q` suite against freshly seeded `$WT/fixtures/`.
 
@@ -105,6 +122,8 @@ Review:
 | `test_no_two_full_entries_share_folded_identity` | Check whether one member is a stale `tier3_inferred.generated.yaml` draft under a non-canonical prefix (`mistral/`, `together/`, `fireworks/`) superseded by a new first-party `models.dev` canonical. | Drop the stale tier-3 draft in `seed/models/core.yaml` (`skip_source_ids`) and alias the raw form onto the canonical in `seed/models/enrichments/aliases.yaml`. |
 | `test_bare_canonical_org_ambiguity_is_explicit` (`_BARE_ID_CEILING`) | Inspect new org-less mints in `models_dev.generated.yaml`. | Curate known developers in `core.yaml` (or alias product wrappers in `enrichments/aliases.yaml` + `skip_source_ids`). Only raise `_BARE_ID_CEILING` for genuinely ownerless stealth models. |
 | Fixpoint (`sha256sum --check`) | Diff pass-1 vs pass-2 output directly. | Resolve the carry-forward vs `reconcile_generated_against_existing` disagreement and add a 2-run fixpoint unit test in `tests/test_refresh_modelsdev_dedup.py`. |
+| `refresh_eee_model_ids.py --check`: "no longer reach the model they resolved to" | A canonical the run minted took a name an existing entry answered for. The record step leaves out a repo whose name is in use, so an entry took the name between the record and the mint (another refresh landed a draft of that name). | If both are one model, alias the new repo id onto the existing canonical in `enrichments/aliases.yaml`; if they are two, leave both and alias the moved name back onto the entry it named. |
+| `refresh_eee_model_ids.py --check`: "on record, do not resolve" | The id is on record with its Hub repo and the append did not mint it: a canonical has carried that repo id under another spelling since the record, or the minted entry was removed. | Alias the id onto that canonical in `enrichments/aliases.yaml`, or hold the repo out in `core.yaml` `skip_source_ids` with the reason. |
 | `test_alias_enrichments_never_mint_canonicals` | An `enrichments/aliases.yaml` target only exists after regenerating `sources/*.generated.yaml`. | Land the regenerated `sources/*.generated.yaml` in the same PR (or second commit on the branch) so PR dry-run CI sees the target. |
 
 ## 5. Verification & safe cleanup

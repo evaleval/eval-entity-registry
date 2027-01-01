@@ -63,8 +63,10 @@ from eval_entity_registry.lib.model_identity import (
 from eval_entity_registry.lib.seed_io import (
     WEAK_SCALAR_FIELDS,
     apply_namespace_casing,
+    build_org_canonicalizer,
     hf_namespace_casing,
     load_hub_stats_index,
+    load_org_allowlist,
     resolve_oracle_path,
     safe_load_yaml,
 )
@@ -3366,13 +3368,7 @@ ORGS_DISTINCT_ALLOWLIST_PATH = REPO_ROOT / "seed" / "orgs_distinct_allowlist.yam
 
 
 def _load_distinct_org_allowlist() -> set[str]:
-    if not ORGS_DISTINCT_ALLOWLIST_PATH.exists():
-        return set()
-    return {
-        x
-        for x in (safe_load_yaml(ORGS_DISTINCT_ALLOWLIST_PATH.read_text()) or [])
-        if isinstance(x, str)
-    }
+    return load_org_allowlist(ORGS_DISTINCT_ALLOWLIST_PATH)
 
 
 def _write_source_entries(path: Path, entries: list[dict]) -> None:
@@ -3390,34 +3386,16 @@ def _write_source_entries(path: Path, entries: list[dict]) -> None:
 
 
 def _build_org_canonicalizer() -> Callable[[str | None], str | None]:
-    """`_canon(org_spelling) -> canonical_org_id`: curated developer id, else
-    HF-true community casing, else verbatim, honoring the distinct-org
-    allowlist. Shared by `canonicalize_model_org_ids` and `regenerate_catalog`
-    so casing never oscillates between runs; real-HF sources are the primary
-    casing authority, all sources plus existing org rows the fallback."""
-    from eval_entity_resolver.fold import build_curated_org_map, build_community_casing, canonicalize_org
-
-    curated_map = build_curated_org_map(_catalog_load_list(ORGS_SEED_PATH))
-    distinct = _load_distinct_org_allowlist()
-
-    primary = build_community_casing([
-        e.get("org_id") for p in _HF_TRUE_CASING_SOURCES for e in _catalog_load_list(p)
-        if isinstance(e.get("org_id"), str)
-    ])
-    fallback = build_community_casing(
-        [e.get("org_id") for p in _ALL_MODEL_SOURCES for e in _catalog_load_list(p)
-         if isinstance(e.get("org_id"), str)]
-        + [e["id"] for p in (ORGS_SEED_PATH, ORGS_GENERATED_PATH)
-           for e in _catalog_load_list(p) if isinstance(e.get("id"), str)]
+    """`seed_io.build_org_canonicalizer` over this refresh's files. Shared by
+    `canonicalize_model_org_ids` and `regenerate_catalog` so casing never
+    oscillates between runs."""
+    return build_org_canonicalizer(
+        ORGS_SEED_PATH,
+        ORGS_GENERATED_PATH,
+        _HF_TRUE_CASING_SOURCES,
+        _ALL_MODEL_SOURCES,
+        _load_distinct_org_allowlist(),
     )
-    community = {**fallback, **primary}
-
-    def _canon(org):
-        if not isinstance(org, str) or not org:
-            return org
-        return canonicalize_org(org, curated_map, community, distinct)
-
-    return _canon
 
 
 def canonicalize_model_org_ids(write_core: bool = False) -> int:

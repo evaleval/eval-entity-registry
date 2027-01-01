@@ -7,8 +7,11 @@ different models. `retirement_keys` is the comparison used before an id is
 folded onto another model: it keeps every token in its stated order."""
 from __future__ import annotations
 
+import json
 import re
+
 from eval_entity_registry.lib.collision_fold import _bsizes
+from eval_entity_registry.lib.seed_io import resolve_oracle_path
 
 _NUM_TOKEN_RE = re.compile(r"^\d+[a-z]?$")
 
@@ -167,3 +170,56 @@ def retirement_keys(form: str, hf_to_dev: dict[str, str]) -> frozenset:
         if dev in ("", host):
             keys.add((host, _token_sig(hosted.group(2))))
     return frozenset(keys)
+
+
+# HF `fixed_near_miss` redirects are did-you-mean matches that can map a raw
+# EEE string to a different model (size/generation/uploader swap); such a
+# redirect must not become a confirmed alias. Blocked by the curated denylist
+# (curation/audit_bad_nearmiss.json), a genuine size-token change, or a
+# cross-developer org. Version-vs-size (`Yi-1.5-34B`) and MoE active-param
+# (`A22B`) tokens are not size changes.
+_NM_SIZE_RE = re.compile(r'(?<![a-z0-9.])(\d+(?:\.\d+)?)b(?![a-z])', re.I)
+_NM_ACTIVE_RE = re.compile(r'(?<![a-z0-9])a\d+(?:\.\d+)?b', re.I)
+
+
+def _nm_sizes(name: str) -> set[str]:
+    return set(_NM_SIZE_RE.findall(_NM_ACTIVE_RE.sub(" ", name.lower())))
+
+
+def _load_audit_bad_nearmiss() -> frozenset[str]:
+    p = resolve_oracle_path("audit_bad_nearmiss.json")
+    try:
+        return frozenset(json.loads(p.read_text()).get("raws", []))
+    except FileNotFoundError:  # pragma: no cover
+        return frozenset()
+
+
+_AUDIT_BAD_NEARMISS = _load_audit_bad_nearmiss()
+
+
+def _fold_org(org: str, hf_to_dev: dict[str, str]) -> str:
+    """Developer identity of an HF org spelling: curated remap, then separators
+    and case collapsed, so a same-uploader rename folds equal (`DeepAutoAI` ==
+    `DeepAuto-AI`) while a cross-uploader move stays distinct."""
+    return re.sub(r"[^a-z0-9]", "", hf_to_dev.get(org.lower(), org.lower()))
+
+
+def nearmiss_changes_identity(raw: str, fixed: str, hf_to_dev: dict[str, str]) -> str | None:
+    """Reason a fixed_near_miss raw->fixed redirect must not be aliased (it
+    changes model identity), else None. Signals: audit denylist; genuine size
+    change; cross-developer org (per `_fold_org`, so a same-uploader rename is
+    not flagged)."""
+    if raw in _AUDIT_BAD_NEARMISS:
+        return "audit-confirmed wrong redirect"
+    rn, fn = raw.split("/", 1)[-1], fixed.split("/", 1)[-1]
+    rs, fs = _nm_sizes(rn), _nm_sizes(fn)
+    if rs and fs and rs.isdisjoint(fs):
+        return f"size change {sorted(rs)}->{sorted(fs)}"
+    if "/" in raw and "/" in fixed:
+        ro = raw.split("/", 1)[0]
+        if ro.lower() != "unknown":
+            rd = _fold_org(ro, hf_to_dev)
+            fd = _fold_org(fixed.split("/", 1)[0], hf_to_dev)
+            if rd != fd:
+                return f"cross-dev-org {rd}!={fd}"
+    return None

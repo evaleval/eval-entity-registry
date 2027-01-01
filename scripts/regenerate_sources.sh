@@ -8,6 +8,7 @@
 #
 # Inputs (all committed / frozen, so this is reproducible):
 #   - curation/hf_model_id_resolution.json  (frozen HF oracle; hf_oracle + tier3)
+#   - curation/eee_model_ids.json           (EEE ids recorded since; hf_oracle)
 #   - tests/fixtures/modelsdev_api.snapshot.json  (pinned models.dev pull; models_dev)
 #   - curation/hub_stats_frozen.parquet     (frozen hub-stats subset; hub_stats)
 #

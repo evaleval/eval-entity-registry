@@ -4,6 +4,7 @@ drift between them."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Callable, Iterable, Optional
 
 import yaml
 
@@ -42,6 +43,28 @@ def resolve_oracle_path(name: str = "hf_model_id_resolution.json") -> Path:
     return tracked if tracked.exists() else repo_root.parent / name
 
 
+EEE_INTAKE_FILE = "eee_model_ids.json"
+
+
+def load_eee_id_resolutions(oracle_path: Optional[Path] = None) -> dict[str, dict]:
+    """Every EEE model id on record with its Hugging Face lookup: the frozen
+    oracle, then the ids `scripts/refresh_eee_model_ids.py` has appended to
+    the intake file beside it.
+
+    The generators and the gates read the population here, so an id the scan
+    records is minted and gated like an oracle id. The oracle wins on a shared
+    key: an appended record never changes a pinned one."""
+    import json
+
+    oracle_path = oracle_path or resolve_oracle_path()
+    merged = dict(json.loads(oracle_path.read_text())["resolutions"])
+    intake = oracle_path.with_name(EEE_INTAKE_FILE)
+    if intake.exists():
+        for raw, record in json.loads(intake.read_text())["resolutions"].items():
+            merged.setdefault(raw, record)
+    return merged
+
+
 def load_entries_from_yaml(path: Path) -> list[dict]:
     """Entry list from a seed-model YAML file: a flat list or the
     ``{skip_ids, skip_source_ids, entries}`` dict shape. ``[]`` for a missing file."""
@@ -49,6 +72,17 @@ def load_entries_from_yaml(path: Path) -> list[dict]:
         return []
     raw = safe_load_yaml(path.read_text()) or []
     return (raw.get("entries") if isinstance(raw, dict) else raw) or []
+
+
+def held_out_ids(core_yaml: Path) -> frozenset[str]:
+    """Ids core.yaml drops from the seeded tables (`skip_ids` and
+    `skip_source_ids`), lowercased: the Hub does not tell two casings of a
+    repo id apart, so neither does a comparison against this set."""
+    core = safe_load_yaml(core_yaml.read_text()) if core_yaml.exists() else None
+    if not isinstance(core, dict):
+        return frozenset()
+    dropped = [*(core.get("skip_ids") or []), *(core.get("skip_source_ids") or [])]
+    return frozenset(i.lower() for i in dropped if isinstance(i, str))
 
 
 def build_hf_to_dev_from_orgs_yaml(orgs_path: Path) -> dict[str, str]:
@@ -59,6 +93,66 @@ def build_hf_to_dev_from_orgs_yaml(orgs_path: Path) -> dict[str, str]:
 
     orgs = safe_load_yaml(orgs_path.read_text()) or [] if orgs_path.exists() else []
     return build_curated_org_map(orgs)
+
+
+def load_org_allowlist(path: Path) -> set[str]:
+    """Org spellings verified as distinct uploaders (`orgs_distinct_allowlist.yaml`)."""
+    if not path.exists():
+        return set()
+    return {x for x in (safe_load_yaml(path.read_text()) or []) if isinstance(x, str)}
+
+
+def build_org_canonicalizer(
+    orgs_seed_path: Path,
+    orgs_generated_path: Path,
+    hf_true_sources: Iterable[Path],
+    all_sources: Iterable[Path],
+    distinct: set[str],
+) -> Callable[[Optional[str]], Optional[str]]:
+    """`canon(org_spelling) -> canonical org id`: the curated developer id,
+    else the one community casing the seed uses, else the spelling verbatim,
+    honoring the distinct-org allowlist. Real-HF sources are the primary
+    casing authority; all sources plus the existing org rows the fallback.
+
+    An org that has a row keeps that row's id. A spelling that arrives later
+    in a model source never displaces it, however it sorts and whichever
+    source carries it: core.yaml is not rewritten by a refresh, so a flipped
+    spelling would leave the org split in two."""
+    from eval_entity_resolver.fold import (
+        _norm_org_key,
+        build_community_casing,
+        build_curated_org_map,
+        canonicalize_org,
+    )
+
+    curated_map = build_curated_org_map(load_entries_from_yaml(orgs_seed_path))
+    primary = build_community_casing([
+        e.get("org_id") for p in hf_true_sources for e in load_entries_from_yaml(p)
+        if isinstance(e.get("org_id"), str)
+    ])
+    rowed = [
+        e["id"] for p in (orgs_seed_path, orgs_generated_path)
+        for e in load_entries_from_yaml(p) if isinstance(e.get("id"), str)
+    ]
+    fallback = build_community_casing(
+        [e.get("org_id") for p in all_sources for e in load_entries_from_yaml(p)
+         if isinstance(e.get("org_id"), str)]
+        + rowed
+    )
+    community = {**fallback, **primary}
+    rowed_by_key: dict[str, set[str]] = {}
+    for oid in rowed:
+        rowed_by_key.setdefault(_norm_org_key(oid), set()).add(oid)
+    for key, spellings in rowed_by_key.items():
+        if community.get(key) not in spellings:
+            community[key] = sorted(spellings)[0]
+
+    def _canon(org):
+        if not isinstance(org, str) or not org:
+            return org
+        return canonicalize_org(org, curated_map, community, distinct)
+
+    return _canon
 
 
 HUB_STATS_INDEX_DATASET = "evaleval/entity-registry-data"

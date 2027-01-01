@@ -160,6 +160,14 @@ is committed and is the source of truth for the HF + models.dev tail, regenerate
 by the scripts in `scripts/` (the models.dev source refreshes daily via the
 `refresh-models` workflow, which is core-aware — it only adds coverage, never
 clobbers a curated id — and gated by an invariant suite before it commits).
+New Hugging Face models enter from the evaluation data: the daily
+`refresh-eee-model-ids` workflow scans the EEE datastore, asks the Hub about
+each model id the registry does not resolve, and records in
+`curation/eee_model_ids.json`, then mints, each id that names a Hub repo new
+to the registry. Every other id is counted in the run's log with the reason
+and left unresolved: the Hub has no repo for it, or the registry already
+answers for the repo or its bare name, so it needs a curated alias or entry,
+or a fix in the adapter that wrote it.
 `seed/models/core.yaml` is the small curated-override layer on top: closed-API
 models and hand judgement calls. The loader merges sources → core with
 field-level merge (aliases / tags / `parents` union; other scalars prefer
