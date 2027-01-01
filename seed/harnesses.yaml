@@ -126,3 +126,40 @@
   fork_url: null
   metadata: '{"org": "cordademocracy", "code_repo": "https://github.com/cordademocracy/Polistemics"}'
   review_status: draft
+
+# Evaluation harnesses emitted by the AutoRLBench, ClawBench, SkillsBench,
+# MLE-bench, and MathArena adapters in every_eval_ever (#398-#402).
+- id: autorlbench
+  display_name: AutoRLBench
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/Thinking-Space/AutoRLBench"}'
+  review_status: draft
+
+- id: clawbench
+  display_name: ClawBench
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/TIGER-AI-Lab/ClawBench"}'
+  review_status: draft
+
+- id: benchflow
+  display_name: BenchFlow
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/benchflow-ai/skillsbench", "note": "Emitted as eval_library.name by the SkillsBench every_eval_ever adapter."}'
+  review_status: draft
+
+- id: mle-bench
+  display_name: MLE-bench
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/openai/mle-bench"}'
+  review_status: draft
+
+- id: matharena
+  display_name: MathArena
+  version: null
+  fork_url: null
+  metadata: '{"code_repo": "https://github.com/eth-sri/matharena"}'
+  review_status: draft
