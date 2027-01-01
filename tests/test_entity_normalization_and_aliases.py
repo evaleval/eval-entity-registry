@@ -412,6 +412,38 @@ def test_vals_ai_versions_do_not_fold_onto_prior_version(resolver, source_config
 
 
 @pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("finance_agent", "finance-agent"),
+        ("fabv2", "finance-agent-v2"),
+        ("fabv2-1", "finance-agent-v2-1"),
+        ("fabv2-1 overall", "finance-agent-v2-1"),
+    ],
+)
+def test_finance_agent_versions_have_distinct_ids_in_one_family(resolver, raw, expected):
+    result = resolver.resolve(raw, "benchmark", "vals-ai")
+    assert result.canonical_id == expected
+    assert result.family_key == "finance-agent"
+    assert result.parent_canonical_id is None
+
+
+def test_fab_v2_1_aliases_are_scoped_to_vals_ai(resolver):
+    for raw in ("fabv2-1", "fabv2-1 overall"):
+        assert resolver.resolve(raw, "benchmark").canonical_id is None
+
+
+@pytest.mark.parametrize(
+    "tail,subset", [("overall", None), ("financial_modeling", "financial modeling")]
+)
+def test_fab_v2_1_keeps_task_categories_as_subsets(resolver, tail, subset):
+    match = resolver.resolve_structured_benchmark(f"vals_ai.fabv2-1.{tail}", "vals-ai")
+    assert match is not None
+    assert match.canonical_id == "finance-agent-v2-1"
+    assert match.subset == subset
+    assert not match.subset_is_identity
+
+
+@pytest.mark.parametrize(
     "raw_org,expected",
     [
         ("Swiss AI", "swiss-ai-initiative"),

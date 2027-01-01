@@ -28362,6 +28362,19 @@
     vals-ai:
       - "fabv2 overall"
 
+- id: finance-agent-v2-1
+  display_name: FAB v2.1
+  description: Vals.ai Finance Agent v2.1 revises questions and grading rubrics from v2. Scores across the two versions are not directly comparable.
+  dataset_repo: null
+  parent_benchmark_id: null
+  tags: '["agentic", "professional-services"]'
+  metadata: '{}'
+  review_status: reviewed
+  scoped_aliases:
+    vals-ai:
+      - fabv2-1
+      - "fabv2-1 overall"
+
 - id: emb-vals
   display_name: EMB
   description: Vals.ai EMB finance benchmark (comps, dataroom, DCF, … reported as subsets).

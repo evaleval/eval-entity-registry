@@ -40,6 +40,11 @@ swe-bench:
   category: agentic
   benchmarks: [swe-bench, swe-bench-verified]
 
+finance-agent:
+  display: Finance Agent family
+  category: agentic
+  benchmarks: [finance-agent, finance-agent-v2, finance-agent-v2-1]
+
 bfcl:
   display: BFCL family
   category: tool-use
