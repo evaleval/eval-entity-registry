@@ -74,6 +74,12 @@ def _parse_eval_name_layout(layout: Any) -> Optional[int]:
     return len(tokens) - 2
 
 
+def _layout_owner_segments(layout: str) -> int:
+    """1 when the grouping segment right before the benchmark is declared
+    `owner` (`source.owner.benchmark`), else 0."""
+    return int(layout.split(".")[-2].strip() == "owner")
+
+
 def _hf_repo_id_of(ent: Optional[dict], canonical_id: Optional[str]) -> Optional[str]:
     """The model's HF repo id when the registry can ATTEST it, else None.
 
@@ -351,6 +357,19 @@ class CanonicalStore:
         number of grouping segments between the source segment and the
         benchmark (0 for `source.benchmark`), or None when the source
         declares no layout — callers must then not strip anything."""
+        layout = self._eval_name_layout_of(source_config)
+        return layout[0] if layout else None
+
+    def eval_name_owner_segments(self, source_config: str) -> int:
+        """How many of `eval_name_layout`'s grouping segments are the
+        benchmark's owner (`source.owner.benchmark`): an account a benchmark
+        name is only unique within, so it stays in the spelling of a
+        benchmark the registry does not know. 0 for a source with no layout."""
+        layout = self._eval_name_layout_of(source_config)
+        return layout[1] if layout else 0
+
+    def _eval_name_layout_of(self, source_config: str) -> Optional[tuple[int, int]]:
+        """`(grouping segments, owner segments)` declared for `source_config`."""
         from eval_entity_resolver.normalization import normalize
 
         cached = getattr(self, "_eval_name_layout_by_config", None)
@@ -369,7 +388,7 @@ class CanonicalStore:
                 for member in _json(row.get("source_configs")) or []:
                     config = member.get("config") if isinstance(member, dict) else member
                     if isinstance(config, str) and config:
-                        cached[normalize(config)] = depth
+                        cached[normalize(config)] = (depth, _layout_owner_segments(layout))
             self._eval_name_layout_by_config = cached
         return cached.get(normalize(source_config))
 

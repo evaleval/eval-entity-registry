@@ -1431,6 +1431,12 @@ class TestDeclaredEvalNameLayout:
                     "source_configs": '["llm-stats"]',
                     "metadata": '{"eval_name_layout": "source.benchmark"}',
                 },
+                {
+                    "id": "kaggle",
+                    "display_name": "Kaggle Benchmarks",
+                    "source_configs": '["kaggle"]',
+                    "metadata": '{"eval_name_layout": "source.owner.benchmark"}',
+                },
             ]
         )
         return Resolver(
@@ -1438,6 +1444,7 @@ class TestDeclaredEvalNameLayout:
                 ("math", "benchmark", "math", None, "confirmed"),
                 ("swe_bench_pro", "benchmark", "swe-bench-pro", None, "confirmed"),
                 ("Papers with Code", "composite", "paperswithcode", None, "confirmed"),
+                ("rouge-l", "metric", "rouge-l", None, "confirmed"),
             ),
             canonical_store=CanonicalStore(composites_df=composites),
         )
@@ -1489,6 +1496,83 @@ class TestDeclaredEvalNameLayout:
         assert r.fallback_benchmark_raw("llm_stats.cwe-bench", None) == "llm stats cwe-bench"
         assert r.fallback_benchmark_raw(None, "llm-stats") is None
 
+    def test_what_follows_an_unknown_benchmark_is_its_part(self):
+        r = self._resolver()
+        read = r.declared_benchmark
+        assert read("llm_stats.cwe-bench.task_3", "llm-stats") == ("cwe-bench", "task 3")
+        assert read("llm_stats.cwe-bench", "llm-stats") == ("cwe-bench", None)
+        # An aggregate marker or a metric after the benchmark is the benchmark.
+        assert read("llm_stats.cwe-bench.overall", "llm-stats") == ("cwe-bench", None)
+        assert read("llm_stats.cwe-bench.accuracy", "llm-stats") == ("cwe-bench", None)
+        assert read("llm_stats.cwe-bench.task_3.accuracy", "llm-stats") == (
+            "cwe-bench", "task 3",
+        )
+        # A category is dropped from the name, as the fallback spelling drops it.
+        assert read("paperswithcode.math.riemann_bench.hard", "paperswithcode") == (
+            "riemann bench", "hard",
+        )
+        assert read("paperswithcode.math.riemann_bench", "paperswithcode") == (
+            r.fallback_benchmark_raw("paperswithcode.math.riemann_bench", "paperswithcode"),
+            None,
+        )
+
+    def test_a_trailing_metric_is_told_from_a_part_as_the_probe_tells_it(self):
+        # `rouge-l` is a metric only by its alias: it is the row's metric
+        # tail when the row resolved to it, and a part when it did not.
+        read = self._resolver().declared_benchmark
+        assert read("llm_stats.cwe-bench.rouge-l", "llm-stats", "rouge-l") == (
+            "cwe-bench", None,
+        )
+        assert read("llm_stats.cwe-bench.rouge-l", "llm-stats", "score") == (
+            "cwe-bench", "rouge-l",
+        )
+        assert read("llm_stats.cwe-bench.task_3.rouge-l", "llm-stats", "rouge-l") == (
+            "cwe-bench", "task 3",
+        )
+
+    def test_only_a_declared_layout_is_read(self):
+        read = self._resolver().declared_benchmark
+        assert read("some-folder.bench.task", "some-folder") is None
+        assert read("bench.task", "llm-stats") is None
+        assert read("Cwe Bench task 3", "llm-stats") is None
+        assert read(None, "llm-stats") is None
+        assert read("llm_stats.cwe-bench.task_3", None) is None
+        assert self._resolver(declared=False).declared_benchmark(
+            "paperswithcode.math.riemann_bench.hard", "paperswithcode"
+        ) is None
+
+    def test_an_owner_stays_in_an_unknown_benchmarks_name(self):
+        # Two accounts' `my-bench` are two benchmarks.
+        r = self._resolver()
+        assert r.declared_benchmark("kaggle.ann.my-bench.task-1", "kaggle") == (
+            "ann my-bench", "task-1",
+        )
+        assert r.declared_benchmark("kaggle.bob.my-bench", "kaggle") == ("bob my-bench", None)
+        assert r.fallback_benchmark_raw("kaggle.bob.my-bench", "kaggle") == "bob my-bench"
+        # A benchmark whose owner is spelled like the source keeps both.
+        assert r.declared_benchmark("kaggle.kaggle.my-bench.task-1", "kaggle") == (
+            "kaggle my-bench", "task-1",
+        )
+        # An owner with nothing after it names no benchmark.
+        assert r.declared_benchmark("kaggle.ann", "kaggle") is None
+
+    def test_an_unknown_owner_does_not_end_the_probe(self):
+        r = self._resolver()
+
+        def read(name):
+            match = r.resolve_structured_benchmark(name, source_config="kaggle")
+            return match and (match.canonical_id, match.subset)
+
+        assert read("kaggle.ann.swe_bench_pro.task-1") == ("swe-bench-pro", "task-1")
+        assert read("kaggle.kaggle.swe_bench_pro.task-1") == ("swe-bench-pro", "task-1")
+        # A registered owner is the benchmark its account publishes parts of.
+        assert read("kaggle.swe_bench_pro.public-set.task-1") == (
+            "swe-bench-pro", "public-set task-1",
+        )
+        # A task of an unknown benchmark does not claim the benchmark it is named after.
+        assert read("kaggle.ann.my-bench.swe_bench_pro") is None
+        assert read("kaggle.ann.my-bench.math") is None
+
     def test_layout_strings_parse_strictly(self):
         from eval_entity_resolver.canonical_store import _parse_eval_name_layout
 
@@ -1497,6 +1581,13 @@ class TestDeclaredEvalNameLayout:
         assert _parse_eval_name_layout("source.a.b.benchmark") == 2
         for bad in ("benchmark", "category.benchmark", "source.category", "source..benchmark", 1, None):
             assert _parse_eval_name_layout(bad) is None
+
+    def test_only_the_segment_before_the_benchmark_can_be_an_owner(self):
+        r = self._resolver()
+        assert (r.eval_name_layout("kaggle"), r.eval_name_owner_segments("kaggle")) == (1, 1)
+        assert r.eval_name_owner_segments("paperswithcode") == 0
+        assert r.eval_name_owner_segments("llm-stats") == 0
+        assert r.eval_name_owner_segments("undeclared") == 0
 
 
 class TestBenchmarkInDataset:
