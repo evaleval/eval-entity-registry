@@ -18,8 +18,6 @@ from eval_entity_resolver.canonical_store import (
 )
 from eval_entity_resolver.eee import (
     clean_eval_name,
-    declared_benchmark_parts,
-    identity_segments,
     prepare_eval_name_segments,
     segment_reads_as_metric,
 )
@@ -457,20 +455,12 @@ class Resolver:
             # The source's declared grouping layer (`paperswithcode.math.
             # riemann_bench`: `math` is a task category) is never probed as
             # identity — it would claim the MATH benchmark for every maths
-            # row — and does not end the probe. A declared owner is probed
-            # (`kaggle.matharena.x` is MathArena's x) and, unknown, is looked
-            # past: the layout says the benchmark comes next. Both are taken
-            # by position in the name as written; collapsing first would
-            # take a benchmark for its own owner (`kaggle.kaggle.babyvision`).
+            # row — and does not end the probe.
             depth = self.eval_name_layout(source_config) or 0
-            owners = self.eval_name_owner_segments(source_config)
-            written = [p for p in raw_name.strip().split(".")[1:] if p.strip()]
-            rest = identity_segments(written[depth:]) if depth else []
-            if rest:
-                probe_segments = written[depth - owners:depth] + rest
+            if depth and len(probe_segments) > depth:
+                probe_segments = probe_segments[depth:]
         match = self._probe_benchmark_segments(
-            probe_segments, source_config, row_metric_id=row_metric_id,
-            leading_namespaces=owners if dropped_source else 0,
+            probe_segments, source_config, row_metric_id=row_metric_id
         )
         if match is None and dropped_source:
             match = self._probe_benchmark_segments(
@@ -666,13 +656,6 @@ class Resolver:
         cache[source_config] = names
         return names
 
-    def eval_name_owner_segments(self, source_config: Optional[str]) -> int:
-        """Of the layout's grouping segments, how many name the benchmark's
-        owner and so stay in an unresolved benchmark's spelling."""
-        if not source_config or self.canonical_store is None:
-            return 0
-        return self.canonical_store.eval_name_owner_segments(source_config)
-
     def eval_name_layout(self, source_config: Optional[str]) -> Optional[int]:
         """The source's declared dotted-name layout (registry composites
         seed, `metadata.eval_name_layout`): the number of grouping segments
@@ -697,32 +680,7 @@ class Resolver:
         if depth is None:
             return clean_eval_name(raw_name)
         return clean_eval_name(
-            raw_name, source_config=source_config, namespace_segments=depth,
-            owner_segments=self.eval_name_owner_segments(source_config),
-        )
-
-    def declared_benchmark(
-        self,
-        raw_name: Optional[str],
-        source_config: Optional[str],
-        row_metric_id: Optional[str] = None,
-    ) -> Optional[tuple[str, Optional[str]]]:
-        """`(benchmark, subset)` for a dotted name read by the layout its
-        source declares, for the names the vocabulary does not place: the
-        probe ends at an unknown benchmark segment because anything deeper is
-        a subset of it, and the layout says which segment that benchmark is.
-        A trailing metric segment is told from a subset as the structured
-        probe tells it (`row_metric_id` as in `resolve_structured_benchmark`).
-        None when the source declares no layout."""
-        depth = self.eval_name_layout(source_config)
-        if depth is None:
-            return None
-        return declared_benchmark_parts(
-            raw_name, source_config, depth,
-            self.eval_name_owner_segments(source_config),
-            lambda segment: self._segment_is_metric(
-                segment, source_config, row_metric_id
-            ),
+            raw_name, source_config=source_config, namespace_segments=depth
         )
 
     def _probe_benchmark_segments(
@@ -732,16 +690,13 @@ class Resolver:
         *,
         alias_tiers_only_at: int = -1,
         row_metric_id: Optional[str] = None,
-        leading_namespaces: int = 0,
     ) -> Optional["StructuredBenchmark"]:
         """Probe every segment against the benchmark vocabulary and spell the
         winner (see `resolve_structured_benchmark`). The segment at
         `alias_tiers_only_at` (the folder-named segment of the fallback retry)
         takes the exact/normalized tiers only: fuzzy run-configuration stripping
         on a source folder name would be a new inference surface. `-1` gives
-        every segment the full chain. The first `leading_namespaces` segments
-        are declared namespaces: one the vocabulary does not know is looked
-        past rather than ending the identity path."""
+        every segment the full chain."""
         if len(segments) > 1 and self._segment_is_metric(
             segments[-1], source_config, row_metric_id
         ):
@@ -765,9 +720,7 @@ class Resolver:
                 hits.append((i, canonical_id))
                 continue
             nxt = segments[i + 1] if i + 1 < len(segments) else None
-            if i >= leading_namespaces and not self._is_namespace_segment(
-                segment, nxt, source_config
-            ):
+            if not self._is_namespace_segment(segment, nxt, source_config):
                 # An unrecognized non-namespace segment ends the identity path:
                 # anything deeper is a subset of an unknown benchmark
                 # (`vals_ai.programbench.strict`) and must not match on its own.

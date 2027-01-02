@@ -12,11 +12,7 @@
 #   `<source>.<benchmark>`) or `source.category.benchmark` (a grouping layer
 #   between). The resolver never probes a declared category as a benchmark
 #   and strips only declared segments when spelling an unresolved name; an
-#   undeclared source keeps its full name. A grouping segment declared
-#   `owner` (`source.owner.benchmark`) is an account a benchmark name is only
-#   unique within: it is not probed either, and it stays in the name of a
-#   benchmark the registry does not know. Whatever follows the benchmark
-#   segment is a part of that benchmark, known to the registry or not.
+#   undeclared source keeps its full name.
 #
 # Source configs not in any entry get default 1:1 treatment:
 # slug = kebab-case(source_config), display = source_metadata.source_name.
@@ -69,13 +65,6 @@ paperswithcode:
   # is not MATH); the resolver strips only what a layout declares.
   metadata:
     eval_name_layout: source.category.benchmark
-kaggle:
-  display: Kaggle Benchmarks
-  # `kaggle.<owner>.<benchmark>[.<task>…]`: anyone can publish a benchmark, so
-  # two owners' same-named benchmarks are two benchmarks, and each leaderboard
-  # column after the benchmark is one of its tasks.
-  metadata:
-    eval_name_layout: source.owner.benchmark
 benchpress:
   display: BenchPress
   metadata:
