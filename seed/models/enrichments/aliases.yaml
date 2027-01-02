@@ -26,12 +26,17 @@
 # (deepseek/deepseek-v3-2-reasoning), not the base — mode leaves keep identity.
 # ai2/* raws are AllenAI spellings: they bridge onto the allenai/* canonical
 # rather than minting an org-respelled twin draft.
+# Aleph-Alpha/Kolibri-1.1 is the Hub's earlier name for the Bienenelfe-1.1
+# repo, which it still answers with; EEE records carry the earlier name.
 - id: 01-ai/Yi-Coder-9B-Chat
   aliases:
   - unknown/yi-coder-chat-9b
 - id: 01-ai/yi-large
   aliases:
   - yi-large-preview
+- id: Aleph-Alpha/Bienenelfe-1.1
+  aliases:
+  - Aleph-Alpha/Kolibri-1.1
 - id: Anthropic/claude-3-5-sonnet-20240620
   aliases:
   - Claude 3.5 Sonnet (2024-06-20)
