@@ -32,6 +32,35 @@ _MISS = ""
 _MAX_CACHE_ENTRIES = 100_000
 
 
+def live_repo_lookup(api, raw_value: str, timeout: float) -> tuple[str, Optional[str]]:
+    """One Hub API answer for `raw_value`, as `(outcome, hf_id)`.
+
+    `found` carries the repo id in HF casing; a gated repo withholds its
+    metadata, so the raw spelling stands in. `missing` is an authoritative
+    miss, and a private repo we cannot see counts as one. `invalid` is the
+    client rejecting a malformed value (an inner space, say). `unknown` is
+    every other failure: the Hub gave no answer and a later call may."""
+    from huggingface_hub.errors import (
+        GatedRepoError,
+        HFValidationError,
+        RepositoryNotFoundError,
+    )
+
+    try:
+        info = api.model_info(raw_value, timeout=timeout)
+    except GatedRepoError:
+        # Subclasses RepositoryNotFoundError: caught first, or every gated
+        # repo reads as missing.
+        return "found", raw_value
+    except RepositoryNotFoundError:
+        return "missing", None
+    except HFValidationError:
+        return "invalid", None
+    except Exception:
+        return "unknown", None
+    return "found", getattr(info, "id", None) or raw_value
+
+
 class HfIdVerifier:
     """Checks whether a raw string is a valid HF model repo id.
 
@@ -149,11 +178,7 @@ class HfIdVerifier:
 
         try:
             from huggingface_hub import HfApi
-            from huggingface_hub.errors import (
-                GatedRepoError,
-                HFValidationError,
-                RepositoryNotFoundError,
-            )
+            import huggingface_hub.errors  # noqa: F401
         except Exception:
             return None
         try:
@@ -161,33 +186,26 @@ class HfIdVerifier:
                 with self._cache_lock:
                     if self._hf_api is None:
                         self._hf_api = HfApi(token=settings.hf_token or None)
-            info = self._hf_api.model_info(
-                raw_value, timeout=settings.hf_live_id_check_timeout
-            )
-        except GatedRepoError:
-            # A gated repo exists (metadata withheld, so the raw spelling is
-            # the casing). GatedRepoError subclasses RepositoryNotFoundError
-            # and must be caught first or every gated repo is negative-cached.
-            self._record_success()
-            self._cache_put(key, raw_value, self._positive_ttl)
-            return self._hit(raw_value, raw_value, "hf_live")
-        except RepositoryNotFoundError:
-            # Authoritative miss; a private repo we cannot see counts as one.
-            self._record_success()
-            self._cache_put(key, _MISS, self._negative_ttl)
-            return None
-        except HFValidationError:
-            # Client-side rejection of a malformed value (e.g. an inner space):
-            # not a transport failure, so it must not trip the breaker.
-            self._cache_put(key, _MISS, self._negative_ttl)
-            return None
         except Exception:
             self._record_failure()
             return None
-        hf_id = getattr(info, "id", None) or raw_value
-        self._record_success()
-        self._cache_put(key, hf_id, self._positive_ttl)
-        return self._hit(raw_value, hf_id, "hf_live")
+        outcome, hf_id = live_repo_lookup(
+            self._hf_api, raw_value, settings.hf_live_id_check_timeout
+        )
+        if outcome == "found":
+            self._record_success()
+            self._cache_put(key, hf_id, self._positive_ttl)
+            return self._hit(raw_value, hf_id, "hf_live")
+        if outcome == "missing":
+            self._record_success()
+            self._cache_put(key, _MISS, self._negative_ttl)
+            return None
+        if outcome == "invalid":
+            # Not a transport failure, so it must not trip the breaker.
+            self._cache_put(key, _MISS, self._negative_ttl)
+            return None
+        self._record_failure()
+        return None
 
     # ------------------------------------------------------------------
     # Guards and bookkeeping

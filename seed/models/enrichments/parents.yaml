@@ -1499,6 +1499,10 @@
   - id: HuggingFaceTB/SmolLM2-360M
     relationship: variant
     axis: training_stage
+- id: HuggingFaceTB/SmolVLM-Instruct
+  parents:
+  - id: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    relationship: finetune
 - id: HumanLLMs/Human-Like-LLama3-8B-Instruct
   parents:
   - id: meta-llama/Meta-Llama-3-8B-Instruct

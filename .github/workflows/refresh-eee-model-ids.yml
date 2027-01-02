@@ -1,0 +1,176 @@
+name: Refresh EEE model ids
+
+# Records the model ids the EEE datastore carries that name a Hub repo new to
+# the registry (scripts/refresh_eee_model_ids.py), then mints a canonical for
+# each. Without this run a Hub model that enters EEE stays no_match, and
+# reaches evalcards as a bare string with no developer, metadata or lineage.
+# Every other unresolved id is counted in the log with the reason and left to
+# curation.
+
+on:
+  schedule:
+    # Off the hour, ahead of the 11:37 hub-stats refresh: that run fills in
+    # the release date, size, licence and lineage of the entries minted here.
+    - cron: "41 10 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  # Dispatching seed.yml needs actions:write; the default token has read.
+  actions: write
+  issues: write
+
+env:
+  INTAKE_PATH: curation/eee_model_ids.json
+  # Every file the steps below may write. The org reconcile may rewrite org_id
+  # in any generated model source, so they all join the commit set.
+  GENERATED_PATHS: >-
+    seed/models/sources/hf_oracle.generated.yaml
+    seed/models/sources/tier3_inferred.generated.yaml
+    seed/models/sources/models_dev.generated.yaml
+    seed/models/sources/models_dev_catalog.generated.yaml
+    seed/models/sources/hub_stats.generated.yaml
+    seed/orgs.generated.yaml
+
+# Shared writer lane with refresh-hub-stats.yml; the invariant is stated there.
+concurrency:
+  group: registry-seed-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      # Live branch tip, not github.sha; see refresh-hub-stats.yml.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.2.0
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Seed the tables the run starts from
+        env:
+          LOCAL_MODE: "true"
+        run: |
+          uv run eval-entity-registry seed --local
+          cp -r fixtures "$RUNNER_TEMP/tables-before"
+
+      - name: Record the ids that do not resolve
+        env:
+          LOCAL_MODE: "true"
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: uv run python scripts/refresh_eee_model_ids.py --scan-file "$RUNNER_TEMP/eee_scan.json"
+
+      # The append reads the tables seeded above; the seed after it builds
+      # the tables the check and the gate read.
+      - name: Mint the recorded ids
+        env:
+          LOCAL_MODE: "true"
+        run: |
+          uv run python scripts/generate_hf_oracle_seed.py --append
+          uv run python scripts/refresh_from_modelsdev.py --reconcile-orgs
+          uv run eval-entity-registry seed --local
+
+      - name: Verify the minted files are a fixpoint
+        env:
+          LOCAL_MODE: "true"
+        run: |
+          sha256sum $GENERATED_PATHS > "$RUNNER_TEMP/eee-intake.sha256"
+          uv run python scripts/generate_hf_oracle_seed.py --append
+          uv run python scripts/refresh_from_modelsdev.py --reconcile-orgs
+          sha256sum --check "$RUNNER_TEMP/eee-intake.sha256"
+
+      # Same scan as the record step: every id on record resolves, and no name
+      # that resolved before the generators ran reaches another model.
+      - name: Check every recorded id resolves and no name moved
+        env:
+          LOCAL_MODE: "true"
+        run: >-
+          uv run python scripts/refresh_eee_model_ids.py --check
+          --scan-file "$RUNNER_TEMP/eee_scan.json"
+          --before "$RUNNER_TEMP/tables-before"
+
+      - name: Regression gate (blocks commit on data regression)
+        timeout-minutes: 20
+        run: LOCAL_MODE=true uv run pytest -n auto tests/test_gate_invariants.py tests/test_refresh_modelsdev_dedup.py -q
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet -- "$INTAKE_PATH" $GENERATED_PATHS; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::no new EEE model ids — nothing to commit."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- "$INTAKE_PATH" $GENERATED_PATHS
+          fi
+
+      - name: Commit + push directly
+        id: commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$INTAKE_PATH" $GENERATED_PATHS
+          git commit -m "chore(seed): record and mint new EEE model ids ($(date -u +%Y-%m-%d))"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # A run that changed nothing still publishes while a stall issue is open,
+      # so the beacon clears on verified publication rather than on a no-op.
+      - name: Decide whether registry publish is needed
+        id: deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          stalled=$(gh issue list --label refresh-eee-model-ids-stalled --state open --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "${{ steps.diff.outputs.changed }}" = "true" ] || [ "$stalled" != "0" ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish and wait for verified completion
+        if: steps.deploy.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.pushed_sha }}
+        run: >-
+          uv run python scripts/ci_dispatch_seed.py
+          --source-run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          --expected-sha "${EXPECTED_SHA}"
+
+      - name: Raise/refresh stall beacon
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          label="refresh-eee-model-ids-stalled"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          outcome="${{ job.status }}"
+          body="refresh-eee-model-ids run ended ${outcome} on $(date -u +%F). Hub models new to EEE stay unresolved until it passes. The check and gate steps name each id that needs a curated alias or hold-out; inspect the run: ${run_url}."
+          gh label create "$label" --color FBCA04 --description "refresh-eee-model-ids cron is failing/blocked" 2>/dev/null || true
+          num=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body" || true
+          else
+            gh issue create --title "⚠️ refresh-eee-model-ids cron run failed" --label "$label" --body "$body" || true
+          fi
+
+      - name: Clear stall beacon
+        if: success() && steps.deploy.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          label="refresh-eee-model-ids-stalled"
+          for num in $(gh issue list --label "$label" --state open --json number --jq '.[].number' 2>/dev/null || true); do
+            gh issue comment "$num" --body "✅ Resolved on $(date -u +%F) — the correlated seed + flat-data publish completed successfully. Closing." || true
+            gh issue close "$num" || true
+          done

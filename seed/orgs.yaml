@@ -138,7 +138,7 @@
   display_name: Alibaba
   website: https://qwen.ai
   hf_org: qwen
-  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-NLP", "alibaba-pai", "damo-nlp-sg", "DAMO-NLP-SG"]
+  aliases: ["Alibaba Cloud", "Qwen", "qwen", "Qwen Team", "Alibaba DAMO Academy", "Alibaba-DAMO-Academy", "Alibaba-NLP", "alibaba-pai", "damo-nlp-sg", "DAMO-NLP-SG"]
   tags: '["lab"]'
   kind: lab
   metadata: '{}'

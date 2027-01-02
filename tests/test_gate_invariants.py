@@ -146,6 +146,49 @@ def test_coverage_all_eee_ids_resolve_non_null(resolver, oracle):
     )
 
 
+def recorded_ids_that_do_not_resolve(
+    resolver, intake: dict[str, dict], held_out: frozenset[str] = frozenset()
+) -> dict[str, list[str]]:
+    """Ids of the EEE intake record that resolve to no model in a collection
+    that carried them when they were recorded, with those collections. An id
+    core.yaml has since dropped (`held_out`) is out on purpose."""
+    from eval_entity_registry.lib.eee_intake import is_held_out, resolve_ids, unresolved_ids
+
+    return unresolved_ids(resolve_ids(resolver, {
+        raw: record["first_seen_in"] for raw, record in intake.items()
+        if not is_held_out(raw, record.get("fixed_hf_model_id"), held_out)
+    }))
+
+
+@pytest.mark.slow
+def test_every_id_the_eee_intake_recorded_resolves(resolver):
+    """`scripts/refresh_eee_model_ids.py` records an EEE id only with the Hub
+    repo that answers for it, and the HF generator mints that repo, so a
+    recorded id that does not resolve was dropped between the record and the
+    tables."""
+    from eval_entity_registry.lib.seed_io import EEE_INTAKE_FILE, held_out_ids
+
+    intake = ORACLE_PATH.with_name(EEE_INTAKE_FILE)
+    assert intake.exists(), f"missing EEE intake record: {intake}"
+    no_match = recorded_ids_that_do_not_resolve(
+        resolver, json.loads(intake.read_text())["resolutions"],
+        held_out_ids(REGISTRY_ROOT / "seed/models/core.yaml"),
+    )
+    assert no_match == {}, (
+        f"{len(no_match)} recorded EEE id(s) resolve to no_match: "
+        f"{dict(list(no_match.items())[:10])}"
+    )
+
+
+def test_recorded_id_gate_names_an_id_that_does_not_resolve(resolver):
+    """Bad input: a record the tables have no model for is reported with the
+    collection it was seen in."""
+    missing = "no-such-developer-xyz/no-such-model-xyz-1b"
+    record = {missing: {"first_seen_in": ["a-collection"], "fixed_hf_model_id": "No-Such/Repo-1B"}}
+    assert recorded_ids_that_do_not_resolve(resolver, record) == {missing: ["a-collection"]}
+    assert recorded_ids_that_do_not_resolve(resolver, record, frozenset({"no-such/repo-1b"})) == {}
+
+
 # --------------------------------------------------------------------------
 # 2. ORACLE — the 4,074 HF ids resolve ORG-AWARE to their fixed_hf_model_id
 # --------------------------------------------------------------------------
@@ -497,6 +540,26 @@ def test_no_separator_split_orgs(orgs_df):
         by[norm(oid)].append(str(oid))
     split = {k: v for k, v in by.items() if len(v) > 1 and not set(v) <= allow}
     assert split == {}, f"{len(split)} separator/case-split org group(s): {list(split.values())[:8]}"
+
+
+def test_no_org_id_is_a_curated_orgs_name(orgs_df, hf_to_dev):
+    """No org id outside the curated map equals a curated org's id, `hf_org`
+    or alias once case and separators are collapsed (`Alibaba-DAMO-Academy`
+    beside alibaba's "Alibaba DAMO Academy"): the resolver's normalized tier
+    reads the two as one developer, so the second row splits it. List the
+    spelling in that org's `aliases`, or in seed/orgs_distinct_allowlist.yaml
+    when the uploader is verified distinct."""
+    allow_path = REGISTRY_ROOT / "seed" / "orgs_distinct_allowlist.yaml"
+    allow = set(yaml.safe_load(allow_path.read_text()) or []) if allow_path.exists() else set()
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", str(x).lower())
+    curated: dict = defaultdict(set)
+    for name, org_id in hf_to_dev.items():
+        curated[norm(name)].add(org_id)
+    split = {
+        str(oid): sorted(curated[norm(oid)]) for oid in orgs_df["id"]
+        if str(oid).lower() not in hf_to_dev and str(oid) not in allow and curated.get(norm(oid))
+    }
+    assert split == {}, f"{len(split)} org id(s) that a curated org already names: {split}"
 
 
 def test_no_real_hf_id_duplicated_by_slug(models_df):
