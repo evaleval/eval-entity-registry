@@ -697,8 +697,8 @@ class Resolver:
         if depth is None:
             return clean_eval_name(raw_name)
         return clean_eval_name(
-            raw_name, source_config=source_config,
-            namespace_segments=depth - self.eval_name_owner_segments(source_config),
+            raw_name, source_config=source_config, namespace_segments=depth,
+            owner_segments=self.eval_name_owner_segments(source_config),
         )
 
     def declared_benchmark(

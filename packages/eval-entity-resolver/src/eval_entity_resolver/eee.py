@@ -180,7 +180,7 @@ _TRAILING_METRIC_RE: list[str] = [
 
 
 # Aggregate markers never carry benchmark identity in a dotted ``evaluation_name``.
-_AGGREGATE_SEGMENTS = {"overall"}
+_AGGREGATE_SEGMENTS = {"overall", "average"}
 
 
 def prepare_eval_name_segments(eval_name: str | None) -> list[str] | None:
@@ -237,11 +237,15 @@ def _benchmark_parts(
     name: str,
     source_config: str | None,
     namespace_segments: int,
+    owner_segments: int = 0,
     is_metric: Callable[[str], bool] = segment_reads_as_metric,
 ) -> list[str]:
     """The segments of a dotted name that spell its benchmark: a leading
     segment naming ``source_config`` and the next ``namespace_segments`` are
-    dropped, and so is a trailing segment ``is_metric`` accepts."""
+    dropped, bar the last ``owner_segments`` of them, and so is a trailing
+    segment ``is_metric`` accepts. The benchmark's own segment is never that
+    metric, however it reads (``<owner>.program-benchmark-score``): dropping
+    it would collapse the name onto its source or its owner."""
     from eval_entity_resolver.normalization import normalize
 
     parts = split_dotted_eval_name(name)
@@ -251,9 +255,10 @@ def _benchmark_parts(
         and normalize(parts[0]) == normalize(source_config)
     ):
         parts = parts[1:]
-        if namespace_segments > 0 and len(parts) > namespace_segments:
-            parts = parts[namespace_segments:]
-    if len(parts) > 1 and is_metric(parts[-1]):
+        dropped = namespace_segments - owner_segments
+        if dropped > 0 and len(parts) > dropped:
+            parts = parts[dropped:]
+    if len(parts) > owner_segments + 1 and is_metric(parts[-1]):
         parts = parts[:-1]
     return parts
 
@@ -285,8 +290,9 @@ def declared_benchmark_parts(
 
     if normalize(split_dotted_eval_name(name)[0]) != normalize(source_config):
         return None
-    dropped = namespace_segments - owner_segments
-    parts = _benchmark_parts(name, source_config, dropped, is_metric)
+    parts = _benchmark_parts(
+        name, source_config, namespace_segments, owner_segments, is_metric
+    )
     head, tail = parts[: owner_segments + 1], parts[owner_segments + 1:]
     if len(head) <= owner_segments:
         return None
@@ -299,6 +305,7 @@ def clean_eval_name(
     eval_name: str,
     source_config: str | None = None,
     namespace_segments: int = 0,
+    owner_segments: int = 0,
 ) -> str:
     """Strip embedded metric information from an ``evaluation_name``, leaving
     the benchmark portion.
@@ -310,7 +317,8 @@ def clean_eval_name(
       leading segment naming ``source_config`` is dropped, and so are the
       next ``namespace_segments`` segments — the adapter's grouping layer
       (``paperswithcode.<task category>.<benchmark>``), declared per source
-      in the registry's composites seed.
+      in the registry's composites seed. The last ``owner_segments`` of them
+      stay in the name.
     * Underscore suffix — ``"fibble1_arena_win_rate"`` → ``"fibble1 arena"``
     * Trailing words — ``"Gaming Score"`` → ``"Gaming"``
     """
@@ -319,7 +327,9 @@ def clean_eval_name(
         return name
 
     if "." in name and " " not in name:
-        return _spell(_benchmark_parts(name, source_config, namespace_segments))
+        return _spell(
+            _benchmark_parts(name, source_config, namespace_segments, owner_segments)
+        )
 
     has_underscores = "_" in name and " " not in name
     normalized = name.replace("_", " ") if has_underscores else name

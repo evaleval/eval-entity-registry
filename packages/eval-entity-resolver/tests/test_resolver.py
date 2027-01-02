@@ -1503,6 +1503,7 @@ class TestDeclaredEvalNameLayout:
         assert read("llm_stats.cwe-bench", "llm-stats") == ("cwe-bench", None)
         # An aggregate marker or a metric after the benchmark is the benchmark.
         assert read("llm_stats.cwe-bench.overall", "llm-stats") == ("cwe-bench", None)
+        assert read("llm_stats.cwe-bench.average", "llm-stats") == ("cwe-bench", None)
         assert read("llm_stats.cwe-bench.accuracy", "llm-stats") == ("cwe-bench", None)
         assert read("llm_stats.cwe-bench.task_3.accuracy", "llm-stats") == (
             "cwe-bench", "task 3",
@@ -1556,6 +1557,20 @@ class TestDeclaredEvalNameLayout:
         # An owner with nothing after it names no benchmark.
         assert r.declared_benchmark("kaggle.ann", "kaggle") is None
 
+    def test_a_benchmark_slug_that_reads_as_a_metric_is_still_the_benchmark(self):
+        # Dropping it would collapse each such benchmark onto its owner's name.
+        r = self._resolver()
+        slug = "kaggle.ann.program-benchmark-score"
+        assert r.declared_benchmark(slug, "kaggle") == ("ann program-benchmark-score", None)
+        assert r.fallback_benchmark_raw(slug, "kaggle") == "ann program-benchmark-score"
+        assert r.declared_benchmark(slug + ".task-1", "kaggle") == (
+            "ann program-benchmark-score", "task-1",
+        )
+        # After the benchmark, a segment that reads as a metric is the metric.
+        assert r.declared_benchmark("kaggle.ann.my-bench.accuracy", "kaggle") == (
+            "ann my-bench", None,
+        )
+
     def test_an_unknown_owner_does_not_end_the_probe(self):
         r = self._resolver()
 
@@ -1565,6 +1580,8 @@ class TestDeclaredEvalNameLayout:
 
         assert read("kaggle.ann.swe_bench_pro.task-1") == ("swe-bench-pro", "task-1")
         assert read("kaggle.kaggle.swe_bench_pro.task-1") == ("swe-bench-pro", "task-1")
+        # The average over a benchmark's parts is the benchmark, not one more part.
+        assert read("kaggle.ann.swe_bench_pro.average") == ("swe-bench-pro", None)
         # A registered owner is the benchmark its account publishes parts of.
         assert read("kaggle.swe_bench_pro.public-set.task-1") == (
             "swe-bench-pro", "public-set task-1",
