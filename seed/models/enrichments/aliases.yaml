@@ -2909,6 +2909,11 @@
 - id: pankajmathur/orca_mini_v9_2_14B
   aliases:
   - orca_mini_v9_2_14B
+# Fireworks' earlier serving name; models.dev calls it "legacy -us ID".
+- id: paperinstruments/Ultramarine-1-Flash
+  aliases:
+  - ultramarine-1-flash-us
+  - paperinstruments/ultramarine-1-flash-us
 - id: perplexity/sonar-deep-research
   aliases:
   - sonar-deep-research

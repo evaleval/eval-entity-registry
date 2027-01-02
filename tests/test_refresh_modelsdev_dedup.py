@@ -82,7 +82,7 @@ def test_dedup_group_roots_match_committed_index(mod, api, underlying_index):
         ("claude-3-5-sonnet", True, "anthropic"),
         ("gpt-4o", True, "openai"),
         ("yi-large", False, None),          # re-host-only, org-unknown
-        ("abliterated-model", False, None),  # community re-host, no author lab
+        ("big-pickle", False, None),        # anonymous model, no known developer
     ],
 )
 def test_dedup_spotcheck_known_groups(mod, api, underlying_index, root, expect_author, expect_org_hf):
@@ -183,16 +183,16 @@ def test_head_pick_rehost_only_infers_org_from_family(mod):
 def test_head_pick_null_org_when_no_signal(mod):
     """No author lab and no family-org signal: org stays null and head spelling
     falls back to the normalised spelling."""
-    root = "abliterated-model"
+    root = "big-pickle"
     recs = [
-        dict(provider="abliteration-ai", raw="abliterated-model",
-             norm="abliterated-model", key=root, family=None, release="2026-01-06",
-             name="Abliterated Model", open_weights=True, record={}),
+        dict(provider="opencode", raw="big-pickle",
+             norm="big-pickle", key=root, family=None, release="2026-01-06",
+             name="Big Pickle", open_weights=True, record={}),
     ]
     head = mod.pick_underlying(root, recs)
     assert head["has_author_lab_entry"] is False
     assert head["author_org"] is None
-    assert head["head_spelling"] == "abliterated-model"
+    assert head["head_spelling"] == "big-pickle"
 
 
 # ---------------------------------------------------------------------------

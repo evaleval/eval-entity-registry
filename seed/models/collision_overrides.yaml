@@ -51,8 +51,15 @@ merge:
   # fold each into its lab's id.
   inkling-256k: thinkingmachines/inkling-256k
   muse-ember-1-0: meta/muse-ember-1-0
+  # Likewise abliteration.ai: its models were minted without a developer until
+  # the refresh learned its names.
+  abliterated-model: abliteration-ai/abliterated-model
+  abliterated-model-large: abliteration-ai/abliterated-model-large
+  abliterated-model-large-flash: abliteration-ai/abliterated-model-large-flash
+  abliteration-abliterated-model-large-flash: abliteration-ai/abliteration-abliterated-model-large-flash
+  abliteration-abliterated-model-large-v2: abliteration-ai/abliteration-abliterated-model-large-v2
   # Amazon Bedrock ids name the vendor twice (`openai.gpt-6.3-astra`), which the
   # refresh mints as `openai/openai.gpt-6-3-astra` beside the vendor's own id.
   # The doubled vendor token keeps the automatic fold from keying them together.
   openai/openai.gpt-6-3-astra: openai/gpt-6.3-astra
-  zai/zai.glm-5-4: zai/glm-5-4
+  zai/zai.glm-5-4: zai-org/GLM-5.4
