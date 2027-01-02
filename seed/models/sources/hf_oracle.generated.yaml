@@ -435,14 +435,6 @@
   metadata: '{"hf_id": "Alepach/notHumpback-M1-3b"}'
   aliases:
   - Alepach/notHumpback-M1
-- id: Aleph-Alpha/Bienenelfe-1.1
-  display_name: Bienenelfe-1.1
-  org_id: AlephAlpha
-  resolution_source: hf
-  review_status: reviewed
-  metadata: '{"hf_id": "Aleph-Alpha/Bienenelfe-1.1"}'
-  aliases:
-  - Aleph-Alpha/Kolibri-1.1
 - id: Aleph-Alpha/Bienenelfe-Mini
   display_name: Bienenelfe-Mini
   org_id: AlephAlpha
@@ -4515,25 +4507,25 @@
   metadata: '{"hf_id": "Hastagaras/Llama-3.1-Jamet-8B-MK.I"}'
 - id: HauhauCS/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive
   display_name: Gemma-4-E2B-Uncensored-HauhauCS-Aggressive
-  org_id: HauhauCS
+  org_id: hauhaucs
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "HauhauCS/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive"}'
 - id: HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive
   display_name: Gemma-4-E4B-Uncensored-HauhauCS-Aggressive
-  org_id: HauhauCS
+  org_id: hauhaucs
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive"}'
 - id: HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive
   display_name: Qwen3.5-4B-Uncensored-HauhauCS-Aggressive
-  org_id: HauhauCS
+  org_id: hauhaucs
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive"}'
 - id: HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive
   display_name: Qwen3.5-9B-Uncensored-HauhauCS-Aggressive
-  org_id: HauhauCS
+  org_id: hauhaucs
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive"}'
@@ -22590,12 +22582,6 @@
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "inclusionAI/Ling-1T"}'
-- id: inclusionAI/Ling-3.3-flash
-  display_name: Ling-3.3-flash
-  org_id: inclusionAI
-  resolution_source: hf
-  review_status: reviewed
-  metadata: '{"hf_id": "inclusionAI/Ling-3.3-flash"}'
 - id: inclusionAI/Ling-plus
   display_name: Ling-plus
   org_id: inclusionAI
@@ -33723,12 +33709,6 @@
   resolution_source: hf
   review_status: reviewed
   metadata: '{"hf_id": "tencent/Hy-Embodied-RxBrain-1.0"}'
-- id: tencent/Hy4.1-flash
-  display_name: Hy4.1-flash
-  org_id: tencent
-  resolution_source: hf
-  review_status: reviewed
-  metadata: '{"hf_id": "tencent/Hy4.1-flash"}'
 - id: tencent/KaLM-Embedding-Gemma3-12B-2511
   display_name: KaLM-Embedding-Gemma3-12B-2511
   org_id: tencent

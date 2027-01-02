@@ -296,6 +296,10 @@ _NAME_VENDOR_MAP: list[tuple[str, str]] = sorted([
     ("hy", "tencent"),
     # Each of these names is used by one lab only (models.dev, 2026-12).
     ("inkling", "thinkingmachines"), ("muse", "meta"), ("ember", "fireworks"),
+    ("bienenelfe", "Aleph-Alpha"), ("ultramarine", "paperinstruments"),
+    # abliteration.ai's own models; its API also serves them, so its prefix is
+    # read as a host and only the name says whose they are.
+    ("arlen", "abliteration-ai"), ("abliterated", "abliteration-ai"),
     ("command", "cohere"), ("aya", "cohere"), ("nova", "amazon"), ("titan", "amazon"),
     ("solar", "upstage"), ("jamba", "ai21"), ("jurassic", "ai21"), ("sonar", "perplexity"),
     ("sarvam", "sarvam-ai"),

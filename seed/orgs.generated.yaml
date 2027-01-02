@@ -6434,6 +6434,62 @@
   tags: '[]'
   metadata: '{}'
   review_status: reviewed
+- id: abliteration-ai
+  display_name: abliteration-ai
+  hf_org: abliteration-ai
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: hauhaucs
+  display_name: HauhauCS
+  hf_org: HauhauCS
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: logitshq
+  display_name: logitshq
+  hf_org: logitshq
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: mindlab
+  display_name: mindlab
+  hf_org: mindlab
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: mrfakename
+  display_name: mrfakename
+  hf_org: mrfakename
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: nipux
+  display_name: nipux
+  hf_org: nipux
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: river
+  display_name: river
+  hf_org: river
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
+- id: uncensoredlabs
+  display_name: uncensoredlabs
+  hf_org: uncensoredlabs
+  kind: community
+  tags: '[]'
+  metadata: '{}'
+  review_status: reviewed
 - id: 16lemoing
   display_name: 16lemoing
   hf_org: 16lemoing
@@ -7298,13 +7354,6 @@
 - id: Haoz0206
   display_name: Haoz0206
   hf_org: Haoz0206
-  kind: community
-  tags: '[]'
-  metadata: '{}'
-  review_status: reviewed
-- id: HauhauCS
-  display_name: HauhauCS
-  hf_org: HauhauCS
   kind: community
   tags: '[]'
   metadata: '{}'

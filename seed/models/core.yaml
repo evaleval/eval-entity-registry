@@ -306,7 +306,7 @@ skip_source_ids:
 - morph-ergo                                      # same model as Amazon-FMR/Ergo (Morph serving name)
 - olala-v1-0-translate                            # HF repo is OVHaiLLM/Olala-v1.0-translate
 - phonellm-mini-alpha-2                           # HF repo is pipecat-ai/phonellm-mini-alpha-2
-- ultramarine-1-flash-us                          # same model as paperinstruments/Ultramarine-1-Flash (Fireworks serving name); target unconfirmed
+- paperinstruments/ultramarine-1-flash-us         # same model as paperinstruments/Ultramarine-1-Flash (models.dev: "legacy -us ID"); aliased
 - anthropic/ca.anthropic.claude-haiku-5-5         # same model as anthropic/claude-haiku-5.5 (Bedrock Canada profile)
 - anthropic/ca.anthropic.claude-sonnet-5-5        # same model as anthropic/claude-sonnet-5.5 (Bedrock Canada profile)
 - anthropic/system.ai.claude-fable-5-2            # same model as anthropic/claude-fable-5.2 (Databricks serving name)

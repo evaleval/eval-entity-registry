@@ -186,8 +186,8 @@ def test_one_model_row_per_model_under_a_folded_developer_spelling(
         # Amazon Bedrock ids, which name the vendor twice.
         ("us.openai.gpt-6.3-astra", None, "openai/gpt-6.3-astra"),
         ("openai.gpt-6.3-astra", None, "openai/gpt-6.3-astra"),
-        ("global.zai.glm-5.4", None, "zai/glm-5-4"),
-        ("us.zai.glm-5.4", None, "zai/glm-5-4"),
+        ("global.zai.glm-5.4", None, "zai-org/GLM-5.4"),
+        ("us.zai.glm-5.4", None, "zai-org/GLM-5.4"),
     ],
 )
 def test_reupload_and_lab_id_resolve_to_one_model(resolver, raw_model, source_config, expected):

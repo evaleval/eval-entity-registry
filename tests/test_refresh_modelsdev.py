@@ -401,6 +401,11 @@ def test_generate_reports_missing_org_ids(mod):
         ("inkling-256k", "thinkingmachines"),
         ("muse-spark-open-spot", "meta"),
         ("ember-1-spot", "fireworks"),
+        ("bienenelfe-1.1", "Aleph-Alpha"),
+        ("ultramarine-1p5-flash", "paperinstruments"),
+        ("Abliterated Large V2", "abliteration-ai"),
+        # An abliterated copy of someone else's model is not abliteration.ai's.
+        ("Qwen4 35B A3B Abliterated", "qwen"),
         ("hydra-7b", None),
         ("embedding-3-large", None),
         ("museum-guide", None),
