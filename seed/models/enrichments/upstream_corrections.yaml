@@ -25,6 +25,12 @@
 - id: abacusai/Dracarys-72B-Instruct
   display_name: Dracarys-72B-Instruct
 
+# (3) models.dev lists xai/grok-4 with release_date '2024-07-09' (one year
+#     early). Official xAI launch page and release notes date Grok 4 to
+#     2025-07-09. REMOVE once models.dev corrects the record.
+- id: xai/grok-4
+  release_date: "2025-07-09"
+
 # MMLU-Pro leaderboard (TIGER-Lab results.csv) names o4-mini at high effort
 # "GPT-4-mini (high)". See the note on `openai/gpt-4-mini-high` in core.yaml
 # skip_source_ids for the evidence. REMOVE once the leaderboard row is renamed.

@@ -612,3 +612,10 @@ def test_k2_v2_ids_resolve_by_source(resolver, raw, source, expected):
     """Effort is a run attribute, never an entity."""
     res = resolver.resolve(raw, "model", source)
     assert (res.canonical_id, res.reasoning_effort) == (expected, None)
+
+
+def test_grok_4_release_date_override():
+    import pandas as pd
+
+    models = pd.read_parquet(_FIXTURES / "canonical_models.parquet").set_index("id")
+    assert models.loc["xai/grok-4", "release_date"] == "2025-07-09"
