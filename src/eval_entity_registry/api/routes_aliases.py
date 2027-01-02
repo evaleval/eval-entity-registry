@@ -1,9 +1,12 @@
 """Alias management routes (list + patch)."""
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from eval_entity_registry.api.deps import writable as _writable
+from eval_entity_registry.api.deps import (
+    invalidate_resolver as _invalidate_resolver,
+    writable as _writable,
+)
 from eval_entity_registry.api.schemas import AliasPatch, AliasStatus, EntityType
 from eval_entity_registry.store.hf_store import get_store, RegistryStore
 from eval_entity_registry.store import queries
@@ -28,9 +31,10 @@ def list_aliases(
 
 
 @router.patch("/aliases/{alias_id}", dependencies=_writable)
-def patch_alias(alias_id: str, body: AliasPatch, store: RegistryStore = Depends(get_store)):
+def patch_alias(alias_id: str, body: AliasPatch, request: Request, store: RegistryStore = Depends(get_store)):
     updates = {k: v for k, v in body.model_dump().items() if v is not None}
     result = queries.update_alias(store, alias_id, updates)
     if result is None:
         raise HTTPException(status_code=404, detail=f"Alias '{alias_id}' not found")
+    _invalidate_resolver(request)
     return result

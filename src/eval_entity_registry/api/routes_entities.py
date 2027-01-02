@@ -1,9 +1,12 @@
 import json
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from eval_entity_registry.api.deps import writable as _writable
+from eval_entity_registry.api.deps import (
+    invalidate_resolver as _invalidate_resolver,
+    writable as _writable,
+)
 from eval_entity_registry.api.schemas import (
     BenchmarkCreate, BenchmarkPatch,
     HarnessCreate, HarnessPatch,
@@ -93,22 +96,26 @@ def get_model(model_id: str, store: RegistryStore = Depends(get_store)):
 
 
 @router.post("/models", status_code=201, dependencies=_writable)
-def create_model(body: ModelCreate, store: RegistryStore = Depends(get_store)):
-    return _decode_model(
+def create_model(body: ModelCreate, request: Request, store: RegistryStore = Depends(get_store)):
+    result = _decode_model(
         store,
         queries.upsert_entity(store, "canonical_models", _encode(body.model_dump())),
     )
+    _invalidate_resolver(request)
+    return result
 
 
 @router.patch("/models/{model_id:path}", dependencies=_writable)
-def patch_model(model_id: str, body: ModelPatch, store: RegistryStore = Depends(get_store)):
+def patch_model(model_id: str, body: ModelPatch, request: Request, store: RegistryStore = Depends(get_store)):
     _get_or_404(store, "canonical_models", model_id)
     data = {k: v for k, v in body.model_dump().items() if v is not None}
     data["id"] = model_id
-    return _decode_model(
+    result = _decode_model(
         store,
         queries.upsert_entity(store, "canonical_models", _encode(data)),
     )
+    _invalidate_resolver(request)
+    return result
 
 
 # ------------------------------------------------------------------
@@ -130,16 +137,20 @@ def get_benchmark(benchmark_id: str, store: RegistryStore = Depends(get_store)):
 
 
 @router.post("/benchmarks", status_code=201, dependencies=_writable)
-def create_benchmark(body: BenchmarkCreate, store: RegistryStore = Depends(get_store)):
-    return _decode(queries.upsert_entity(store, "canonical_benchmarks", _encode(body.model_dump())))
+def create_benchmark(body: BenchmarkCreate, request: Request, store: RegistryStore = Depends(get_store)):
+    result = _decode(queries.upsert_entity(store, "canonical_benchmarks", _encode(body.model_dump())))
+    _invalidate_resolver(request)
+    return result
 
 
 @router.patch("/benchmarks/{benchmark_id}", dependencies=_writable)
-def patch_benchmark(benchmark_id: str, body: BenchmarkPatch, store: RegistryStore = Depends(get_store)):
+def patch_benchmark(benchmark_id: str, body: BenchmarkPatch, request: Request, store: RegistryStore = Depends(get_store)):
     _get_or_404(store, "canonical_benchmarks", benchmark_id)
     data = {k: v for k, v in body.model_dump().items() if v is not None}
     data["id"] = benchmark_id
-    return _decode(queries.upsert_entity(store, "canonical_benchmarks", _encode(data)))
+    result = _decode(queries.upsert_entity(store, "canonical_benchmarks", _encode(data)))
+    _invalidate_resolver(request)
+    return result
 
 
 # ------------------------------------------------------------------
@@ -209,16 +220,20 @@ def get_metric(metric_id: str, store: RegistryStore = Depends(get_store)):
 
 
 @router.post("/metrics", status_code=201, dependencies=_writable)
-def create_metric(body: MetricCreate, store: RegistryStore = Depends(get_store)):
-    return _decode(queries.upsert_entity(store, "canonical_metrics", _encode(body.model_dump())))
+def create_metric(body: MetricCreate, request: Request, store: RegistryStore = Depends(get_store)):
+    result = _decode(queries.upsert_entity(store, "canonical_metrics", _encode(body.model_dump())))
+    _invalidate_resolver(request)
+    return result
 
 
 @router.patch("/metrics/{metric_id}", dependencies=_writable)
-def patch_metric(metric_id: str, body: MetricPatch, store: RegistryStore = Depends(get_store)):
+def patch_metric(metric_id: str, body: MetricPatch, request: Request, store: RegistryStore = Depends(get_store)):
     _get_or_404(store, "canonical_metrics", metric_id)
     data = {k: v for k, v in body.model_dump().items() if v is not None}
     data["id"] = metric_id
-    return _decode(queries.upsert_entity(store, "canonical_metrics", _encode(data)))
+    result = _decode(queries.upsert_entity(store, "canonical_metrics", _encode(data)))
+    _invalidate_resolver(request)
+    return result
 
 
 # ------------------------------------------------------------------
@@ -240,13 +255,17 @@ def get_harness(harness_id: str, store: RegistryStore = Depends(get_store)):
 
 
 @router.post("/harnesses", status_code=201, dependencies=_writable)
-def create_harness(body: HarnessCreate, store: RegistryStore = Depends(get_store)):
-    return _decode(queries.upsert_entity(store, "eval_harnesses", _encode(body.model_dump())))
+def create_harness(body: HarnessCreate, request: Request, store: RegistryStore = Depends(get_store)):
+    result = _decode(queries.upsert_entity(store, "eval_harnesses", _encode(body.model_dump())))
+    _invalidate_resolver(request)
+    return result
 
 
 @router.patch("/harnesses/{harness_id}", dependencies=_writable)
-def patch_harness(harness_id: str, body: HarnessPatch, store: RegistryStore = Depends(get_store)):
+def patch_harness(harness_id: str, body: HarnessPatch, request: Request, store: RegistryStore = Depends(get_store)):
     _get_or_404(store, "eval_harnesses", harness_id)
     data = {k: v for k, v in body.model_dump().items() if v is not None}
     data["id"] = harness_id
-    return _decode(queries.upsert_entity(store, "eval_harnesses", _encode(data)))
+    result = _decode(queries.upsert_entity(store, "eval_harnesses", _encode(data)))
+    _invalidate_resolver(request)
+    return result
